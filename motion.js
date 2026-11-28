@@ -18,7 +18,7 @@
     input.addEventListener('keydown',function(e){if(e.key==='Escape'){box.classList.add('closed');toggle.setAttribute('aria-expanded','false');toggle.focus();}});
   }
   var sourceRect=null;
-  document.addEventListener('click',function(e){var card=e.target.closest('.product-card');if(card&&!e.target.closest('button'))sourceRect=card.getBoundingClientRect();},true);
+  document.addEventListener('click',function(e){if(mobile||reduced.matches)return;var card=e.target.closest('.product-card');if(card&&!e.target.closest('button'))sourceRect=card.getBoundingClientRect();},true);
   var detail=document.getElementById('product-full-view');
   if(detail)new MutationObserver(function(){if(detail.classList.contains('active')&&sourceRect){var r=sourceRect;sourceRect=null;detail.style.transformOrigin=(r.left+r.width/2)+'px '+(r.top+r.height/2)+'px';motion(detail,[{opacity:.4,transform:'scale(.84)'},{opacity:1,transform:'scale(1)'}],{duration:360,easing:'cubic-bezier(.2,.8,.2,1)'});}}).observe(detail,{attributes:true,attributeFilter:['class']});
   var reveal=new IntersectionObserver(function(entries){entries.forEach(function(x){if(!x.isIntersecting)return;reveal.unobserve(x.target);motion(x.target,[{opacity:0,transform:'translateY(22px)'},{opacity:1,transform:'translateY(0)'}],{duration:550,easing:'ease-out'});});},{threshold:.08});

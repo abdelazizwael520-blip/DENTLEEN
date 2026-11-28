@@ -727,7 +727,7 @@
     var oRender = window.renderProducts || renderProducts;
     if (!window.__dlRP) { window.__dlRP = true; var orig = renderProducts; renderProducts = function (t) { orig(t); fillStars(); }; }
     var oOpen = window.openProductPage;
-    if (oOpen && !window.__dlOP) { window.__dlOP = true; window.openProductPage = function (id) { oOpen(id); window.__curPid = id; renderAllRev(); }; }
+    if (oOpen && !window.__dlOP) { window.__dlOP = true; window.openProductPage = function (id) { oOpen(id); window.__curPid = id; var run=function(){if(window.__curPid===id){renderRevBlock(document.getElementById('dl-prod-rev'),id,'تقييمات العملاء');var ps=document.getElementById('dl-prod-stars'),st=statsFor(id);if(ps)ps.innerHTML=st.n?starStr(st.avg)+' <span class="dl-lbl">'+st.n+' تقييم</span>':'<span class="dl-lbl">لا تقييمات بعد</span>';}};if(window.requestIdleCallback)requestIdleCallback(run,{timeout:500});else setTimeout(run,80); }; }
     void oRender;
   }
 
