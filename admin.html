@@ -30,7 +30,7 @@ body{font-family:'Tajawal',sans-serif;background:linear-gradient(160deg,#071f35,
     <h2 class="font-black text-lg mb-3">دخول الأدمن</h2>
     <label class="text-xs text-sky-200">رقم التليفون</label><input id="em" type="tel" inputmode="tel" autocomplete="username" class="in mb-3 mt-1" placeholder="01xxxxxxxxx">
     <label class="text-xs text-sky-200">كلمة السر</label><input id="pw" type="password" autocomplete="current-password" class="in mb-3 mt-1">
-    <div class="text-xs mb-2" style="color:#fbbf24">⚠ المحاولات المسموحة مرتين في الساعة</div>
+    <div class="text-xs mb-2" style="color:#fbbf24">⚠ عدد المحاولات محدود لحماية الحساب</div>
     <div id="lerr" class="text-rose-300 text-sm mb-2"></div>
     <button id="go" class="btn w-full">دخول</button>
   </div>
@@ -96,10 +96,10 @@ function phoneEmail(p){var d=String(p).replace(/[^0-9]/g,'');if(d.indexOf('20')=
 $('#go').onclick=async function(){
   try{localStorage.setItem('dl_admin_phone',$('#em').value)}catch(e){}var em=phoneEmail($('#em').value),pw=$('#pw').value,er=$('#lerr');er.textContent='';
   if(!em||!pw){er.textContent='اكتب رقم التليفون وكلمة السر.';return}
-  var lockTxt=function(d){return 'وصلت للحد المسموح (مرتين في الساعة). جرّب تاني بعد '+Math.max(1,Math.ceil((d.wait_seconds||3600)/60)).toLocaleString('ar-EG')+' دقيقة.'};
+  var lockTxt=function(d){return 'وصلت للحد المسموح (عدد المحاولات محدود). جرّب تاني بعد '+Math.max(1,Math.ceil((d.wait_seconds||3600)/60)).toLocaleString('ar-EG')+' دقيقة.'};
   try{var g=await sb.rpc('auth_gate',{p_email:em,p_kind:'login'});if(g&&g.data&&g.data.locked){er.textContent=lockTxt(g.data);return}}catch(e){}
   var r=await sb.auth.signInWithPassword({email:em,password:pw});
-  if(r.error||!(r.data&&r.data.session)){var f=null;try{var fr=await sb.rpc('auth_fail',{p_email:em,p_kind:'login'});f=fr&&fr.data}catch(e){}er.textContent=f&&f.locked?lockTxt(f):'بيانات الدخول غلط. (المحاولات المسموحة مرتين في الساعة)';return}
+  if(r.error||!(r.data&&r.data.session)){var f=null;try{var fr=await sb.rpc('auth_fail',{p_email:em,p_kind:'login'});f=fr&&fr.data}catch(e){}er.textContent=f&&f.locked?lockTxt(f):'بيانات الدخول غلط. (عدد المحاولات محدود لحماية الحساب)';return}
   check(r.data.user);
 };
 $('#logout').onclick=async function(){await sb.auth.signOut();check(null)};

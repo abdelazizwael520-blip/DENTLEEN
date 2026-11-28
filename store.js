@@ -275,8 +275,8 @@
   var RPC_LOGIN_LOOKUP = 'login_email_for';   // (p_identifier text) -> email text أو null
   var RPC_ACCOUNT_EXISTS = 'account_exists';  // (p_email text, p_phone text) -> { email_taken bool, phone_taken bool }
   function normPhone(v) { var d = String(v || '').replace(/[^0-9]/g, ''); if (d.indexOf('20') === 0 && d.length === 12) d = '0' + d.slice(2); return /^01[0-9]{9}$/.test(d) ? d : null; }
-  var LIMIT_NOTE = '<div style="font-size:12px;color:#fbbf24;margin:4px 0 8px">⚠ المحاولات المسموحة مرتين في الساعة</div>';
-  function lockMsg(sec) { var m = Math.max(1, Math.ceil((sec || 3600) / 60)); return 'وصلت للحد المسموح (مرتين في الساعة). جرّب تاني بعد ' + fmt(m) + ' دقيقة.'; }
+  var LIMIT_NOTE = '<div style="font-size:12px;color:#fbbf24;margin:4px 0 8px">⚠ عدد المحاولات محدود لحماية الحساب</div>';
+  function lockMsg(sec) { var m = Math.max(1, Math.ceil((sec || 3600) / 60)); return 'وصلت للحد المسموح (عدد المحاولات محدود). جرّب تاني بعد ' + fmt(m) + ' دقيقة.'; }
   async function gate(email, kind) { try { var r = await sb.rpc('auth_gate', { p_email: email, p_kind: kind }); return r && r.data && r.data.locked ? r.data : null; } catch (e) { return null; } }
   async function failed(email, kind) { try { var r = await sb.rpc('auth_fail', { p_email: email, p_kind: kind }); return r && r.data ? r.data : null; } catch (e) { return null; } }
   function showAccount(tab) {
@@ -313,7 +313,7 @@
         } catch (e) { if (!isMail) loginEmail = null; }
         var gl = await gate(key, 'login'); if (gl) { er.textContent = lockMsg(gl.wait_seconds); return; }
         var r = loginEmail ? await sb.auth.signInWithPassword({ email: loginEmail, password: pw }) : { error: { message: 'no account' } };
-        if (r.error) { var fl = await failed(key, 'login'); er.textContent = fl && fl.locked ? lockMsg(fl.wait_seconds) : 'بيانات الدخول غلط. (المحاولات المسموحة مرتين في الساعة)'; return; }
+        if (r.error) { var fl = await failed(key, 'login'); er.textContent = fl && fl.locked ? lockMsg(fl.wait_seconds) : 'بيانات الدخول غلط. (عدد المحاولات محدود لحماية الحساب)'; return; }
         user = r.data.user; setAcc(); showOrders(); return;
       }
       var nm = $('#a-name').value.trim(), phn = normPhone($('#a-phone').value);
@@ -378,7 +378,7 @@
       if (code.length < 6) { er.textContent = 'اكتب الكود كامل (8 أرقام).'; return; }
       var vk = 'rv:' + key, go = await gate(vk, 'otp'); if (go) { er.textContent = lockMsg(go.wait_seconds); return; }
       var r = email ? await sb.auth.verifyOtp({ email: email, token: code, type: 'recovery' }) : { error: { message: 'no account' } };
-      if (r.error || !(r.data && r.data.session)) { var fo = await failed(vk, 'otp'); er.textContent = fo && fo.locked ? lockMsg(fo.wait_seconds) : 'الكود غلط أو منتهي. (المحاولات المسموحة مرتين في الساعة)'; return; }
+      if (r.error || !(r.data && r.data.session)) { var fo = await failed(vk, 'otp'); er.textContent = fo && fo.locked ? lockMsg(fo.wait_seconds) : 'الكود غلط أو منتهي. (عدد المحاولات محدود لحماية الحساب)'; return; }
       user = r.data.user || (r.data.session && r.data.session.user); newPassScreen();
     };
     openOv('dl-acc');
@@ -427,7 +427,7 @@
       if (code.length < 6) { er.textContent = 'اكتب الكود كامل (8 أرقام).'; return; }
       var go = await gate(em, 'otp'); if (go) { er.textContent = lockMsg(go.wait_seconds); return; }
       var r = await sb.auth.verifyOtp({ email: em, token: code, type: 'signup' });
-      if (r.error || !(r.data && r.data.session)) { var fo = await failed(em, 'otp'); er.textContent = fo && fo.locked ? lockMsg(fo.wait_seconds) : 'الكود غلط أو منتهي. (المحاولات المسموحة مرتين في الساعة)'; return; }
+      if (r.error || !(r.data && r.data.session)) { var fo = await failed(em, 'otp'); er.textContent = fo && fo.locked ? lockMsg(fo.wait_seconds) : 'الكود غلط أو منتهي. (عدد المحاولات محدود لحماية الحساب)'; return; }
       user = r.data.user; justJoined = true; setAcc(); showOrders();
     };
     openOv('dl-acc');
