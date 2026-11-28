@@ -327,7 +327,10 @@
         }
       } catch (e) {}
       var r2 = await sb.auth.signUp({ email: em, password: pw, options: { data: { name: nm, phone: phn } } });
-      if (r2.error) { er.textContent = 'مقدرناش ننشئ الحساب: ' + r2.error.message; return; }
+      if (r2.error) {
+        if (/database error saving new user/i.test(r2.error.message || '')) { er.innerHTML = 'رقم الموبايل ده عليه حساب بالفعل. <a href="javascript:void(0)" id="a-goin" style="color:#5eead4;text-decoration:underline">سجّل دخول</a>'; var g4 = $('#a-goin'); if (g4) g4.onclick = function () { showAccount('in'); }; return; }
+        er.textContent = 'مقدرناش ننشئ الحساب: ' + r2.error.message; return;
+      }
       if (r2.data && r2.data.user && r2.data.user.identities && r2.data.user.identities.length === 0) { er.innerHTML = 'الإيميل ده عنده حساب بالفعل. <a href="javascript:void(0)" id="a-goin" style="color:#5eead4;text-decoration:underline">سجّل دخول</a>'; var g3 = $('#a-goin'); if (g3) g3.onclick = function () { showAccount('in'); }; return; }
       if (r2.data && r2.data.session) { user = r2.data.user; justJoined = true; setAcc(); showOrders(); return; }
       otpScreen(em, { nm: nm, phn: phn, pw: pw });
