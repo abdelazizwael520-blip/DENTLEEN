@@ -17,6 +17,13 @@
     toggle.onclick=function(){var open=box.classList.toggle('closed')===false;toggle.setAttribute('aria-expanded',String(open));if(open)input.focus();};
     input.addEventListener('keydown',function(e){if(e.key==='Escape'){box.classList.add('closed');toggle.setAttribute('aria-expanded','false');toggle.focus();}});
   }
+  // Decode only visible/nearby catalog photos ahead of a product tap.
+  window.__dlDecoded=Object.create(null);var pending=new Set(),decodeQueue=[],decodeTimer,decodeBusy=false;
+  function nextDecode(){if(decodeBusy||!decodeQueue.length)return;decodeBusy=true;var job=decodeQueue.shift(),im=new Image();im.decoding='async';im.src=job.src;im.decode().then(function(){window.__dlDecoded[job.id]=job.src;}).catch(function(){}).finally(function(){decodeBusy=false;if(decodeQueue.length)decodeTimer=setTimeout(nextDecode,120);});}
+  function scheduleDecode(){clearTimeout(decodeTimer);decodeTimer=setTimeout(function(){if(window.requestIdleCallback)requestIdleCallback(nextDecode,{timeout:1000});else nextDecode();},200);}
+  var decodeCards=new IntersectionObserver(function(entries){entries.forEach(function(x){if(!x.isIntersecting)return;var card=x.target,m=(card.getAttribute('onclick')||'').match(/openProductPage\('([^']+)'/);if(!m||pending.has(m[1]))return;pending.add(m[1]);var p=typeof PRODUCTS_DATA!=='undefined'&&PRODUCTS_DATA.find(function(p){return p.id===m[1]});if(!p)return;decodeQueue.push({id:p.id,src:/^images\/[a-z0-9-]+\.jpg$/.test(p.img)?p.img.slice(0,-4)+'-640.webp':p.img});});scheduleDecode();},{rootMargin:'50px'});
+  function observeCards(){document.querySelectorAll('.product-card').forEach(function(e){decodeCards.observe(e);});}observeCards();var grid=document.getElementById('products-grid');if(grid)new MutationObserver(observeCards).observe(grid,{childList:true});
+  window.addEventListener('scroll',scheduleDecode,{passive:true});
   var sourceRect=null;
   document.addEventListener('click',function(e){if(mobile||reduced.matches)return;var card=e.target.closest('.product-card');if(card&&!e.target.closest('button'))sourceRect=card.getBoundingClientRect();},true);
   var detail=document.getElementById('product-full-view');
