@@ -464,10 +464,12 @@
     };
     openOv('dl-acc');
   }
+  function trackingHtml(status){if(status==='cancelled')return '<p class="dl-lbl" style="color:#fda4af">تم إلغاء الطلب</p>';var steps=['new','confirmed','shipped','delivered'],at=steps.indexOf(status);return '<ol aria-label="مراحل الطلب" style="display:flex;gap:6px;list-style:none;padding:0;margin:12px 0">'+steps.map(function(k,i){return '<li style="flex:1;text-align:center;border-top:4px solid '+(i<=at?'#2dd4bf':'#31536e')+';padding-top:6px;font-size:11px;color:'+(i<=at?'#99f6e4':'#9cc3e6')+'" '+(i===at?'aria-current="step"':'')+'>'+esc(STATUS[k])+'</li>';}).join('')+'</ol>'; }
   async function showOrders() {
     var b = $('#dl-acc-body');
-    b.innerHTML = head('حسابي') + '<div id="dl-admin-entry"></div>' + (justJoined ? '<div style="margin-top:8px;padding:12px;border-radius:14px;background:linear-gradient(90deg,rgba(45,212,191,.25),rgba(56,189,248,.25));border:1px solid rgba(94,234,212,.6);font-weight:900;text-align:center">🎁 حصلت على ' + fmt(welcomePts) + ' نقطة هدية! (= ' + fmt(welcomePts * pval) + ' ج.م خصم على أول طلب)</div>' : '') + '<div class="dl-lbl">' + esc(user.email) + '</div><div id="my-pts" style="margin-top:10px;padding:10px;border-radius:14px;background:rgba(94,234,212,.12);border:1px solid rgba(94,234,212,.35);font-weight:900;color:#5eead4">رصيد النقاط: ... <span class="dl-lbl">(' + per100 + ' نقطة لكل 100 ج.م · كل نقطة = ' + fmt(pval) + ' ج.م)</span></div><h4 style="font-weight:900;margin:14px 0 6px">سجل النقاط</h4><div id="my-hist" class="dl-lbl">جاري التحميل...</div><h4 style="font-weight:900;margin:14px 0 6px">طلباتي</h4><div id="my-orders" class="dl-lbl">جاري التحميل...</div><button class="dl-btn alt" id="a-out" style="margin-top:14px">تسجيل الخروج</button>';
+    b.innerHTML = head('حسابي') + '<div id="dl-admin-entry"></div>' + (justJoined ? '<div style="margin-top:8px;padding:12px;border-radius:14px;background:linear-gradient(90deg,rgba(45,212,191,.25),rgba(56,189,248,.25));border:1px solid rgba(94,234,212,.6);font-weight:900;text-align:center">🎁 حصلت على ' + fmt(welcomePts) + ' نقطة هدية! (= ' + fmt(welcomePts * pval) + ' ج.م خصم على أول طلب)</div>' : '') + '<div class="dl-lbl">' + esc(user.email) + '</div><div id="my-pts" style="margin-top:10px;padding:10px;border-radius:14px;background:rgba(94,234,212,.12);border:1px solid rgba(94,234,212,.35);font-weight:900;color:#5eead4">رصيد النقاط: ... <span class="dl-lbl">(' + per100 + ' نقطة لكل 100 ج.م · كل نقطة = ' + fmt(pval) + ' ج.م)</span></div><h4 style="font-weight:900;margin:14px 0 6px">سجل النقاط</h4><div id="my-hist" class="dl-lbl">جاري التحميل...</div><h4 style="font-weight:900;margin:14px 0 6px">تتبع طلباتي</h4><p class="dl-lbl">التوصيل خلال ٥ أيام. حالة الطلب بتتحدث لما فريق المتجر يغيرها.</p><button class="dl-btn alt" id="my-refresh">تحديث الحالة</button><div id="my-orders" class="dl-lbl">جاري التحميل...</div><button class="dl-btn alt" id="a-out" style="margin-top:14px">تسجيل الخروج</button>';
     bindCommon(b); openOv('dl-acc');
+    b.querySelector('#my-refresh').onclick=showOrders;
     refreshAdminEntry();
     $('#a-out').onclick = async function () { await sb.auth.signOut(); user = null; setAcc(); showAccount(); };
     (async function () {
@@ -484,7 +486,7 @@
     box.className = '';
     box.innerHTML = r.data.map(function (o,index) {
       var num=o.customer_order_number || (r.data.length-index);
-      return '<section class="dl-order-card"><div style="display:flex;justify-content:space-between"><b>طلبك #' + esc(num) + '</b><span style="color:#5eead4">' + esc(STATUS[o.status] || o.status) + '</span></div><div class="dl-lbl">' + esc(new Date(o.created_at).toLocaleDateString('ar-EG')) + '</div>' + orderItemsHtml(o.items) + orderInvoice(o) +
+      return '<section class="dl-order-card"><div style="display:flex;justify-content:space-between"><b>طلبك #' + esc(num) + '</b><span style="color:#5eead4">' + esc(STATUS[o.status] || o.status) + '</span></div><div class="dl-lbl">' + esc(new Date(o.created_at).toLocaleDateString('ar-EG')) + '</div>' + trackingHtml(o.status) + orderItemsHtml(o.items) + orderInvoice(o) +
       (o.points_earned && o.status!=='cancelled' ? '<div class="dl-lbl">' + (o.points_on_delivery && !o.points_awarded_at ? 'نقاط بعد التسليم: ' : 'نقاط الطلب: ') + fmt(o.points_earned) + '</div>' : '') +
       (o.status==='new' ? '<div style="display:flex;gap:8px;margin-top:10px"><button class="dl-btn alt" data-order-edit="' + esc(o.id) + '">تعديل الطلب</button><button class="dl-btn alt" data-order-cancel="' + esc(o.id) + '">إلغاء الطلب</button></div><p class="dl-lbl">التعديل والإلغاء متاحين قبل تأكيد الطلب بس.</p>' : '') + '</section>';
     }).join('');
@@ -567,14 +569,14 @@
     if (r.error || !r.data || !r.data.length) return;
     r.data.forEach(function (row) {
       var p = prod(row.id), im = (row.images && row.images[0]) || row.image_url || null;
-      if (!p && row.is_custom && row.active !== false) { PRODUCTS_DATA.push({ id: row.id, name: row.name, price: Number(row.price), img: im || 'logo.jpg', video: row.video_url || null, desc: row.description || '', type: 'product', reviewImages: [], isNew: true, stock: row.stock }); return; }
+      if (!p && row.is_custom && row.active !== false) { PRODUCTS_DATA.push({ id: row.id, name: row.name, price: Number(row.price), img: im || 'logo.jpg', video: row.video_url || null, desc: row.description || '', type: 'product', reviewImages: [], isNew: true, stock: row.stock, category: row.category || '' }); return; }
       if (!p) return;
       if (row.active === false) { PRODUCTS_DATA.splice(PRODUCTS_DATA.indexOf(p), 1); return; }
-      p.price = Number(row.price); if (row.name) p.name = row.name; if (row.description) p.desc = row.description; if (im) p.img = im; if (row.video_url) p.video = row.video_url; p.stock = row.stock;
+      p.category = row.category || ''; p.price = Number(row.price); if (row.name) p.name = row.name; if (row.description) p.desc = row.description; if (im) p.img = im; if (row.video_url) p.video = row.video_url; p.stock = row.stock;
     });
     var ord = {}; r.data.forEach(function (row) { ord[row.id] = Number(row.sort) || 0; });
     PRODUCTS_DATA.sort(function (x, y) { return (ord[x.id] == null ? 1e6 : ord[x.id]) - (ord[y.id] == null ? 1e6 : ord[y.id]); });
-    whenReady(function () { setCount(); var s = document.getElementById('product-search'); renderProducts(s ? s.value : ''); cleanCart(); saveCart(); });
+    whenReady(function () { var c=document.getElementById('product-category'); if(c){var prev=c.value;var cats=Array.from(new Set(PRODUCTS_DATA.map(function(p){return p.category||'غير مصنف';}))).sort();c.innerHTML='<option value="">كل الأقسام</option>'+cats.map(function(x){return '<option value="'+esc(x)+'">'+esc(x)+'</option>';}).join('');if(cats.indexOf(prev)>-1)c.value=prev;} setCount(); var s = document.getElementById('product-search'); renderProducts(s ? s.value : ''); cleanCart(); saveCart(); });
   }
   var S2 = {};
   function applySite() {
@@ -586,7 +588,7 @@
       var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n, L = [];
       while ((n = w.nextNode())) if (n.nodeValue.indexOf(OLD) > -1) L.push(n);
       L.forEach(function (t) { t.nodeValue = t.nodeValue.split(OLD).join(ph); });
-      try { WHATSAPP_NUMBER = intl; } catch (e) {}
+      try { WHATSAPP_NUMBER = '201550300081'; } catch (e) {}
     }
     var b = document.querySelector('.dl-pillbadge'); if (b && S2.hero_badge && S2.hero_badge !== '-') b.innerHTML = '<i class="fas fa-check"></i> ' + esc(S2.hero_badge);
     var h = document.querySelector('.dl-h1'); if (h && S2.hero_title && S2.hero_title !== '-') { var ln = S2.hero_title.split('\n'); h.innerHTML = esc(ln[0]) + (ln.length > 1 ? '<br><span>' + esc(ln.slice(1).join(' ')) + '</span>' : ''); }
@@ -595,7 +597,7 @@
   async function loadSettings() {
     var r = await sb.from('settings').select('*');
     if (r.error || !r.data) return;
-    r.data.forEach(function (row) { if (row.key === 'order_whatsapp' && /^[0-9]{10,15}$/.test(row.value)) orderWa = row.value; if (row.key === 'points_per_100' && /^[0-9]+$/.test(row.value)) per100 = Number(row.value); if (row.key === 'welcome_points' && /^[0-9]+$/.test(row.value)) welcomePts = Number(row.value); if (row.key === 'point_value' && Number(row.value) > 0) pval = Number(row.value);
+    r.data.forEach(function (row) { orderWa = '201550300081'; if (row.key === 'points_per_100' && /^[0-9]+$/.test(row.value)) per100 = Number(row.value); if (row.key === 'welcome_points' && /^[0-9]+$/.test(row.value)) welcomePts = Number(row.value); if (row.key === 'point_value' && Number(row.value) > 0) pval = Number(row.value);
       if (row.key === 'ship_default' && /^[0-9.]+$/.test(row.value)) shipCfg.def = Number(row.value);
       if (row.key === 'ship_free_over' && /^[0-9.]+$/.test(row.value)) shipCfg.free = Number(row.value);
       if (row.key === 'ship_fees') { try { shipCfg.fees = JSON.parse(row.value) || {}; } catch (e) {} }
