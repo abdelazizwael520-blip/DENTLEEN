@@ -340,7 +340,7 @@
                     <div class="dl-pillbadge"><i class="fas fa-check"></i> مستلزمات أسنان للعيادات والأطباء</div>
                     <h1 class="dl-h1">كل مستلزمات عيادة<br><span>الأسنان في مكان واحد</span></h1>
                     <p class="dl-lead">حشو عصب، حشو تجميلي، كواشف تسوس، وقف نزيف وتبييض، بأسعار واضحة والطلب على واتساب في دقيقة.</p>
-                    <a href="javascript:void(0)" id="dl-wh" style="display:none" class="dl-wh"><span>🎁</span> سجّل حساب جديد وخد <b id="dl-wh-n">50</b> نقطة هدية</a>
+                    <a href="javascript:void(0)" id="dl-wh" style="display:none" class="dl-wh"><span>🎁</span> سجّل حساب جديد وخد <b id="dl-wh-n">25</b> نقطة هدية</a>
                     <div class="flex flex-wrap gap-3 justify-center md:justify-start mb-9">
                         <a href="#products" onclick="window.trackFbq('track','ViewContent',{content_name:'Main Page',content_type:'page'});" class="dl-b1"><i class="fas fa-cube"></i> تصفح المنتجات</a>
                         <a href="https://wa.me/201508259538?text=%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D9%85%D9%86%D8%AA%D8%AC%D8%A7%D8%AA%20DentLeen" target="_blank" rel="noopener" class="dl-b2"><i class="fab fa-whatsapp"></i> اطلب على واتساب</a>
@@ -782,7 +782,7 @@
             }
         ];
 
-        const WHATSAPP_NUMBER = '201508259538';
+        let WHATSAPP_NUMBER = '201508259538';
 
         // دالة آمنة لأحداث فيسبوك بيكسل
         window.trackFbq = function(method, event, params) {
@@ -942,6 +942,7 @@
         // بناء كارت منتج
         function buildProductCard(p) {
             const hasVideo = !!p.video;
+            const soldOut = p.stock === 0 ? '<span class="absolute bottom-2 right-2 z-20 bg-rose-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">نفد</span>' : '';
             const newBadge = p.isNew
                 ? '<span class="absolute top-2 right-2 z-20 bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 text-[9px] md:text-[10px] font-black px-2 py-0.5 md:py-1 rounded-full shadow-lg">جديد</span>'
                 : '';
@@ -952,6 +953,7 @@
                 <div class="product-card rounded-xl md:rounded-3xl overflow-hidden cursor-pointer group reveal-on-scroll relative flex flex-col justify-between" onclick="window.openProductPage('${p.id}')">
                     <div class="product-img-wrap relative">
                         ${newBadge}
+                        ${soldOut}
                         ${videoBadge}
                         <div class="absolute inset-0 bg-teal-500/5 group-hover:bg-teal-500/15 transition duration-500"></div>
                         <img src="${p.img}" alt="${p.name} - مستلزمات أسنان DentLeen" loading="lazy" class="relative z-10 ${p.img.startsWith('images/') ? '' : 'legacy'}" onerror="this.src='https://placehold.co/400x400/284e59/e8f3fc?text=Dentleen'">
