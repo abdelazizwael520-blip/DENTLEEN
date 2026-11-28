@@ -32,7 +32,7 @@
   var cartSyncTimer=null;
   function queueCartSync(){if(!sb)return;clearTimeout(cartSyncTimer);cartSyncTimer=setTimeout(syncAlertCart,900);}
   async function syncAlertCart(){
-    if(!sb)return;try{var id=localStorage.getItem('dl_alert_cart_id');if(!id){if(!cart.length)return;id=crypto.randomUUID();localStorage.setItem('dl_alert_cart_id',id);}await sb.rpc('sync_alert_cart',{p_cart:id,p_items:cart.map(function(x){return {id:x.id,qty:x.qty};})});}catch(e){}
+    if(!sb)return;try{var id=localStorage.getItem('dl_alert_cart_id');if(!id){if(!cart.length)return;id=crypto.randomUUID();localStorage.setItem('dl_alert_cart_id',id);}await sb.rpc('sync_alert_cart',{p_cart:id,p_items:cart.map(function(x){return {id:x.id,qty:x.qty};}),p_governorate:($('#o-gov')||{}).value||localStorage.getItem('dl_cart_gov')||'',p_points:$('#o-pts')?ptsVal():Number(localStorage.getItem('dl_cart_points')||0)});}catch(e){}
   }
   function prod(id) { return PRODUCTS_DATA.find(function (p) { return p.id === id; }); }
   function cleanCart() { cart = cart.filter(function (c) { return prod(c.id) && c.qty > 0; }); }
@@ -248,6 +248,7 @@
   var shipCfg = { def: 0, free: 0, fees: {} };
   function shipFor(gov, afterDisc) { if (shipCfg.free > 0 && afterDisc >= shipCfg.free) return 0; var f = shipCfg.fees[gov]; return (f != null && isFinite(f)) ? Number(f) : shipCfg.def; }
   function updSum() {
+    try{if($('#o-gov'))localStorage.setItem('dl_cart_gov',$('#o-gov').value);if($('#o-pts'))localStorage.setItem('dl_cart_points',String(ptsVal()));queueCartSync();}catch(e){}
     var el = $('#o-sum'); if (!el) return;
     var u = ptsVal(), disc = u * pval, after = cartTotal() - disc, gv = ($('#o-gov') || {}).value, ship = gv ? shipFor(gv, after) : 0, total = after + ship;
     el.innerHTML = '<div class="dl-lbl">المجموع: ' + fmt(cartTotal()) + ' ج.م</div>' + (u ? '<div style="color:#fbbf24;font-weight:800;font-size:14px">خصم النقاط (' + fmt(u) + ' نقطة): -' + fmt(disc) + ' ج.م</div>' : '') +
@@ -509,19 +510,22 @@
     toast('تم إلغاء الطلب'); await fetchBalance(); showAccount();
   }
   function editCustomerOrder(o) {
+    var editItems=(o.items||[]).map(function(i){return Object.assign({},i);});
+    function editRow(i,n){return '<div class="dl-order-item"><img src="'+esc(safeImage(i.image||(prod(i.id)||{}).img||'logo.jpg'))+'" alt=""><div><b>'+esc(i.name)+'</b><div class="dl-lbl">'+fmt(i.price)+' ج.م للوحدة · صفر لحذف المنتج</div></div><input class="dl-in" style="width:65px;margin:0" type="number" min="0" max="100" step="1" data-eqty="'+n+'" value="'+esc(i.qty)+'"></div>'; }
     var b = $('#dl-acc-body');
-    b.innerHTML = head('تعديل طلبك #' + o.customer_order_number) + '<p class="dl-lbl">التعديل متاح قبل تأكيد الطلب. أسعار المنتجات المحفوظة ثابتة. لإضافة منتج مختلف اعمل طلب جديد.</p>' +
+    b.innerHTML = head('تعديل طلبك #' + o.customer_order_number) + '<p class="dl-lbl">التعديل متاح قبل تأكيد الطلب. أسعار المنتجات المحفوظة ثابتة. المنتجات الجديدة بسعرها الحالي، والتكلفة النهائية بتتراجع عند الحفظ.</p>' +
       '<label class="dl-lbl">الاسم</label><input class="dl-in" id="e-name" value="' + esc(o.name) + '">' +
       '<label class="dl-lbl">التليفون</label><input class="dl-in" id="e-phone" value="' + esc(o.phone) + '">' +
       '<label class="dl-lbl">المحافظة</label><select class="dl-in" id="e-gov">' + GOVS.map(function(g) { return '<option' + (g === o.governorate ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('') + '</select>' +
       '<label class="dl-lbl">العنوان</label><textarea class="dl-in" id="e-address">' + esc(o.address) + '</textarea>' +
       '<label class="dl-lbl">ملاحظات</label><input class="dl-in" id="e-notes" value="' + esc(o.notes) + '">' +
-      (o.items || []).map(function(i,n) { return '<div class="dl-order-item"><img src="' + esc(safeImage(i.image || (prod(i.id) || {}).img || 'logo.jpg')) + '" alt=""><div><b>' + esc(i.name) + '</b><div class="dl-lbl">' + fmt(i.price) + ' ج.م للوحدة · صفر لحذف المنتج</div></div><input class="dl-in" style="width:65px;margin:0" type="number" min="0" max="100" step="1" data-eqty="' + n + '" value="' + esc(i.qty) + '"></div>'; }).join('') +
+      '<div id="e-items">'+editItems.map(editRow).join('')+'</div><label class="dl-lbl">إضافة منتج للطلب</label><select class="dl-in" id="e-add-product"><option value="">اختار منتج</option>'+PRODUCTS_DATA.filter(function(p){return p.type!=='service';}).map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.name)+' · '+fmt(p.price)+' ج.م</option>';}).join('')+'</select><button class="dl-btn alt" id="e-add" style="margin-bottom:14px">إضافة المنتج</button>'+
       '<div id="e-summary"></div><div id="e-error" style="color:#fda4af"></div><button class="dl-btn" id="e-save">حفظ التعديل</button><button class="dl-btn alt" id="e-back" style="margin-top:8px">رجوع بدون تعديل</button>';
     bindCommon(b);
-    function editValues() { return (o.items || []).map(function(i,n) { return { id:i.id,qty:Math.max(0,Math.min(100,Math.floor(Number(b.querySelector('[data-eqty="' + n + '"]').value) || 0))) }; }).filter(function(i) { return i.qty > 0; }); }
-    function preview() { var sub=0; editValues().forEach(function(i) { var old=o.items.find(function(x) { return x.id===i.id; }); sub+=Number(old.price)*i.qty; }); var val=o.points_used>0 ? Number(o.discount)/Number(o.points_used) : 1, pts=Math.min(Number(o.points_used || 0),Math.floor(sub/val)), disc=pts*val, gov=$('#e-gov').value, ship=shipFor(gov,sub-disc); $('#e-summary').innerHTML=orderInvoice({subtotal:sub,discount:disc,governorate:gov,shipping:ship,total:sub-disc+ship}); }
-    b.querySelectorAll('[data-eqty]').forEach(function(x) { x.oninput=preview; }); $('#e-gov').onchange=preview; preview();
+    function editValues() { return editItems.map(function(i,n) { return { id:i.id,qty:Math.max(0,Math.min(100,Math.floor(Number(b.querySelector('[data-eqty="' + n + '"]').value) || 0))) }; }).filter(function(i) { return i.qty > 0; }); }
+    function preview() { var sub=0; editValues().forEach(function(i) { var old=editItems.find(function(x) { return x.id===i.id; }); sub+=Number(old.price)*i.qty; }); var val=o.points_used>0 ? Number(o.discount)/Number(o.points_used) : 1, pts=Math.min(Number(o.points_used || 0),Math.floor(sub/val)), disc=pts*val, gov=$('#e-gov').value, ship=shipFor(gov,sub-disc); $('#e-summary').innerHTML=orderInvoice({subtotal:sub,discount:disc,governorate:gov,shipping:ship,total:sub-disc+ship}); }
+    b.oninput=function(e){if(e.target.matches('[data-eqty]'))preview();}; $('#e-gov').onchange=preview; preview();
+    $('#e-add').onclick=function(){var id=$('#e-add-product').value,p=prod(id);if(!p)return;var n=editItems.findIndex(function(i){return i.id===id;});if(n>=0){var qty=b.querySelector('[data-eqty=\"'+n+'\"]');qty.value=Math.min(100,Number(qty.value)+1);}else{n=editItems.length;var it={id:p.id,name:p.name,price:p.price,image:p.img,qty:1};editItems.push(it);$('#e-items').insertAdjacentHTML('beforeend',editRow(it,n));}preview();};
     $('#e-back').onclick=function() { showAccount(); };
     $('#e-save').onclick=async function() {
       var items=editValues(),err=$('#e-error'),btn=$('#e-save'); if (!items.length) { err.textContent='سيب منتج واحد على الأقل، أو ارجع واختار إلغاء الطلب.'; return; }
