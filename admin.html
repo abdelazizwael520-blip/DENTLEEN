@@ -92,10 +92,10 @@ async function check(user){
   if(r.error||!r.data||!r.data.length){await sb.auth.signOut();show('login');$('#lerr').textContent='الحساب ده مش مسموح له بالدخول.';return}
   show('app');loadAll();
 }
-function phoneEmail(p){var d=String(p).replace(/[^0-9]/g,'');if(d.indexOf('20')===0&&d.length===12)d='0'+d.slice(2);return /^01[0-9]{9}$/.test(d)?d+'@admin.dentleen.app':null}
+function phoneEmail(p){var v=String(p||'').trim();if(v.indexOf('@')>-1)return v.toLowerCase();var d=v.replace(/[^0-9]/g,'');if(d.indexOf('20')===0&&d.length===12)d='0'+d.slice(2);return /^01[0-9]{9}$/.test(d)?d+'@admin.dentleen.app':null}
 $('#go').onclick=async function(){
   try{localStorage.setItem('dl_admin_phone',$('#em').value)}catch(e){}var em=phoneEmail($('#em').value),pw=$('#pw').value,er=$('#lerr');er.textContent='';
-  if(!em||!pw){er.textContent='اكتب رقم التليفون وكلمة السر.';return}
+  if(!em||!pw){er.textContent='اكتب رقم التليفون (أو الإيميل) وكلمة السر.';return}
   var lockTxt=function(d){return 'وصلت للحد المسموح (عدد المحاولات محدود). جرّب تاني بعد '+Math.max(1,Math.ceil((d.wait_seconds||3600)/60)).toLocaleString('ar-EG')+' دقيقة.'};
   try{var g=await sb.rpc('auth_gate',{p_email:em,p_kind:'login'});if(g&&g.data&&g.data.locked){er.textContent=lockTxt(g.data);return}}catch(e){}
   var r=await sb.auth.signInWithPassword({email:em,password:pw});
