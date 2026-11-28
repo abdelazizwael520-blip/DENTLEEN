@@ -115,8 +115,8 @@ function boot(){
 async function check(user){
   if(!user){show('login');$('#logout').classList.add('hidden');return}
   $('#logout').classList.remove('hidden');
-  var r=await sb.from('admins').select('user_id');
-  if(r.error||!r.data||!r.data.length){await sb.auth.signOut();show('login');$('#lerr').textContent='الحساب ده مش مسموح له بالدخول.';return}
+  var r=await sb.rpc('is_admin');
+  if(r.error||r.data!==true){await sb.auth.signOut();show('login');$('#lerr').textContent='الحساب ده مش مسموح له بالدخول.';return}
   show('app');start2();
 }
 function phoneEmail(p){var v=String(p||'').trim();if(v.indexOf('@')>-1)return v.toLowerCase();var d=v.replace(/[^0-9]/g,'');if(d.indexOf('20')===0&&d.length===12)d='0'+d.slice(2);return /^01[0-9]{9}$/.test(d)?d+'@admin.dentleen.app':null}
@@ -171,6 +171,7 @@ document.querySelectorAll('.nv').forEach(function(b){b.onclick=function(){showTa
 
 /* ===== الرئيسية ===== */
 function renderDash(){
+  sb.rpc('admin_visitor_count').then(function(r){var el=$('#visitor-count');if(el)el.textContent=r.error?'غير متاح':fm(r.data);});
   var ranges=[['اليوم',since(0)],['آخر ٧ أيام',since(6)],['آخر ٣٠ يوم',since(29)]];
   var card=function(l,fn,money){return '<div class="sc"><div class="l">'+l+'</div><div class="n" style="color:'+(money?'#5eead4':'#fff')+'">'+fm(fn(ranges[0][1]))+(money?' <span style="font-size:13px">ج.م</span>':'')+'</div><div class="s">٧ أيام: <b>'+fm(fn(ranges[1][1]))+'</b> · ٣٠ يوم: <b>'+fm(fn(ranges[2][1]))+'</b></div></div>'};
   var cnt=function(t){return D.orders.filter(function(o){return inR(o,t)}).length};
@@ -182,7 +183,7 @@ function renderDash(){
   D.orders.filter(function(o){return live(o)&&inR(o,t0)}).forEach(function(o){(o.items||[]).forEach(function(i){var a=agg[i.id||i.name]||(agg[i.id||i.name]={name:i.name,q:0,r:0});a.q+=Number(i.qty)||0;a.r+=(Number(i.price)||0)*(Number(i.qty)||0)})});
   var top=Object.keys(agg).map(function(k){return agg[k]}).sort(function(a,b){return b.q-a.q}).slice(0,6),mxq=top.length?top[0].q:1;
   var all=D.orders.filter(live).reduce(function(x,o){return x+Number(o.total||0)},0);
-  $('#p-dash').innerHTML='<div class="grid4 mb-3">'+card('الطلبات',cnt)+card('الإيراد (بدون الملغي)',rev,1)+card('عملاء جدد',newc)+
+  $('#p-dash').innerHTML='<div class="card mb-3"><div class="hint">الزوار الفريدون من وقت التحديث</div><div id="visitor-count" class="text-2xl font-black">...</div><p class="hint">كل متصفح بيتحسب مرة. مسح بيانات المتصفح أو استخدام جهاز تاني بيتحسب زيارة جديدة. بدون أسماء أو أرقام أو IP محفوظ.</p></div><div class="grid4 mb-3">'+card('الطلبات',cnt)+card('الإيراد (بدون الملغي)',rev,1)+card('عملاء جدد',newc)+
    '<div class="sc"><div class="l">طلبات جديدة تنتظرك</div><div class="n" style="color:#fbbf24">'+fm(nw)+'</div><div class="s">إجمالي الطلبات: <b>'+fm(D.orders.length)+'</b><br>إجمالي الإيراد: <b>'+fm(all)+'</b> ج.م</div></div></div>'+
    '<div class="grid4 mb-3"><div class="sc"><div class="l">العملاء</div><div class="n">'+fm(D.profiles.length)+'</div></div><div class="sc"><div class="l">منتجات ظاهرة</div><div class="n">'+fm(D.products.filter(function(p){return p.active}).length)+'</div></div><div class="sc"><div class="l">تقييمات العملاء</div><div class="n">'+fm(D.crs.length)+'</div></div><div class="sc"><div class="l">مخزون قليل (٥ أو أقل)</div><div class="n" style="color:'+(low.length?'#fb7185':'#fff')+'">'+fm(low.length)+'</div></div></div>'+
    '<div class="grid md:grid-cols-2 gap-3"><div class="card"><div class="row justify-between mb-2"><h3 class="t" style="margin:0">الأكثر مبيعًا</h3><select id="top-r" class="in" style="width:auto;padding:4px 8px"><option value="1"'+(topR==='1'?' selected':'')+'>اليوم</option><option value="7"'+(topR==='7'?' selected':'')+'>٧ أيام</option><option value="30"'+(topR==='30'?' selected':'')+'>٣٠ يوم</option><option value="all"'+(topR==='all'?' selected':'')+'>الكل</option></select></div>'+
@@ -199,7 +200,7 @@ function orderCard(o){
   var ph=digits(o.phone),sh=Number(o.shipping)||0;
   return '<details class="card mb-2"><summary><div class="row justify-between"><span><b>#'+esc(o.id)+'</b> · '+esc(o.name)+'</span><span><span class="bd s-'+esc(o.status)+'">'+esc(STATUS[o.status]||o.status)+'</span> <b class="text-teal-300">'+fm(o.total)+' ج.م</b></span></div><div class="hint">'+esc(new Date(o.created_at).toLocaleString('ar-EG'))+' · '+esc(o.governorate||'')+'</div></summary>'+
    '<div class="text-sm leading-7 mt-2"><a class="text-teal-300" href="tel:'+esc(o.phone)+'">'+esc(o.phone)+'</a> · <a class="text-emerald-300" target="_blank" rel="noopener" href="https://wa.me/'+esc(ph)+'">واتساب</a><br>'+esc(o.governorate||'')+' - '+esc(o.address)+(o.notes?'<br><span class="text-sky-200">ملاحظات: '+esc(o.notes)+'</span>':'')+(o.user_id?'':'<br><span class="hint">طلب بدون حساب</span>')+'</div>'+
-   '<table class="tbl my-2">'+items+'</table><div class="text-sm leading-7">المجموع: '+fm(o.subtotal!=null?o.subtotal:o.total)+(Number(o.discount)>0?' · <span class="text-amber-300">خصم نقاط -'+fm(o.discount)+' ('+fm(o.points_used)+' نقطة)</span>':'')+(sh?' · شحن '+fm(sh):'')+'<br><b>الإجمالي: '+fm(o.total)+' ج.م</b>'+(o.points_earned?' · +'+fm(o.points_earned)+' نقطة للعميل':'')+'</div>'+
+   (o.customer_edit_count?'<div class="hint">عدله العميل '+fm(o.customer_edit_count)+' مرة · '+esc(new Date(o.customer_updated_at).toLocaleString('ar-EG'))+'</div>':'')+(o.customer_cancelled?'<div class="hint">ألغاه العميل</div>':'')+'<table class="tbl my-2">'+items+'</table><div class="text-sm leading-7">المجموع: '+fm(o.subtotal!=null?o.subtotal:o.total)+(Number(o.discount)>0?' · <span class="text-amber-300">خصم نقاط -'+fm(o.discount)+' ('+fm(o.points_used)+' نقطة)</span>':'')+(sh?' · شحن '+fm(sh):'')+'<br><b>الإجمالي: '+fm(o.total)+' ج.م</b>'+(o.points_earned?' · '+fm(o.points_earned)+(o.points_on_delivery&&!o.points_awarded_at?' نقطة بعد التسليم':' نقطة للعميل'):'')+'</div>'+
    '<div class="row mt-2"><select class="in" style="width:auto;flex:1" data-st="'+esc(o.id)+'">'+opts+'</select>'+(o.status!=='cancelled'?'<button class="btn2 red" data-a="ocancel" data-id="'+esc(o.id)+'">إلغاء الطلب</button>':'')+'<button class="btn2 red" data-a="odel" data-id="'+esc(o.id)+'">حذف</button></div></details>';
 }
 function renderOrders(){
@@ -287,15 +288,15 @@ function renderCusts(){
 /* ===== الآراء ===== */
 function renderRevs(){
   var box=$('#p-revs');
-  var sw='<div class="chips"><button class="chip'+(revTab==='ratings'?' on':'')+'" data-a="rtab" data-id="ratings">تقييمات العملاء ('+fm(D.crs.length)+')</button><button class="chip'+(revTab==='photos'?' on':'')+'" data-a="rtab" data-id="photos">صور آراء ('+fm(D.photos.length)+')</button></div>';
+  var sw='<div class="chips"><button class="chip'+(revTab==='ratings'?' on':'')+'" data-a="rtab" data-id="ratings">تقييمات العملاء ('+fm(D.crs.length)+')</button><button class="chip'+(revTab==='photos'?' on':'')+'" data-a="rtab" data-id="photos">رفع صور آراء وربطها بمنتجات ('+fm(D.photos.length)+')</button></div>';
   if(revTab==='photos'){
     var pc=D.products.map(function(p){return '<label class="text-xs row" style="gap:4px;margin-left:10px"><input type="checkbox" value="'+esc(p.id)+'" class="rv-p"> '+esc(p.name)+'</label>'}).join('');
-    box.innerHTML=sw+'<div class="card mb-3"><h3 class="t">إضافة رأي (صورة)</h3><input type="file" id="rv-files" accept="image/*" multiple class="in mb-3"><p class="hint mb-2">اختار المنتجات اللي الرأي يظهر فيها (بيظهر دايمًا في قسم الآراء العام):</p><div class="row mb-3" style="gap:6px">'+pc+'</div><button id="rv-add" class="btn" data-a="phadd">رفع</button></div><div class="grid grid-cols-2 sm:grid-cols-3 gap-3">'+(D.photos.map(function(v){
+    box.innerHTML=sw+'<div class="card mb-3"><h3 class="t">رفع رأي عميل بصورة</h3><input type="file" id="rv-files" accept="image/*" multiple class="in mb-3"><p class="hint mb-2">اختار المنتجات اللي الرأي يظهر فيها (بيظهر دايمًا في قسم الآراء العام):</p><div class="row mb-3" style="gap:6px">'+pc+'</div><button id="rv-add" class="btn" data-a="phadd">رفع</button></div><div class="grid grid-cols-2 sm:grid-cols-3 gap-3">'+(D.photos.map(function(v){
       var names=(v.product_ids||[]).map(pname).join('، ')||'عام فقط';
       return '<div class="card p-2"><img src="'+esc(v.image_url)+'" class="w-full h-32 object-cover rounded-xl mb-2" alt=""><div class="text-[11px] text-sky-200 mb-2">'+esc(names)+'</div><button class="btn2 red w-full" data-a="phdel" data-id="'+esc(v.id)+'">حذف</button></div>'}).join('')||'<div class="card col-span-full text-sm">مفيش آراء مضافة لسه.</div>')+'</div>';return}
   if(D.err&&D.err.crs){box.innerHTML=sw+'<div class="card text-rose-300">مقدرناش نحمّل التقييمات (شغّل ملفات SQL).</div>';return}
-  var popts='<option value="">المتجر (عام)</option>'+D.products.map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>'}).join('');
-  box.innerHTML=sw+'<div class="card mb-3"><h3 class="t">إضافة تقييم يدويًا</h3><input id="mr-name" class="in mb-2" placeholder="اسم العميل (مثال: د. أحمد)"><div class="row mb-2"><select id="mr-rate" class="in" style="flex:1"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select><select id="mr-prod" class="in" style="flex:2">'+popts+'</select></div><textarea id="mr-text" class="in mb-2" rows="3" placeholder="نص الرأي"></textarea><button id="mr-add" class="btn" data-a="cradd">إضافة</button></div>'+
+  var popts='<option value="">المتجر (عام) أو اختار منتج</option>'+D.products.map(function(p){return '<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>'}).join('');
+  box.innerHTML=sw+'<div class="card mb-3"><h3 class="t">إضافة رأي عميل (نص وتقييم)</h3><input id="mr-name" class="in mb-2" placeholder="اسم العميل (مثال: د. أحمد)"><div class="row mb-2"><select id="mr-rate" class="in" style="flex:1"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select><select id="mr-prod" class="in" style="flex:2">'+popts+'</select></div><textarea id="mr-text" class="in mb-2" rows="3" placeholder="نص الرأي"></textarea><button id="mr-add" class="btn" data-a="cradd">إضافة</button></div>'+
    (D.crs.map(function(v){
     return '<div class="card mb-2" style="'+(v.hidden?'opacity:.65':'')+'"><div class="row justify-between"><b>'+esc(v.author_name)+(v.user_id?'':' <span class="text-[10px] text-teal-300">(مضاف يدويًا)</span>')+'</b><span style="color:#fbbf24;direction:ltr">'+stars(v.rating)+'</span></div><div class="hint">'+esc(v.product_id?pname(v.product_id):'المتجر')+' · '+esc(new Date(v.created_at).toLocaleDateString('ar-EG'))+(v.hidden?' · <span class="text-amber-300">مخفي</span>':'')+'</div>'+(v.comment?'<p class="text-sm my-2 leading-7">'+esc(v.comment)+'</p>':'')+
      '<textarea class="in my-2" rows="2" placeholder="اكتب ردك (بيظهر للكل تحت التعليق)" data-rt="'+esc(v.id)+'">'+esc(v.reply||'')+'</textarea><div class="row"><button class="btn2 grn" data-a="crreply" data-id="'+esc(v.id)+'">'+(v.reply?'تعديل الرد':'نشر الرد')+'</button><button class="btn2" data-a="crhide" data-id="'+esc(v.id)+'" data-h="'+(v.hidden?'0':'1')+'">'+(v.hidden?'إظهار':'إخفاء')+'</button><button class="btn2 red" data-a="crdel" data-id="'+esc(v.id)+'">حذف</button></div></div>'}).join('')||'<div class="card text-sm">مفيش تقييمات لسه.</div>');
