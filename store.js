@@ -200,7 +200,7 @@
     var lines = ['طلب جديد من موقع DentLeen' + (orderId ? ' رقم #' + orderId : ''), ''];
     cart.forEach(function (c) { var p = prod(c.id); lines.push('• ' + p.name + ' × ' + c.qty + ' = ' + (p.price * c.qty) + ' ج.م'); });
     var disc = res ? Number(res.discount) : 0, tot = res ? Number(res.total) : cartTotal();
-    if (disc > 0) lines.push('', 'خصم النقاط (' + res.points_used + ' نقطة): -' + disc + ' ج.م');
+    if (disc > 0) { var label=({points:'خصم النقاط',coupon:'خصم الكوبون',product:'خصم المنتجات',bundle:'خصم البكج'})[res.discount_kind] || (Number(res.points_used)>0?'خصم النقاط':'خصم العرض');lines.push('', label + (Number(res.points_used)>0?' ('+res.points_used+' نقطة)':'') + ': -' + disc + ' ج.م'); }
     if (res && Number(res.shipping) > 0) lines.push('الشحن: ' + res.shipping + ' ج.م');
     lines.push('', 'الإجمالي: ' + tot + ' ج.م', '', 'الاسم: ' + f.name, 'التليفون: ' + f.phone, 'المحافظة: ' + (f.gov || '-'), 'العنوان: ' + f.address);
     if (f.notes) lines.push('ملاحظات: ' + f.notes);
