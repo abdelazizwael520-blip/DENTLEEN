@@ -31,13 +31,10 @@
   var cart = [];
   try { cart = JSON.parse(localStorage.getItem('dl_cart') || '[]'); } catch (e) { cart = []; }
   function saveCart() {try{localStorage.setItem('dl_bundles',JSON.stringify(bundleSelection))}catch(e){} try { localStorage.setItem('dl_cart', JSON.stringify(cart)); } catch (e) {} renderBadge(); queueCartSync(); }
-  var followupChoice=false,followupTimer=null,cartSyncTimer=null;
-  async function syncFollowup(){if(!sb)return;var id=localStorage.getItem("dl_alert_cart_id");if(!id)return;var ck=$("#o-followup"),ph=$("#o-phone"),nm=$("#o-name"),ok=ck?ck.checked:followupChoice;if(ok&&(!ph||!validFollowupPhone(ph.value)))ok=false;var r=await sb.rpc("set_cart_followup",{p_cart:id,p_consent:ok,p_phone:ok?ph.value:"",p_name:ok&&nm?nm.value:""});var st=$("#o-followup-status");if(st)st.textContent=r.error?"تعذر حفظ الاختيار، حاول تاني.":ok?"تم حفظ موافقتك للمتابعة لمدة ٧ أيام.":"المتابعة غير مفعلة.";}
-  function validFollowupPhone(v){return /^(\+20|0020|20)?0?1[0125][0-9]{8}$/.test(v.replace(/[\s()-]/g,""));}
-  function queueFollowup(){clearTimeout(followupTimer);followupTimer=setTimeout(syncFollowup,700);}
+  var cartSyncTimer=null;
   function queueCartSync(){if(!sb)return;clearTimeout(cartSyncTimer);cartSyncTimer=setTimeout(syncAlertCart,900);}
   async function syncAlertCart(){
-    if(!sb)return;try{var id=localStorage.getItem('dl_alert_cart_id');if(!id){if(!cart.length)return;id=crypto.randomUUID();localStorage.setItem('dl_alert_cart_id',id);}await sb.rpc('sync_alert_cart',{p_cart:id,p_items:cart.map(function(x){return {id:x.id,qty:x.qty};}),p_governorate:($('#o-gov')||{}).value||localStorage.getItem('dl_cart_gov')||'',p_points:$('#o-pts')?ptsVal():Number(localStorage.getItem('dl_cart_points')||0)});if(!cart.length){followupChoice=false;await sb.rpc('set_cart_followup',{p_cart:id,p_consent:false});}else if($('#o-followup'))syncFollowup();}catch(e){}
+    if(!sb)return;try{var id=localStorage.getItem('dl_alert_cart_id');if(!id){if(!cart.length)return;id=crypto.randomUUID();localStorage.setItem('dl_alert_cart_id',id);}await sb.rpc('sync_alert_cart',{p_cart:id,p_items:cart.map(function(x){return {id:x.id,qty:x.qty};}),p_governorate:($('#o-gov')||{}).value||localStorage.getItem('dl_cart_gov')||'',p_points:$('#o-pts')?ptsVal():Number(localStorage.getItem('dl_cart_points')||0)});}catch(e){}
   }
   function prod(id) { return PRODUCTS_DATA.find(function (p) { return p.id === id; }); }
   function cleanCart() { cart = cart.filter(function (c) { return prod(c.id) && c.qty > 0; }); }
@@ -218,7 +215,6 @@
     b.innerHTML = head('بيانات الطلب') +
       '<label class="dl-lbl">الاسم</label><input class="dl-in" id="o-name" value="' + esc(saved.name) + '">' +
       '<label class="dl-lbl">رقم التليفون</label><input class="dl-in" id="o-phone" inputmode="tel" value="' + esc(saved.phone) + '">' +
-      '<div style="margin:12px 0;padding:12px;border:1px solid #53829e;border-radius:12px;font-size:13px;line-height:1.8"><label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="o-followup" style="margin-top:6px;min-width:20px;width:20px;height:20px"><span>أوافق إن DentLeen تكلمني على الرقم ده لو الطلب ما اتكملش (اختياري).</span></label><p style="margin:6px 0">للمتابعة فقط: الاسم اختياري ورقم الموبايل مطلوب لو وافقت. بنحتفظ ببيانات المتابعة ٧ أيام بحد أقصى. تقدر تلغي الموافقة من هنا، وتكمل طلبك من غيرها.</p><small id="o-followup-status" role="status">المتابعة غير مفعلة.</small></div>' +
       '<label class="dl-lbl">المحافظة</label><select class="dl-in" id="o-gov"><option value="">اختار المحافظة</option>' + GOVS.map(function (g) { return '<option' + (g === saved.gov ? ' selected' : '') + '>' + g + '</option>'; }).join('') + '</select>' +
       '<label class="dl-lbl">العنوان بالتفصيل</label><textarea class="dl-in" id="o-addr" rows="2">' + esc(saved.address) + '</textarea>' +
       '<label class="dl-lbl">ملاحظات (اختياري)</label><input class="dl-in" id="o-notes">' +
@@ -233,9 +229,6 @@
     $('#o-back').onclick = function () { if(!window.DLNav||!DLNav.back())showCart(); };
     var lg2 = $('#o-login2'); if (lg2) lg2.onclick = function () { closeOv('dl-cart'); showAccount('up'); };
     var lg = $('#o-login'); if (lg) lg.onclick = function () { closeOv('dl-cart'); showAccount(); };
-    $('#o-followup').checked=followupChoice;
-    $('#o-followup').onchange=function(){followupChoice=this.checked;if(this.checked&&!validFollowupPhone($('#o-phone').value)){this.checked=false;followupChoice=false;$('#o-followup-status').textContent='اكتب رقم موبايل مصري صحيح الأول لو عايز المتابعة.';return;}syncAlertCart().then(syncFollowup);};
-    ['#o-name','#o-phone'].forEach(function(k){$(k).addEventListener('input',function(){if(followupChoice)queueFollowup();});});
     $('#o-coupon').oninput=updSum;$('#o-send').onclick = submitOrder; $('#o-gov').onchange = updSum;
     var pin = $('#o-pts');
     if (pin) {
