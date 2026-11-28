@@ -5,7 +5,7 @@
   var configured = !!(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY);
   var sb = null, user = null;
   var orderWa = '201550300081';
-  var per100 = 20, pval = 1, balance = 0, balLoaded = false;
+  var welcomePts = 50, justJoined = false, per100 = 20, pval = 1, balance = 0, balLoaded = false;
   function earnFor(total) { return Math.floor(total / 100) * per100; }
   async function fetchBalance() { balance = 0; balLoaded = true; if (!sb || !user) return; var r = await sb.rpc('my_points'); if (r && !r.error && typeof r.data === 'number') balance = r.data; }
   var dbReviews = [];
@@ -23,7 +23,7 @@
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function flyTarget() {
     var view = document.getElementById('product-full-view'), open = view && view.classList.contains('active');
-    var n = document.getElementById('dl-nav-cart');
+    var n = document.getElementById('dl-nav-cart'); if (!n || !n.getBoundingClientRect().width) n = document.getElementById('dl-mob-cart');
     if (n && !open) { var r = n.getBoundingClientRect(); if (r.width && r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth) return { el: n, r: r }; }
     var f = document.getElementById('dl-fab'); return { el: f, r: f.getBoundingClientRect() };
   }
@@ -116,21 +116,22 @@
   var tt;
   function toast(m) { var t = $('#dl-toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(tt); tt = setTimeout(function () { t.style.display = 'none'; }, 1800); }
   var holdBadge = false;
-  function renderBadge() { if (holdBadge) return; var b = $('#dl-badge'), n = cartCount(); b.textContent = n; b.style.display = n ? 'flex' : 'none'; var h = $('#dl-nav-cart-n'); if (h) h.textContent = n ? '(' + n + ')' : ''; }
+  function renderBadge() { if (holdBadge) return; var b = $('#dl-badge'), n = cartCount(); b.textContent = n; b.style.display = n ? 'flex' : 'none'; var h = $('#dl-nav-cart-n'); if (h) h.textContent = n ? '(' + n + ')' : ''; var mb = $('#dl-mob-n'); if (mb) { mb.textContent = n; mb.style.display = n ? 'flex' : 'none'; } }
 
   // روابط الهيدر
   var nav = $('header nav');
   if (nav) {
     var last = nav.lastElementChild, cls = last ? last.className : '';
     var a1 = document.createElement('a'); a1.href = 'javascript:void(0)'; a1.className = cls;
-    a1.id = 'dl-nav-cart'; a1.innerHTML = '<i class="fas fa-cart-shopping"></i> السلة <span id="dl-nav-cart-n"></span>';
+    a1.className = cls + ' dl-navx'; a1.id = 'dl-nav-cart'; a1.innerHTML = '<i class="fas fa-cart-shopping"></i> السلة <span id="dl-nav-cart-n"></span>';
     a1.onclick = function () { showCart(); };
-    var a2 = document.createElement('a'); a2.href = 'javascript:void(0)'; a2.className = cls;
+    var a2 = document.createElement('a'); a2.href = 'javascript:void(0)'; a2.className = cls + ' dl-navx';
     a2.innerHTML = '<i class="fas fa-user"></i> <span id="dl-nav-acc">حسابي</span>';
     a2.onclick = function () { showAccount(); };
     nav.appendChild(a1); nav.appendChild(a2);
   }
   $('#dl-fab').onclick = function () { showCart(); };
+  var mc = $('#dl-mob-cart'), ma = $('#dl-mob-acc'); if (mc) mc.onclick = function () { showCart(); }; if (ma) ma.onclick = function () { showAccount(); }; var pa = $('#dl-pp-acc'); if (pa) pa.onclick = function () { showAccount(); };
 
   // زر اضف للسلة في صفحة المنتج
   var waBtn = document.getElementById('fp-whatsapp-btn');
@@ -160,12 +161,14 @@
     }).join('');
     b.innerHTML = head('السلة') + rows +
       '<div style="display:flex;justify-content:space-between;font-weight:900;font-size:18px;padding:14px 0"><span>الإجمالي</span><span style="color:#5eead4">' + fmt(cartTotal()) + ' ج.م</span></div>' +
+      (sb && !user ? '<div style="border:1px dashed rgba(251,191,36,.6);border-radius:14px;padding:10px;margin-bottom:10px;color:#fde68a;font-weight:800;font-size:13px">🎁 سجّل حساب جديد وخد ' + fmt(welcomePts) + ' نقطة هدية تخصمها من طلبك. <a href="javascript:void(0)" id="dl-cart-join" style="color:#5eead4;text-decoration:underline">سجّل دلوقتي</a></div>' : '') +
       '<div class="dl-lbl" style="margin-bottom:10px">الشحن بيتحدد عند تأكيد الطلب.</div>' +
       '<button class="dl-btn" id="dl-go">إتمام الطلب</button>';
     bindCommon(b);
     b.querySelectorAll('[data-d]').forEach(function (x) { x.onclick = function () { var c = cart.find(function (y) { return y.id === x.dataset.d; }); c.qty = Math.max(1, Math.min(100, c.qty + Number(x.dataset.n))); saveCart(); showCart(); }; });
     b.querySelectorAll('[data-rm]').forEach(function (x) { x.onclick = function () { cart = cart.filter(function (y) { return y.id !== x.dataset.rm; }); saveCart(); showCart(); }; });
     $('#dl-go').onclick = function () { showCheckout(); };
+    var cj = $('#dl-cart-join'); if (cj) cj.onclick = function () { closeOv('dl-cart'); showAccount('up'); };
     openOv('dl-cart');
   }
   function head(t) { return '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h3 style="font-size:20px;font-weight:900">' + t + '</h3><button data-close class="dl-q" style="width:34px;height:34px">×</button></div>'; }
@@ -182,6 +185,7 @@
   }
   function showCheckout() {
     var saved = {}; try { saved = JSON.parse(localStorage.getItem('dl_cust') || '{}'); } catch (e) {}
+    saved = Object.assign({}, prof || {}, user ? {} : {}, saved); if (user && prof) saved = Object.assign({}, saved, { name: saved.name || prof.name, phone: saved.phone || prof.phone });
     var b = $('#dl-cart-body');
     b.innerHTML = head('بيانات الطلب') +
       '<label class="dl-lbl">الاسم</label><input class="dl-in" id="o-name" value="' + esc(saved.name) + '">' +
@@ -197,11 +201,12 @@
       (user ? '' : '<div class="dl-lbl" style="margin-top:10px;text-align:center">عندك حساب؟ <a href="javascript:void(0)" id="o-login" style="color:#5eead4">سجّل دخول</a> علشان تتابع طلباتك.</div>');
     bindCommon(b);
     $('#o-back').onclick = function () { showCart(); };
+    var lg2 = $('#o-login2'); if (lg2) lg2.onclick = function () { closeOv('dl-cart'); showAccount('up'); };
     var lg = $('#o-login'); if (lg) lg.onclick = function () { closeOv('dl-cart'); showAccount(); };
     $('#o-send').onclick = submitOrder;
     var pin = $('#o-pts');
     if (pin) {
-      pin.oninput = updSum; $('#o-all').onclick = function () { pin.value = maxPts(); updSum(); };
+      pin.oninput = updSum; $('#o-all').onclick = function () { var btn = $('#o-all'), on = btn.dataset.on !== '1'; btn.dataset.on = on ? '1' : '0'; pin.value = on ? maxPts() : 0; btn.classList.toggle('alt', !on); btn.style.background = on ? 'linear-gradient(90deg,#2dd4bf,#38bdf8)' : ''; btn.style.color = on ? '#04202e' : ''; btn.textContent = on ? '✓ تم استخدام نقاطك: خصم ' + fmt(maxPts() * pval) + ' ج.م (اضغط للإلغاء)' : 'استخدم نقاطي = خصم ' + fmt(maxPts() * pval) + ' ج.م'; updSum(); };
     }
     updSum();
     openOv('dl-cart');
@@ -211,15 +216,16 @@
   function pointsBox() {
     var rate = per100 + ' نقطة لكل 100 ج.م';
     if (!sb) return '';
-    if (!user) return '<div class="dl-lbl" style="margin:4px 0 10px">سجّل دخول علشان تكسب نقاط (' + rate + ') وتستخدمها كخصم.</div>';
-    return '<div style="border:1px solid rgba(94,234,212,.35);border-radius:14px;padding:10px;margin:4px 0 10px"><div style="font-weight:800;color:#5eead4">رصيد نقاطك: ' + fmt(balance) + ' نقطة <span class="dl-lbl">(كل نقطة = ' + fmt(pval) + ' ج.م)</span></div>' +
-      (balance > 0 ? '<div style="display:flex;gap:8px;align-items:center;margin-top:6px"><input class="dl-in" id="o-pts" type="number" min="0" max="' + maxPts() + '" placeholder="عدد النقاط للخصم" style="margin:0;flex:1"><button type="button" class="dl-q" id="o-all" style="width:auto;padding:0 10px;height:40px">الكل</button></div>' : '<div class="dl-lbl" style="margin-top:4px">اطلب واكسب ' + rate + '.</div>') + '</div>';
+    if (!user) return '<div style="border:1px dashed rgba(251,191,36,.6);border-radius:14px;padding:10px;margin:4px 0 10px;color:#fde68a;font-weight:800;font-size:13px;line-height:1.7">🎁 سجّل حساب جديد وخد ' + fmt(welcomePts) + ' نقطة هدية (= ' + fmt(welcomePts * pval) + ' ج.م خصم)، وكمان ' + rate + ' على كل طلب. <a href="javascript:void(0)" id="o-login2" style="color:#5eead4;text-decoration:underline">سجّل دلوقتي</a></div>';
+    var mx = maxPts();
+    return '<div style="border:1px solid rgba(94,234,212,.45);border-radius:16px;padding:12px;margin:4px 0 10px;background:rgba(94,234,212,.07)"><div style="font-weight:900;color:#5eead4;font-size:15px">⭐ رصيد نقاطك: ' + fmt(balance) + ' نقطة <span class="dl-lbl">(كل نقطة = ' + fmt(pval) + ' ج.م)</span></div>' +
+      (balance > 0 && mx > 0 ? '<button type="button" id="o-all" class="dl-btn alt" data-on="0" style="margin-top:8px">استخدم نقاطي = خصم ' + fmt(mx * pval) + ' ج.م</button><input id="o-pts" type="number" min="0" max="' + mx + '" value="0" style="display:none">' : '<div class="dl-lbl" style="margin-top:4px">' + (balance > 0 ? 'ضيف منتجات أكتر علشان تستخدم نقاطك.' : 'اطلب واكسب ' + rate + '.') + '</div>') + '</div>';
   }
   function ptsVal() { var el = $('#o-pts'); var n = el ? Math.floor(Number(el.value) || 0) : 0; return Math.max(0, Math.min(n, maxPts())); }
   function updSum() {
     var el = $('#o-sum'); if (!el) return;
     var u = ptsVal(), disc = u * pval, total = cartTotal() - disc;
-    el.innerHTML = (u ? '<div class="dl-lbl">خصم النقاط: -' + fmt(disc) + ' ج.م</div>' : '') + 'الإجمالي: <span style="color:#5eead4">' + fmt(total) + ' ج.م</span>' +
+    el.innerHTML = '<div class="dl-lbl">المجموع: ' + fmt(cartTotal()) + ' ج.م</div>' + (u ? '<div style="color:#fbbf24;font-weight:800;font-size:14px">خصم النقاط (' + fmt(u) + ' نقطة): -' + fmt(disc) + ' ج.م</div>' : '') + 'الإجمالي: <span style="color:#5eead4">' + fmt(total) + ' ج.م</span>' +
       (user && sb ? '<div class="dl-lbl" style="margin-top:2px">هتكسب ' + fmt(earnFor(total)) + ' نقطة على الطلب ده</div>' : '');
   }
   function showCheckoutKeep() {
@@ -265,6 +271,9 @@
   }
 
   /* ---------- حساب العميل ---------- */
+  /* أسماء دوال قاعدة البيانات (تتظبط حسب اللي اتعمل في Supabase) */
+  var RPC_LOGIN_LOOKUP = 'login_email_for';   // (p_identifier text) -> email text أو null
+  var RPC_ACCOUNT_EXISTS = 'account_exists';  // (p_email text, p_phone text) -> { email_taken bool, phone_taken bool }
   function normPhone(v) { var d = String(v || '').replace(/[^0-9]/g, ''); if (d.indexOf('20') === 0 && d.length === 12) d = '0' + d.slice(2); return /^01[0-9]{9}$/.test(d) ? d : null; }
   var LIMIT_NOTE = '<div style="font-size:12px;color:#fbbf24;margin:4px 0 8px">⚠ المحاولات المسموحة مرتين في الساعة</div>';
   function lockMsg(sec) { var m = Math.max(1, Math.ceil((sec || 3600) / 60)); return 'وصلت للحد المسموح (مرتين في الساعة). جرّب تاني بعد ' + fmt(m) + ' دقيقة.'; }
@@ -281,30 +290,111 @@
     var up = tab === 'up';
     b.innerHTML = head(up ? 'إنشاء حساب' : 'تسجيل الدخول') +
       (up ? '<label class="dl-lbl">الاسم</label><input class="dl-in" id="a-name" autocomplete="name"><label class="dl-lbl">رقم الموبايل</label><input class="dl-in" id="a-phone" inputmode="tel" autocomplete="tel">' : '') +
-      '<label class="dl-lbl">الإيميل</label><input class="dl-in" id="a-mail" type="email" autocomplete="email">' +
+      '<label class="dl-lbl">' + (up ? 'الإيميل' : 'الإيميل أو رقم الموبايل') + '</label><input class="dl-in" id="a-mail" ' + (up ? 'type="email" autocomplete="email"' : 'type="text" inputmode="email" autocomplete="username"') + ' value="' + esc((function () { try { return localStorage.getItem('dl_email') || ''; } catch (e) { return ''; } })()) + '">' +
       '<label class="dl-lbl">كلمة السر</label><input class="dl-in" id="a-pass" type="password" autocomplete="' + (up ? 'new-password' : 'current-password') + '">' +
       (up ? '' : LIMIT_NOTE) + '<div id="a-err" style="color:#fda4af;font-size:13px;margin-bottom:8px"></div>' +
       '<button class="dl-btn" id="a-go">' + (up ? 'إنشاء الحساب' : 'دخول') + '</button>' +
-      '<div class="dl-lbl" style="margin-top:12px;text-align:center"><a href="javascript:void(0)" id="a-sw" style="color:#5eead4">' + (up ? 'عندك حساب؟ ادخل' : 'معندكش حساب؟ سجّل') + '</a></div>';
+       (up ? '' : '<div class="dl-lbl" style="margin-top:10px;text-align:center"><a href="javascript:void(0)" id="a-forgot" style="color:#fbbf24">نسيت كلمة السر؟</a></div>') + '<div class="dl-lbl" style="margin-top:12px;text-align:center"><a href="javascript:void(0)" id="a-sw" style="color:#5eead4">' + (up ? 'عندك حساب؟ ادخل' : 'معندكش حساب؟ سجّل') + '</a></div>';
     bindCommon(b);
     $('#a-sw').onclick = function () { showAccount(up ? 'in' : 'up'); };
+    var fg = $('#a-forgot'); if (fg) fg.onclick = function () { forgotScreen(); };
     $('#a-go').onclick = async function () {
-      var er = $('#a-err'), pw = $('#a-pass').value, em = $('#a-mail').value.trim(); er.style.color = '#fda4af';
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { er.textContent = 'اكتب إيميل صحيح.'; return; }
+      var er = $('#a-err'), pw = $('#a-pass').value, idf = $('#a-mail').value.trim(), em = idf; er.style.color = '#fda4af';
+      var isMail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(idf), idPhone = !isMail ? normPhone(idf) : null;
+      if (!isMail && !(!up && idPhone)) { er.textContent = up ? 'اكتب إيميل صحيح.' : 'اكتب إيميل أو رقم موبايل صحيح.'; return; }
       if (pw.length < 6) { er.textContent = 'كلمة السر 6 حروف على الأقل.'; return; }
+      try { localStorage.setItem('dl_email', idf); } catch (e) {}
       if (!up) {
-        var gl = await gate(em, 'login'); if (gl) { er.textContent = lockMsg(gl.wait_seconds); return; }
-        var r = await sb.auth.signInWithPassword({ email: em, password: pw });
-        if (r.error) { var fl = await failed(em, 'login'); er.textContent = fl && fl.locked ? lockMsg(fl.wait_seconds) : 'الإيميل أو كلمة السر غلط. (المحاولات المسموحة مرتين في الساعة)'; return; }
+        var key = isMail ? idf.toLowerCase() : 'phone:' + idPhone, loginEmail = isMail ? idf : null;
+        try {
+          var li = await sb.rpc('login_identity', { p_identifier: isMail ? idf : idPhone });
+          if (li && !li.error && li.data) { if (li.data.key) key = String(li.data.key); if (li.data.email) loginEmail = String(li.data.email); else if (!isMail) loginEmail = null; }
+          else if (!isMail) { var lk = await sb.rpc(RPC_LOGIN_LOOKUP, { p_identifier: idPhone }); loginEmail = lk && !lk.error && lk.data ? String(lk.data) : null; }
+        } catch (e) { if (!isMail) loginEmail = null; }
+        var gl = await gate(key, 'login'); if (gl) { er.textContent = lockMsg(gl.wait_seconds); return; }
+        var r = loginEmail ? await sb.auth.signInWithPassword({ email: loginEmail, password: pw }) : { error: { message: 'no account' } };
+        if (r.error) { var fl = await failed(key, 'login'); er.textContent = fl && fl.locked ? lockMsg(fl.wait_seconds) : 'بيانات الدخول غلط. (المحاولات المسموحة مرتين في الساعة)'; return; }
         user = r.data.user; setAcc(); showOrders(); return;
       }
       var nm = $('#a-name').value.trim(), phn = normPhone($('#a-phone').value);
       if (nm.length < 2) { er.textContent = 'اكتب اسمك.'; return; }
       if (!phn) { er.textContent = 'اكتب رقم موبايل مصري صحيح (01XXXXXXXXX).'; return; }
+      try {
+        var ex = await sb.rpc(RPC_ACCOUNT_EXISTS, { p_email: em, p_phone: phn });
+        if (ex && !ex.error && ex.data) {
+          if (ex.data.email_taken) { er.innerHTML = 'الإيميل ده عنده حساب بالفعل. <a href="javascript:void(0)" id="a-goin" style="color:#5eead4;text-decoration:underline">سجّل دخول</a>'; var g1 = $('#a-goin'); if (g1) g1.onclick = function () { showAccount('in'); }; return; }
+          if (ex.data.phone_taken) { er.innerHTML = 'رقم الموبايل ده عليه حساب بالفعل. <a href="javascript:void(0)" id="a-goin" style="color:#5eead4;text-decoration:underline">سجّل دخول</a>'; var g2 = $('#a-goin'); if (g2) g2.onclick = function () { showAccount('in'); }; return; }
+        }
+      } catch (e) {}
       var r2 = await sb.auth.signUp({ email: em, password: pw, options: { data: { name: nm, phone: phn } } });
       if (r2.error) { er.textContent = 'مقدرناش ننشئ الحساب: ' + r2.error.message; return; }
-      if (r2.data && r2.data.session) { user = r2.data.user; setAcc(); showOrders(); return; }
+      if (r2.data && r2.data.user && r2.data.user.identities && r2.data.user.identities.length === 0) { er.innerHTML = 'الإيميل ده عنده حساب بالفعل. <a href="javascript:void(0)" id="a-goin" style="color:#5eead4;text-decoration:underline">سجّل دخول</a>'; var g3 = $('#a-goin'); if (g3) g3.onclick = function () { showAccount('in'); }; return; }
+      if (r2.data && r2.data.session) { user = r2.data.user; justJoined = true; setAcc(); showOrders(); return; }
       otpScreen(em, { nm: nm, phn: phn, pw: pw });
+    };
+    openOv('dl-acc');
+  }
+  /* نسيت كلمة السر */
+  async function resolveId(idf) {
+    var isMail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(idf), ph = !isMail ? normPhone(idf) : null;
+    if (!isMail && !ph) return null;
+    var email = isMail ? idf : null, key = isMail ? idf.toLowerCase() : 'phone:' + ph;
+    try {
+      var li = await sb.rpc('login_identity', { p_identifier: isMail ? idf : ph });
+      if (li && !li.error && li.data) { if (li.data.key) key = String(li.data.key); email = li.data.email ? String(li.data.email) : (isMail ? idf : null); }
+      else if (!isMail) { var lk = await sb.rpc(RPC_LOGIN_LOOKUP, { p_identifier: ph }); email = lk && !lk.error && lk.data ? String(lk.data) : null; }
+    } catch (e) { if (!isMail) email = null; }
+    return { email: email, key: key };
+  }
+  function forgotScreen() {
+    var b = $('#dl-acc-body');
+    b.innerHTML = head('نسيت كلمة السر') + '<p class="dl-lbl" style="line-height:1.8">اكتب الإيميل أو رقم الموبايل بتاعك وهنبعتلك كود على الإيميل.</p>' +
+      '<input class="dl-in" id="f-id" autocomplete="username" value="' + esc((function () { try { return localStorage.getItem('dl_email') || ''; } catch (e) { return ''; } })()) + '">' + LIMIT_NOTE +
+      '<div id="a-err" style="color:#fda4af;font-size:13px;margin-bottom:8px"></div><button class="dl-btn" id="f-go">ابعت الكود</button>' +
+      '<div class="dl-lbl" style="margin-top:12px;text-align:center"><a href="javascript:void(0)" id="f-back" style="color:#5eead4">رجوع لتسجيل الدخول</a></div>';
+    bindCommon(b);
+    $('#f-back').onclick = function () { showAccount('in'); };
+    $('#f-go').onclick = async function () {
+      var er = $('#a-err'); er.style.color = '#fda4af';
+      var id = await resolveId($('#f-id').value.trim());
+      if (!id) { er.textContent = 'اكتب إيميل أو رقم موبايل صحيح.'; return; }
+      var gk = 'reset:' + id.key, gs = await gate(gk, 'otp'); if (gs) { er.textContent = lockMsg(gs.wait_seconds); return; }
+      await failed(gk, 'otp');
+      if (id.email) { try { await sb.auth.resetPasswordForEmail(id.email); } catch (e) {} }
+      resetCodeScreen(id.email, id.key);
+    };
+    openOv('dl-acc');
+  }
+  function resetCodeScreen(email, key) {
+    var b = $('#dl-acc-body');
+    b.innerHTML = head('كود استعادة كلمة السر') + '<p class="dl-lbl" style="line-height:1.8">لو الحساب موجود، بعتنا كود على الإيميل. اكتبه هنا. الكود صالح 30 دقيقة.</p>' + LIMIT_NOTE +
+      '<input class="dl-in" id="a-otp" inputmode="numeric" maxlength="8" placeholder="• • • • • • • •" autocomplete="one-time-code" style="text-align:center;letter-spacing:6px;font-size:20px">' +
+      '<div id="a-err" style="color:#fda4af;font-size:13px;margin:8px 0"></div><button class="dl-btn" id="a-ver">تأكيد</button>' +
+      '<div class="dl-lbl" style="margin-top:12px;text-align:center"><a href="javascript:void(0)" id="f-back" style="color:#5eead4">رجوع</a></div>';
+    bindCommon(b);
+    $('#f-back').onclick = function () { forgotScreen(); };
+    $('#a-ver').onclick = async function () {
+      var er = $('#a-err'), code = $('#a-otp').value.replace(/[^0-9]/g, ''); er.style.color = '#fda4af';
+      if (code.length < 6) { er.textContent = 'اكتب الكود كامل (8 أرقام).'; return; }
+      var vk = 'rv:' + key, go = await gate(vk, 'otp'); if (go) { er.textContent = lockMsg(go.wait_seconds); return; }
+      var r = email ? await sb.auth.verifyOtp({ email: email, token: code, type: 'recovery' }) : { error: { message: 'no account' } };
+      if (r.error || !(r.data && r.data.session)) { var fo = await failed(vk, 'otp'); er.textContent = fo && fo.locked ? lockMsg(fo.wait_seconds) : 'الكود غلط أو منتهي. (المحاولات المسموحة مرتين في الساعة)'; return; }
+      user = r.data.user || (r.data.session && r.data.session.user); newPassScreen();
+    };
+    openOv('dl-acc');
+  }
+  function newPassScreen() {
+    var b = $('#dl-acc-body');
+    b.innerHTML = head('كلمة سر جديدة') + '<label class="dl-lbl">كلمة السر الجديدة</label><input class="dl-in" id="n-pw" type="password" autocomplete="new-password"><label class="dl-lbl">أعد كتابتها</label><input class="dl-in" id="n-pw2" type="password" autocomplete="new-password">' +
+      '<div id="a-err" style="color:#fda4af;font-size:13px;margin-bottom:8px"></div><button class="dl-btn" id="n-go">حفظ ودخول</button>';
+    bindCommon(b);
+    $('#n-go').onclick = async function () {
+      var er = $('#a-err'), p1 = $('#n-pw').value, p2 = $('#n-pw2').value; er.style.color = '#fda4af';
+      if (p1.length < 6) { er.textContent = 'كلمة السر 6 حروف على الأقل.'; return; }
+      if (p1 !== p2) { er.textContent = 'كلمتين السر مش متطابقين.'; return; }
+      var r = await sb.auth.updateUser({ password: p1 });
+      if (r.error) { er.textContent = 'مقدرناش نحفظ كلمة السر الجديدة: ' + r.error.message; return; }
+      setAcc(); showOrders(); toast('تم تغيير كلمة السر');
     };
     openOv('dl-acc');
   }
@@ -338,15 +428,21 @@
       var go = await gate(em, 'otp'); if (go) { er.textContent = lockMsg(go.wait_seconds); return; }
       var r = await sb.auth.verifyOtp({ email: em, token: code, type: 'signup' });
       if (r.error || !(r.data && r.data.session)) { var fo = await failed(em, 'otp'); er.textContent = fo && fo.locked ? lockMsg(fo.wait_seconds) : 'الكود غلط أو منتهي. (المحاولات المسموحة مرتين في الساعة)'; return; }
-      user = r.data.user; setAcc(); showOrders();
+      user = r.data.user; justJoined = true; setAcc(); showOrders();
     };
     openOv('dl-acc');
   }
   async function showOrders() {
     var b = $('#dl-acc-body');
-    b.innerHTML = head('حسابي') + '<div class="dl-lbl">' + esc(user.email) + '</div><div id="my-pts" style="margin-top:10px;padding:10px;border-radius:14px;background:rgba(94,234,212,.12);border:1px solid rgba(94,234,212,.35);font-weight:900;color:#5eead4">رصيد النقاط: ... <span class="dl-lbl">(' + per100 + ' نقطة لكل 100 ج.م · كل نقطة = ' + fmt(pval) + ' ج.م)</span></div><h4 style="font-weight:900;margin:14px 0 6px">طلباتي</h4><div id="my-orders" class="dl-lbl">جاري التحميل...</div><button class="dl-btn alt" id="a-out" style="margin-top:14px">تسجيل الخروج</button>';
+    b.innerHTML = head('حسابي') + (justJoined ? '<div style="margin-top:8px;padding:12px;border-radius:14px;background:linear-gradient(90deg,rgba(45,212,191,.25),rgba(56,189,248,.25));border:1px solid rgba(94,234,212,.6);font-weight:900;text-align:center">🎁 حصلت على ' + fmt(welcomePts) + ' نقطة هدية! (= ' + fmt(welcomePts * pval) + ' ج.م خصم على أول طلب)</div>' : '') + '<div class="dl-lbl">' + esc(user.email) + '</div><div id="my-pts" style="margin-top:10px;padding:10px;border-radius:14px;background:rgba(94,234,212,.12);border:1px solid rgba(94,234,212,.35);font-weight:900;color:#5eead4">رصيد النقاط: ... <span class="dl-lbl">(' + per100 + ' نقطة لكل 100 ج.م · كل نقطة = ' + fmt(pval) + ' ج.م)</span></div><h4 style="font-weight:900;margin:14px 0 6px">سجل النقاط</h4><div id="my-hist" class="dl-lbl">جاري التحميل...</div><h4 style="font-weight:900;margin:14px 0 6px">طلباتي</h4><div id="my-orders" class="dl-lbl">جاري التحميل...</div><button class="dl-btn alt" id="a-out" style="margin-top:14px">تسجيل الخروج</button>';
     bindCommon(b); openOv('dl-acc');
     $('#a-out').onclick = async function () { await sb.auth.signOut(); user = null; setAcc(); showAccount(); };
+    (async function () {
+      var h = await sb.from('points_ledger').select('*').order('created_at', { ascending: false }), el = $('#my-hist'); if (!el) return;
+      var L = { 'مكافأة ترحيب': 'مكافأة ترحيب بالعضوية', welcome: 'مكافأة ترحيب بالعضوية', earn: 'نقاط من طلب', redeem: 'خصم نقاط على طلب', cancel: 'إرجاع نقاط (طلب ملغي)' };
+      var d = (h && h.data) || [];
+      el.innerHTML = d.length ? d.slice(0, 20).map(function (x) { var n = Number(x.delta); return '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(150,200,240,.15)"><span>' + esc(L[x.reason] || x.reason) + ' <span style="opacity:.7">· ' + esc(new Date(x.created_at).toLocaleDateString('ar-EG')) + '</span></span><b style="color:' + (n >= 0 ? '#5eead4' : '#fbbf24') + ';direction:ltr">' + (n >= 0 ? '+' : '') + fmt(n) + '</b></div>'; }).join('') : 'مفيش حركة نقاط لسه.';
+    })();
     fetchBalance().then(function () { var m = $('#my-pts'); if (m) m.firstChild.nodeValue = 'رصيد النقاط: ' + fmt(balance) + ' نقطة '; });
     var r = await sb.from('orders').select('*').order('created_at', { ascending: false });
     var box = $('#my-orders');
@@ -358,7 +454,22 @@
       return '<div style="border:1px solid rgba(150,200,240,.2);border-radius:14px;padding:10px;margin-bottom:8px"><div style="display:flex;justify-content:space-between"><b>#' + esc(o.id) + '</b><span style="color:#5eead4">' + esc(STATUS[o.status] || o.status) + '</span></div><div class="dl-lbl">' + esc(new Date(o.created_at).toLocaleDateString('ar-EG')) + '</div><div style="font-size:13px;margin:6px 0">' + items + '</div>' + (Number(o.discount) > 0 ? '<div class="dl-lbl">خصم نقاط: -' + fmt(o.discount) + ' ج.م</div>' : '') + '<b>' + fmt(o.total) + ' ج.م</b>' + (o.points_earned ? ' <span class="dl-lbl">· +' + fmt(o.points_earned) + ' نقطة</span>' : '') + '</div>';
     }).join('');
   }
-  function setAcc() { balLoaded = false; renderAllRev(); var s = $('#dl-nav-acc'); if (s) s.textContent = user ? 'طلباتي' : 'حسابي'; }
+  var prof = null, profFor = null;
+  async function loadProfile() {
+    if (!sb || !user) { prof = null; profFor = null; return; }
+    if (profFor === user.id) return; profFor = user.id;
+    var p = {};
+    try {
+      var r = await sb.from('profiles').select('*').eq('user_id', user.id);
+      var row = r && r.data && r.data[0]; if (row) { if (row.name) p.name = row.name; if (row.phone) p.phone = row.phone; }
+      var o = await sb.from('orders').select('*').order('created_at', { ascending: false });
+      var lo = o && o.data && o.data[0]; if (lo) { if (!p.name && lo.name) p.name = lo.name; if (!p.phone && lo.phone) p.phone = lo.phone; if (lo.governorate) p.gov = lo.governorate; if (lo.address) p.address = lo.address; }
+    } catch (e) {}
+    prof = p;
+    [['o-name', 'name'], ['o-phone', 'phone'], ['o-gov', 'gov'], ['o-addr', 'address']].forEach(function (x) { var el = document.getElementById(x[0]); if (el && !el.value && p[x[1]]) el.value = p[x[1]]; });
+  }
+  function welcomeHint() { var w = $('#dl-wh'); if (!w) return; var show = !!sb && !user; w.style.display = show ? 'inline-flex' : 'none'; var n = $('#dl-wh-n'); if (n) n.textContent = fmt(welcomePts); w.onclick = function () { showAccount('up'); }; }
+  function setAcc() { welcomeHint(); if (user) loadProfile(); else { prof = null; profFor = null; } balLoaded = false; renderAllRev(); var s = $('#dl-nav-acc'); if (s) s.textContent = user ? 'طلباتي' : 'حسابي'; var mt = $('#dl-mob-acc-t'); if (mt) mt.textContent = user ? 'حسابي' : 'دخول'; var pt = $('#dl-pp-acc-t'); if (pt) pt.textContent = user ? 'حسابي' : 'دخول'; }
 
   /* ---------- بيانات من Supabase ---------- */
   function whenReady(fn) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn); else fn(); }
@@ -377,7 +488,7 @@
   async function loadSettings() {
     var r = await sb.from('settings').select('*');
     if (r.error || !r.data) return;
-    r.data.forEach(function (row) { if (row.key === 'order_whatsapp' && /^[0-9]{10,15}$/.test(row.value)) orderWa = row.value; if (row.key === 'points_per_100' && /^[0-9]+$/.test(row.value)) per100 = Number(row.value); if (row.key === 'point_value' && Number(row.value) > 0) pval = Number(row.value); });
+    r.data.forEach(function (row) { if (row.key === 'order_whatsapp' && /^[0-9]{10,15}$/.test(row.value)) orderWa = row.value; if (row.key === 'points_per_100' && /^[0-9]+$/.test(row.value)) per100 = Number(row.value); if (row.key === 'welcome_points' && /^[0-9]+$/.test(row.value)) welcomePts = Number(row.value); if (row.key === 'point_value' && Number(row.value) > 0) pval = Number(row.value); });
   }
   var reviewsReady = Promise.resolve();
   async function loadReviews() {
@@ -500,7 +611,7 @@
     renderBadge(); setCount();
     if (!configured) return;
     function start() {
-      sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
+      sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
       sb.auth.getSession().then(function (r) { user = r && r.data && r.data.session ? r.data.session.user : null; setAcc(); fetchBalance(); });
       if (sb.auth.onAuthStateChange) sb.auth.onAuthStateChange(function (ev, s) { user = s ? s.user : null; setAcc(); });
       reviewsReady = loadReviews();

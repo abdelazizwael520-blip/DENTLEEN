@@ -79,7 +79,7 @@ function show(id){['login','notadmin','app'].forEach(function(x){$('#'+x).classL
 function boot(){
   if(!URL_||!KEY){show('notadmin');$('#notadmin').innerHTML='<p class="font-bold">الموقع لسه مش متوصل بـ Supabase. املا supabase-config.js.</p>';return}
   function start(){
-    sb=window.supabase.createClient(URL_,KEY);
+    sb=window.supabase.createClient(URL_,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
     sb.auth.getSession().then(function(r){check(r&&r.data&&r.data.session?r.data.session.user:null)});
   }
   if(window.supabase&&window.supabase.createClient)start();
@@ -94,7 +94,7 @@ async function check(user){
 }
 function phoneEmail(p){var d=String(p).replace(/[^0-9]/g,'');if(d.indexOf('20')===0&&d.length===12)d='0'+d.slice(2);return /^01[0-9]{9}$/.test(d)?d+'@admin.dentleen.app':null}
 $('#go').onclick=async function(){
-  var em=phoneEmail($('#em').value),pw=$('#pw').value,er=$('#lerr');er.textContent='';
+  try{localStorage.setItem('dl_admin_phone',$('#em').value)}catch(e){}var em=phoneEmail($('#em').value),pw=$('#pw').value,er=$('#lerr');er.textContent='';
   if(!em||!pw){er.textContent='اكتب رقم التليفون وكلمة السر.';return}
   var lockTxt=function(d){return 'وصلت للحد المسموح (مرتين في الساعة). جرّب تاني بعد '+Math.max(1,Math.ceil((d.wait_seconds||3600)/60)).toLocaleString('ar-EG')+' دقيقة.'};
   try{var g=await sb.rpc('auth_gate',{p_email:em,p_kind:'login'});if(g&&g.data&&g.data.locked){er.textContent=lockTxt(g.data);return}}catch(e){}
@@ -103,6 +103,7 @@ $('#go').onclick=async function(){
   check(r.data.user);
 };
 $('#logout').onclick=async function(){await sb.auth.signOut();check(null)};
+try{var sp=localStorage.getItem('dl_admin_phone');if(sp&&!$('#em').value)$('#em').value=sp}catch(e){}
 document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){
   document.querySelectorAll('.tab').forEach(function(x){x.classList.toggle('on',x===t)});
   ['orders','customers','prices','reviews','ratings','settings'].forEach(function(k){$('#p-'+k).classList.toggle('hidden',k!==t.dataset.t)});
@@ -285,7 +286,7 @@ async function loadSettings(){
   var r=await sb.from('settings').select('*');var S={};
   (r.data||[]).forEach(function(x){S[x.key]=x.value});
   $('#p-settings').innerHTML='<div class="card mb-4"><label class="text-sm font-bold">رقم واتساب استقبال الطلبات</label><p class="text-xs text-sky-200 mb-2">بالصيغة الدولية بدون + (مثال: 201550300081)</p><input id="st-wa" class="in mb-3" inputmode="numeric" value="'+esc(S.order_whatsapp||'')+'"><button id="st-save" class="btn">حفظ</button></div>'+
-   '<div class="card"><h3 class="font-black mb-2">نقاط الولاء</h3><label class="text-sm font-bold">النقاط المكتسبة لكل 100 ج.م</label><input id="st-p100" type="number" min="0" step="1" class="in mb-3 mt-1" value="'+esc(S.points_per_100||'20')+'"><label class="text-sm font-bold">قيمة النقطة بالجنيه (للخصم)</label><input id="st-pv" type="number" min="0.01" step="0.01" class="in mb-3 mt-1" value="'+esc(S.point_value||'1')+'"><button id="st-psave" class="btn">حفظ النقاط</button></div>';
+   '<div class="card"><h3 class="font-black mb-2">نقاط الولاء</h3><label class="text-sm font-bold">النقاط المكتسبة لكل 100 ج.م</label><input id="st-p100" type="number" min="0" step="1" class="in mb-3 mt-1" value="'+esc(S.points_per_100||'20')+'"><label class="text-sm font-bold">قيمة النقطة بالجنيه (للخصم)</label><input id="st-pv" type="number" min="0.01" step="0.01" class="in mb-3 mt-1" value="'+esc(S.point_value||'1')+'"><label class="text-sm font-bold">نقاط الترحيب (هدية التسجيل)</label><input id="st-wp" type="number" min="0" step="1" class="in mb-3 mt-1" value="'+esc(S.welcome_points||'50')+'"><button id="st-psave" class="btn">حفظ النقاط</button></div>';
   $('#st-save').onclick=async function(){
     var n=$('#st-wa').value.replace(/[^0-9]/g,'');
     if(n.charAt(0)==='0')n='20'+n.slice(1);
@@ -294,8 +295,9 @@ async function loadSettings(){
     $('#st-wa').value=n;msg(r.error?'مشكلة في الحفظ':'تم الحفظ',!r.error)};
   $('#st-psave').onclick=async function(){
     var a=Math.floor(Number($('#st-p100').value)),v=Number($('#st-pv').value);
-    if(!(a>=0)||!(v>0)){msg('قيمة غير صحيحة',false);return}
-    var r=await sb.from('settings').upsert([{key:'points_per_100',value:String(a)},{key:'point_value',value:String(v)}]);
+    var wp=Math.floor(Number($('#st-wp').value));
+    if(!(a>=0)||!(v>0)||!(wp>=0)){msg('قيمة غير صحيحة',false);return}
+    var r=await sb.from('settings').upsert([{key:'points_per_100',value:String(a)},{key:'point_value',value:String(v)},{key:'welcome_points',value:String(wp)}]);
     msg(r.error?'مشكلة في الحفظ':'تم حفظ النقاط',!r.error)};
 }
 boot();
