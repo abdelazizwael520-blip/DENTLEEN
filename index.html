@@ -1268,7 +1268,7 @@
             document.getElementById('product-full-view').scrollTop = 0;
 
             // رابط مباشر للمنتج (قابل للمشاركة)
-            try { history.replaceState(null, '', '#product-' + product.id); } catch (e) {}
+            // Browser history is managed by navigation.js.
 
             window.trackFbq('track', 'ViewContent', {
                 content_ids: [product.id],
@@ -1286,7 +1286,7 @@
                 view.classList.remove('active');
                 const videoEl = document.getElementById('fp-video');
                 videoEl.pause();
-                try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) {}
+                // Browser history is managed by navigation.js.
             }
         };
 
@@ -1397,7 +1397,7 @@
             });
 
             // فتح منتج من رابط مباشر (#product-p5 مثلاً)
-            const hashMatch = window.location.hash.match(/^#product-(.+)$/);
+            const hashMatch = window.__dlInitialProduct ? [null, window.__dlInitialProduct] : window.location.hash.match(/^#product-(.+)$/);
             if (hashMatch) {
                 const target = PRODUCTS_DATA.find(p => p.id === hashMatch[1]);
                 if (target) window.openProductPage(target.id);
@@ -1471,6 +1471,7 @@
         })();
 </script>
     <script src="supabase-config.js"></script>
+    <script src="navigation.js"></script>
     <script src="store.js"></script>
 <script src="motion.js" defer></script>
 </body>

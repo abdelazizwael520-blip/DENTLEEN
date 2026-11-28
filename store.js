@@ -130,7 +130,7 @@
     '<div id="dl-toast"></div>';
   document.body.appendChild(root);
   ['dl-cart', 'dl-acc'].forEach(function (id) {
-    document.getElementById(id).addEventListener('click', function (e) { if (e.target.id === id) closeOv(id); });
+    document.getElementById(id).addEventListener('click', function (e) { if (e.target.id === id) { if(!window.DLNav||!DLNav.back())closeOv(id); } });
   });
   function openOv(id) { document.getElementById(id).classList.add('open'); }
   function closeOv(id) { document.getElementById(id).classList.remove('open'); }
@@ -167,6 +167,7 @@
 
   /* ---------- السلة والطلب ---------- */
   function showCart(step) {
+    if(step!=='checkout'&&window.DLNav)DLNav.enter('cart',function(){showCart();});
     cleanCart(); saveCart();
     var b = $('#dl-cart-body');
     if (!cart.length) {
@@ -193,7 +194,7 @@
     openOv('dl-cart');
   }
   function head(t) { return '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h3 style="font-size:20px;font-weight:900">' + t + '</h3><button data-close class="dl-q" style="width:34px;height:34px">×</button></div>'; }
-  function bindCommon(b) { b.querySelectorAll('[data-close]').forEach(function (x) { x.onclick = function () { closeOv(b.parentNode.id); }; }); }
+  function bindCommon(b) { b.querySelectorAll('[data-close]').forEach(function (x) { x.onclick = function () { if(!window.DLNav||!DLNav.back())closeOv(b.parentNode.id); }; }); }
 
   function waText(orderId, f, res) {
     var lines = ['طلب جديد من موقع DentLeen' + (orderId ? ' رقم #' + orderId : ''), ''];
@@ -206,6 +207,8 @@
     return 'https://wa.me/' + orderWa + '?text=' + encodeURIComponent(lines.join('\n'));
   }
   function showCheckout() {
+    if(!cart.length)return showCart();
+    if(window.DLNav)DLNav.enter('checkout',showCheckout);
     var saved = {}; try { saved = JSON.parse(localStorage.getItem('dl_cust') || '{}'); } catch (e) {}
     saved = Object.assign({}, prof || {}, user ? {} : {}, saved); if (user && prof) saved = Object.assign({}, saved, { name: saved.name || prof.name, phone: saved.phone || prof.phone });
     var b = $('#dl-cart-body');
@@ -223,7 +226,7 @@
       '<button class="dl-btn alt" id="o-back" style="margin-top:8px">رجوع</button>' +
       (user ? '' : '<div class="dl-lbl" style="margin-top:10px;text-align:center">عندك حساب؟ <a href="javascript:void(0)" id="o-login" style="color:#5eead4">سجّل دخول</a> علشان تتابع طلباتك.</div>');
     bindCommon(b);
-    $('#o-back').onclick = function () { showCart(); };
+    $('#o-back').onclick = function () { if(!window.DLNav||!DLNav.back())showCart(); };
     var lg2 = $('#o-login2'); if (lg2) lg2.onclick = function () { closeOv('dl-cart'); showAccount('up'); };
     var lg = $('#o-login'); if (lg) lg.onclick = function () { closeOv('dl-cart'); showAccount(); };
     $('#o-coupon').oninput=updSum;$('#o-send').onclick = submitOrder; $('#o-gov').onchange = updSum;
@@ -255,9 +258,9 @@
     quoteTimer=setTimeout(async function(){var r=await sb.rpc('dl_quote',{p_items:cart.map(function(c){return {id:c.id,qty:c.qty}}),p_points:ptsVal(),p_coupon:($('#o-coupon')||{}).value||'',p_bundles:bundleSelection});if(seq!==quoteSeq||!$('#o-sum'))return;if(r.error){$('#o-sum').textContent='الكوبون غير صالح أو العرض انتهى. راجع السلة أو امسح الكوبون.';return}promoQuote=r.data;var q=r.data,gv=($('#o-gov')||{}).value,ship=gv?shipFor(gv,q.after_discount):0;$('#o-sum').innerHTML='<div class="dl-lbl">مجموع الأصناف: '+fmt(q.subtotal)+' ج.م</div><div class="dl-lbl">أكبر خصم ('+esc(({none:'بدون',points:'نقاط',coupon:'كوبون',product:'منتجات',bundle:'بكج'})[q.discount_kind])+'): -'+fmt(q.discount)+' ج.م</div><div class="dl-lbl">الشحن: '+(gv?fmt(ship)+' ج.م':'اختار المحافظة')+'</div><b>الإجمالي: '+fmt(q.after_discount+ship)+' ج.م</b>';$('#o-send').disabled=false;},200);
   }
   function showCheckoutKeep() {
-    var keep = { n: $('#o-name').value, p: $('#o-phone').value, g: $('#o-gov').value, a: $('#o-addr').value, o: $('#o-notes').value };
+    var keep = { coupon: ($('#o-coupon')||{}).value||'', pts:ptsVal(), n: $('#o-name').value, p: $('#o-phone').value, g: $('#o-gov').value, a: $('#o-addr').value, o: $('#o-notes').value };
     showCheckout();
-    $('#o-name').value = keep.n; $('#o-phone').value = keep.p; $('#o-gov').value = keep.g; $('#o-addr').value = keep.a; $('#o-notes').value = keep.o;
+    $('#o-name').value = keep.n; $('#o-phone').value = keep.p; $('#o-gov').value = keep.g; $('#o-addr').value = keep.a; $('#o-notes').value = keep.o; if($('#o-coupon'))$('#o-coupon').value=keep.coupon;if($('#o-pts'))$('#o-pts').value=keep.pts;updSum();
   }
   async function submitOrder() {
     var f = { name: $('#o-name').value.trim(), phone: $('#o-phone').value.trim(), gov: $('#o-gov').value.trim(), address: $('#o-addr').value.trim(), notes: $('#o-notes').value.trim() };
@@ -308,6 +311,7 @@
   async function gate(email, kind) { try { var r = await sb.rpc('auth_gate', { p_email: email, p_kind: kind }); return r && r.data && r.data.locked ? r.data : null; } catch (e) { return null; } }
   async function failed(email, kind) { try { var r = await sb.rpc('auth_fail', { p_email: email, p_kind: kind }); return r && r.data ? r.data : null; } catch (e) { return null; } }
   function showAccount(tab) {
+    if(window.DLNav)DLNav.enter('account:'+(user?'orders':tab||'in'),function(){showAccount(tab);});
     var b = $('#dl-acc-body');
     if (!sb) {
       b.innerHTML = head('حسابي') + '<p style="color:#9cc3e6;padding:16px 0">تسجيل الدخول غير مفعّل حاليًا.</p>';
@@ -378,13 +382,14 @@
     return { email: email, key: key };
   }
   function forgotScreen() {
+    if(window.DLNav)DLNav.enter('forgot',forgotScreen);
     var b = $('#dl-acc-body');
     b.innerHTML = head('نسيت كلمة السر') + '<p class="dl-lbl" style="line-height:1.8">اكتب الإيميل أو رقم الموبايل بتاعك وهنبعتلك كود على الإيميل.</p>' +
       '<input class="dl-in" id="f-id" autocomplete="username" value="' + esc((function () { try { return localStorage.getItem('dl_email') || ''; } catch (e) { return ''; } })()) + '">' + LIMIT_NOTE +
       '<div id="a-err" style="color:#fda4af;font-size:13px;margin-bottom:8px"></div><button class="dl-btn" id="f-go">ابعت الكود</button>' +
       '<div class="dl-lbl" style="margin-top:12px;text-align:center"><a href="javascript:void(0)" id="f-back" style="color:#5eead4">رجوع لتسجيل الدخول</a></div>';
     bindCommon(b);
-    $('#f-back').onclick = function () { showAccount('in'); };
+    $('#f-back').onclick = function () { if(!window.DLNav||!DLNav.back())showAccount('in'); };
     $('#f-go').onclick = async function () {
       var er = $('#a-err'); er.style.color = '#fda4af';
       var id = await resolveId($('#f-id').value.trim());
@@ -397,6 +402,7 @@
     openOv('dl-acc');
   }
   function resetCodeScreen(email, key) {
+    if(window.DLNav)DLNav.enter('reset-code',function(){resetCodeScreen(email,key);});
     var b = $('#dl-acc-body');
     b.innerHTML = head('كود استعادة كلمة السر') + '<p class="dl-lbl" style="line-height:1.8">لو الحساب موجود، بعتنا كود على الإيميل. اكتبه هنا. الكود صالح 30 دقيقة.</p>' + LIMIT_NOTE +
       '<input class="dl-in" id="a-otp" inputmode="numeric" maxlength="8" placeholder="• • • • • • • •" autocomplete="one-time-code" style="text-align:center;letter-spacing:6px;font-size:20px">' +
@@ -415,6 +421,7 @@
     openOv('dl-acc');
   }
   function newPassScreen() {
+    if(window.DLNav)DLNav.enter('new-password',newPassScreen);
     var b = $('#dl-acc-body');
     b.innerHTML = head('كلمة سر جديدة') + '<label class="dl-lbl">كلمة السر الجديدة</label><input class="dl-in" id="n-pw" type="password" autocomplete="new-password"><label class="dl-lbl">أعد كتابتها</label><input class="dl-in" id="n-pw2" type="password" autocomplete="new-password">' +
       '<div id="a-err" style="color:#fda4af;font-size:13px;margin-bottom:8px"></div><button class="dl-btn" id="n-go">حفظ ودخول</button>';
@@ -431,6 +438,7 @@
   }
   /* تأكيد الإيميل بكود */
   function otpScreen(em, ctx) {
+    if(window.DLNav)DLNav.enter('signup-code',function(){otpScreen(em,ctx);});
     var b = $('#dl-acc-body');
     b.innerHTML = head('تأكيد الإيميل') + '<p class="dl-lbl" style="line-height:1.8">بعتنالك كود على ' + esc(em) + '. اكتبه هنا. الكود صالح 30 دقيقة.</p>' + LIMIT_NOTE +
       '<input class="dl-in" id="a-otp" inputmode="numeric" maxlength="8" placeholder="• • • • • • • •" autocomplete="one-time-code" style="text-align:center;letter-spacing:6px;font-size:20px">' +
@@ -465,6 +473,7 @@
   }
   function trackingHtml(status){if(status==='cancelled')return '<p class="dl-lbl" style="color:#fda4af">تم إلغاء الطلب</p>';var steps=['new','confirmed','shipped','delivered'],at=steps.indexOf(status);return '<ol aria-label="مراحل الطلب" style="display:flex;gap:6px;list-style:none;padding:0;margin:12px 0">'+steps.map(function(k,i){return '<li style="flex:1;text-align:center;border-top:4px solid '+(i<=at?'#2dd4bf':'#31536e')+';padding-top:6px;font-size:11px;color:'+(i<=at?'#99f6e4':'#9cc3e6')+'" '+(i===at?'aria-current="step"':'')+'>'+esc(STATUS[k])+'</li>';}).join('')+'</ol>'; }
   async function showOrders() {
+    if(window.DLNav)DLNav.enter('account:orders',showOrders);
     var b = $('#dl-acc-body');
     b.innerHTML = head('حسابي') + '<div id="dl-admin-entry"></div>' + (justJoined ? '<div style="margin-top:8px;padding:12px;border-radius:14px;background:linear-gradient(90deg,rgba(45,212,191,.25),rgba(56,189,248,.25));border:1px solid rgba(94,234,212,.6);font-weight:900;text-align:center">🎁 حصلت على ' + fmt(welcomePts) + ' نقطة هدية! (= ' + fmt(welcomePts * pval) + ' ج.م خصم على أول طلب)</div>' : '') + '<div class="dl-lbl">' + esc(user.email) + '</div><div id="my-pts" style="margin-top:10px;padding:10px;border-radius:14px;background:rgba(94,234,212,.12);border:1px solid rgba(94,234,212,.35);font-weight:900;color:#5eead4">رصيد النقاط: ... <span class="dl-lbl">(' + per100 + ' نقطة لكل 100 ج.م · كل نقطة = ' + fmt(pval) + ' ج.م)</span></div><h4 style="font-weight:900;margin:14px 0 6px">سجل النقاط</h4><div id="my-hist" class="dl-lbl">جاري التحميل...</div><h4 style="font-weight:900;margin:14px 0 6px">تتبع طلباتي</h4><p class="dl-lbl">التوصيل خلال ٥ أيام. حالة الطلب بتتحدث لما فريق المتجر يغيرها.</p><button class="dl-btn alt" id="my-refresh">تحديث الحالة</button><div id="my-orders" class="dl-lbl">جاري التحميل...</div><button class="dl-btn alt" id="a-out" style="margin-top:14px">تسجيل الخروج</button>';
     bindCommon(b); openOv('dl-acc');
@@ -511,6 +520,7 @@
     toast('تم إلغاء الطلب'); await fetchBalance(); showAccount();
   }
   function editCustomerOrder(o) {
+    if(window.DLNav)DLNav.enter('edit:'+o.id,function(){editCustomerOrder(o);});
     var editItems=(o.items||[]).map(function(i){return Object.assign({},i);});
     function editRow(i,n){return '<div class="dl-order-item"><img src="'+esc(safeImage(i.image||(prod(i.id)||{}).img||'logo.jpg'))+'" alt=""><div><b>'+esc(i.name)+'</b><div class="dl-lbl">'+fmt(i.price)+' ج.م للوحدة · صفر لحذف المنتج</div></div><input class="dl-in" style="width:65px;margin:0" type="number" min="0" max="100" step="1" data-eqty="'+n+'" value="'+esc(i.qty)+'"></div>'; }
     var b = $('#dl-acc-body');
@@ -527,7 +537,7 @@
     function preview() { if(o.promotion_version){$('#e-summary').textContent='الخصم بيتحسب من جديد على السيرفر عند الحفظ. العروض أو الكوبونات المنتهية قد تمنع التعديل، تواصل معنا لو محتاج مساعدة.';return;}var sub=0; editValues().forEach(function(i) { var old=editItems.find(function(x) { return x.id===i.id; }); sub+=Number(old.price)*i.qty; }); var val=o.points_used>0 ? Number(o.discount)/Number(o.points_used) : 1, pts=Math.min(Number(o.points_used || 0),Math.floor(sub/val)), disc=pts*val, gov=$('#e-gov').value, ship=shipFor(gov,sub-disc); $('#e-summary').innerHTML=orderInvoice({subtotal:sub,discount:disc,governorate:gov,shipping:ship,total:sub-disc+ship}); }
     b.oninput=function(e){if(e.target.matches('[data-eqty]'))preview();}; $('#e-gov').onchange=preview; preview();
     $('#e-add').onclick=function(){var id=$('#e-add-product').value,p=prod(id);if(!p)return;var n=editItems.findIndex(function(i){return i.id===id;});if(n>=0){var qty=b.querySelector('[data-eqty=\"'+n+'\"]');qty.value=Math.min(100,Number(qty.value)+1);}else{n=editItems.length;var it={id:p.id,name:p.name,price:p.price,image:p.img,qty:1};editItems.push(it);$('#e-items').insertAdjacentHTML('beforeend',editRow(it,n));}preview();};
-    $('#e-back').onclick=function() { showAccount(); };
+    $('#e-back').onclick=function() { if(!window.DLNav||!DLNav.back())showAccount(); };
     $('#e-save').onclick=async function() {
       var items=editValues(),err=$('#e-error'),btn=$('#e-save'); if (!items.length) { err.textContent='سيب منتج واحد على الأقل، أو ارجع واختار إلغاء الطلب.'; return; }
       var data={p_order_id:o.id,p_name:$('#e-name').value.trim(),p_phone:$('#e-phone').value.trim(),p_governorate:$('#e-gov').value,p_address:$('#e-address').value.trim(),p_notes:$('#e-notes').value.trim(),p_items:items};
