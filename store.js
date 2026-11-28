@@ -183,7 +183,7 @@
     }).join('');
     b.innerHTML = head('السلة') + rows +
       '<div style="display:flex;justify-content:space-between;font-weight:900;font-size:18px;padding:14px 0"><span>الإجمالي</span><span style="color:#5eead4">' + fmt(cartTotal()) + ' ج.م</span></div>' +
-      (sb && !user ? '<div style="border:1px dashed rgba(251,191,36,.6);border-radius:14px;padding:10px;margin-bottom:10px;color:#fde68a;font-weight:800;font-size:13px">🎁 اعمل حساب وتابع طلباتك واجمع نقاط: هدية التسجيل الحالية ' + fmt(welcomePts) + ' نقطة هدية تخصمها من طلبك. <a href="javascript:void(0)" id="dl-cart-join" style="color:#5eead4;text-decoration:underline">سجّل دلوقتي</a></div>' : '') +
+      (sb && !user ? '<div style="border:1px dashed rgba(251,191,36,.6);border-radius:14px;padding:10px;margin-bottom:10px;color:#fde68a;font-weight:800;font-size:13px">🎁 سجّل بالإيميل وأكّد إيميلك وتابع طلباتك واجمع نقاط: هدية التسجيل الحالية ' + fmt(welcomePts) + ' نقطة هدية تخصمها من طلبك. <a href="javascript:void(0)" id="dl-cart-join" style="color:#5eead4;text-decoration:underline">سجّل دلوقتي</a></div>' : '') +
       '<div class="dl-lbl" style="margin-bottom:10px">ده مجموع الأسعار الأصلية. أكبر خصم والشحن بيتحسبوا في الخطوة الجاية. تعديل كميات البكج بيلغي اختياره، تقدر تضيفه تاني من قسم العروض.</div>' +
       '<button class="dl-btn" id="dl-go">إتمام الطلب</button>';
     bindCommon(b);
@@ -244,7 +244,7 @@
   function pointsBox() {
     var rate = per100 + ' نقطة لكل 100 ج.م';
     if (!sb) return '';
-    if (!user) return '<div style="border:1px dashed rgba(251,191,36,.6);border-radius:14px;padding:10px;margin:4px 0 10px;color:#fde68a;font-weight:800;font-size:13px;line-height:1.7">🎁 اعمل حساب وتابع طلباتك واجمع نقاط: هدية التسجيل الحالية ' + fmt(welcomePts) + ' نقطة هدية (= ' + fmt(welcomePts * pval) + ' ج.م خصم)، وكمان ' + rate + ' بعد تسليم الطلب. تقدر تكمل كزائر عادي. <a href="javascript:void(0)" id="o-login2" style="color:#5eead4;text-decoration:underline">سجّل دلوقتي</a></div>';
+    if (!user) return '<div style="border:1px dashed rgba(251,191,36,.6);border-radius:14px;padding:10px;margin:4px 0 10px;color:#fde68a;font-weight:800;font-size:13px;line-height:1.7">🎁 سجّل بالإيميل وأكّد إيميلك وتابع طلباتك واجمع نقاط: هدية التسجيل الحالية ' + fmt(welcomePts) + ' نقطة هدية (= ' + fmt(welcomePts * pval) + ' ج.م خصم)، وكمان ' + rate + ' بعد تسليم الطلب. تقدر تكمل كزائر عادي. <a href="javascript:void(0)" id="o-login2" style="color:#5eead4;text-decoration:underline">سجّل دلوقتي</a></div>';
     var mx = maxPts();
     return '<div style="border:1px solid rgba(94,234,212,.45);border-radius:16px;padding:12px;margin:4px 0 10px;background:rgba(94,234,212,.07)"><div style="font-weight:900;color:#5eead4;font-size:15px">⭐ رصيد نقاطك: ' + fmt(balance) + ' نقطة <span class="dl-lbl">(كل نقطة = ' + fmt(pval) + ' ج.م)</span></div>' +
       (balance > 0 && mx > 0 ? '<button type="button" id="o-all" class="dl-btn alt" data-on="0" style="margin-top:8px">استخدم نقاطي = خصم ' + fmt(mx * pval) + ' ج.م</button><input id="o-pts" type="number" min="0" max="' + mx + '" value="0" style="display:none">' : '<div class="dl-lbl" style="margin-top:4px">' + (balance > 0 ? 'ضيف منتجات أكتر علشان تستخدم نقاطك.' : 'اطلب واكسب ' + rate + '.') + '</div>') + '</div>';
@@ -289,7 +289,8 @@
       b.innerHTML = '<div class="dl-spring" style="text-align:center">' + check + '<h3 style="font-size:22px;font-weight:900;margin-bottom:6px">تم استلام طلبك</h3>' +
         (orderId ? '<div style="font-size:15px;margin-bottom:6px">رقم الطلب <b style="color:#5eead4;font-size:20px">#' + esc(res.customer_order_number || orderId) + '</b></div>' : '') +
         '<p style="line-height:1.9;color:#cfe6fa">إجمالي ' + fmt(total) + ' ج.م. هنتواصل معاك لتأكيد الطلب والشحن، مش محتاج تعمل حاجة تانية.</p>' +
-        (res && res.points_earned ? '<p style="color:#5eead4;font-weight:800">هتكسب ' + fmt(res.points_pending || res.points_earned) + ' نقطة بعد ما الطلب يتم تسليمه. رصيدك الحالي ' + fmt(res.balance) + ' نقطة.</p>' : '') +
+        (res && res.points_earned ? '<p style="color:#5eead4;font-weight:800">هتكسب ' + fmt(res.points_pending || res.points_earned) + ' نقطة بعد ما الطلب يتم تسليمه.' + (user ? ' رصيدك الحالي ' + fmt(res.balance) + ' نقطة.' : ' النقاط محفوظة مع طلبك كضيف، وربطها بحساب بيتم بمراجعة الإدارة.') + '</p>' : '') +
+        (user ? '' : '<div id="o-signup-reward" style="margin:14px 0;padding:13px;border:1px dashed #d4ac45;border-radius:14px;line-height:1.9;font-size:14px;color:#fde68a">سجّل بالإيميل وأكّد إيميلك علشان تاخد ' + fmt(welcomePts) + ' نقطة ترحيب (= ' + fmt(welcomePts*pval) + ' ج.م خصم) تستخدمها في طلب قادم. طلباتك وأنت داخل حسابك بتكسب ' + fmt(per100) + ' نقطة لكل ١٠٠ ج.م بعد التسليم، وتقدر تستخدم رصيدك كخصم حسب الشروط. التسجيل مش هيغيّر الطلب اللي خلصته، ونقاط طلبات الضيف مش بتتنقل تلقائيًا للحساب حاليًا.<button type="button" class="dl-btn alt" id="o-signup-after" style="margin-top:10px">سجّل بالإيميل واستفيد بالنقاط</button><button type="button" class="dl-btn alt" id="o-signup-skip" style="margin-top:8px">مش دلوقتي، كمّل كضيف</button></div>') +
         '</div><button class="dl-btn" data-close style="margin-top:12px">تمام</button>' +
         (user ? '<button class="dl-btn alt" id="o-my" style="margin-top:8px">طلباتي</button>' : '') +
         '<a href="' + esc(url) + '" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:12px;font-size:12px;color:#9cc3e6;text-decoration:underline">تواصل معنا على واتساب (اختياري)</a>';
@@ -297,6 +298,8 @@
       b.innerHTML = head('إتمام الطلب') + '<p style="line-height:1.9">ابعت تفاصيل طلبك على واتساب علشان نأكده.</p><a class="dl-btn" style="margin:12px 0" href="' + esc(url) + '" target="_blank" rel="noopener">ابعت الطلب على واتساب</a><button class="dl-btn alt" data-close>إغلاق</button>';
     }
     bindCommon(b);
+    var signupSkip=$('#o-signup-skip');if(signupSkip)signupSkip.onclick=function(){var el=$('#o-signup-reward');if(el)el.remove();};
+    var signupAfter=$('#o-signup-after');if(signupAfter)signupAfter.onclick=function(){closeOv('dl-cart');showAccount('up');};
     var my = $('#o-my'); if (my) my.onclick = function () { closeOv('dl-cart'); showAccount(); };
     void done; void tmp;
   }
