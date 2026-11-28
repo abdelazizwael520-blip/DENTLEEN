@@ -31,10 +31,13 @@
   var cart = [];
   try { cart = JSON.parse(localStorage.getItem('dl_cart') || '[]'); } catch (e) { cart = []; }
   function saveCart() {try{localStorage.setItem('dl_bundles',JSON.stringify(bundleSelection))}catch(e){} try { localStorage.setItem('dl_cart', JSON.stringify(cart)); } catch (e) {} renderBadge(); queueCartSync(); }
-  var cartSyncTimer=null;
+  var followupChoice=false,followupTimer=null,cartSyncTimer=null;
+  async function syncFollowup(){if(!sb)return;var id=localStorage.getItem("dl_alert_cart_id");if(!id)return;var ck=$("#o-followup"),ph=$("#o-phone"),nm=$("#o-name"),ok=ck?ck.checked:followupChoice;if(ok&&(!ph||!validFollowupPhone(ph.value)))ok=false;var r=await sb.rpc("set_cart_followup",{p_cart:id,p_consent:ok,p_phone:ok?ph.value:"",p_name:ok&&nm?nm.value:""});var st=$("#o-followup-status");if(st)st.textContent=r.error?"تعذر حفظ الاختيار، حاول تاني.":ok?"تم حفظ موافقتك للمتابعة لمدة ٧ أيام.":"المتابعة غير مفعلة.";}
+  function validFollowupPhone(v){return /^(\+20|0020|20)?0?1[0125][0-9]{8}$/.test(v.replace(/[\s()-]/g,""));}
+  function queueFollowup(){clearTimeout(followupTimer);followupTimer=setTimeout(syncFollowup,700);}
   function queueCartSync(){if(!sb)return;clearTimeout(cartSyncTimer);cartSyncTimer=setTimeout(syncAlertCart,900);}
   async function syncAlertCart(){
-    if(!sb)return;try{var id=localStorage.getItem('dl_alert_cart_id');if(!id){if(!cart.length)return;id=crypto.randomUUID();localStorage.setItem('dl_alert_cart_id',id);}await sb.rpc('sync_alert_cart',{p_cart:id,p_items:cart.map(function(x){return {id:x.id,qty:x.qty};}),p_governorate:($('#o-gov')||{}).value||localStorage.getItem('dl_cart_gov')||'',p_points:$('#o-pts')?ptsVal():Number(localStorage.getItem('dl_cart_points')||0)});}catch(e){}
+    if(!sb)return;try{var id=localStorage.getItem('dl_alert_cart_id');if(!id){if(!cart.length)return;id=crypto.randomUUID();localStorage.setItem('dl_alert_cart_id',id);}await sb.rpc('sync_alert_cart',{p_cart:id,p_items:cart.map(function(x){return {id:x.id,qty:x.qty};}),p_governorate:($('#o-gov')||{}).value||localStorage.getItem('dl_cart_gov')||'',p_points:$('#o-pts')?ptsVal():Number(localStorage.getItem('dl_cart_points')||0)});if(!cart.length){followupChoice=false;await sb.rpc('set_cart_followup',{p_cart:id,p_consent:false});}else if($('#o-followup'))syncFollowup();}catch(e){}
   }
   function prod(id) { return PRODUCTS_DATA.find(function (p) { return p.id === id; }); }
   function cleanCart() { cart = cart.filter(function (c) { return prod(c.id) && c.qty > 0; }); }
@@ -183,7 +186,7 @@
     }).join('');
     b.innerHTML = head('السلة') + rows +
       '<div style="display:flex;justify-content:space-between;font-weight:900;font-size:18px;padding:14px 0"><span>الإجمالي</span><span style="color:#5eead4">' + fmt(cartTotal()) + ' ج.م</span></div>' +
-      (sb && !user ? '<div style="border:1px dashed rgba(251,191,36,.6);border-radius:14px;padding:10px;margin-bottom:10px;color:#fde68a;font-weight:800;font-size:13px">🎁 سجّل حساب جديد وخد ' + fmt(welcomePts) + ' نقطة هدية تخصمها من طلبك. <a href="javascript:void(0)" id="dl-cart-join" style="color:#5eead4;text-decoration:underline">سجّل دلوقتي</a></div>' : '') +
+      (sb && !user ? '<div style="border:1px dashed rgba(251,191,36,.6);border-radius:14px;padding:10px;margin-bottom:10px;color:#fde68a;font-weight:800;font-size:13px">🎁 اعمل حساب وتابع طلباتك واجمع نقاط: هدية التسجيل الحالية ' + fmt(welcomePts) + ' نقطة هدية تخصمها من طلبك. <a href="javascript:void(0)" id="dl-cart-join" style="color:#5eead4;text-decoration:underline">سجّل دلوقتي</a></div>' : '') +
       '<div class="dl-lbl" style="margin-bottom:10px">ده مجموع الأسعار الأصلية. أكبر خصم والشحن بيتحسبوا في الخطوة الجاية. تعديل كميات البكج بيلغي اختياره، تقدر تضيفه تاني من قسم العروض.</div>' +
       '<button class="dl-btn" id="dl-go">إتمام الطلب</button>';
     bindCommon(b);
@@ -215,6 +218,7 @@
     b.innerHTML = head('بيانات الطلب') +
       '<label class="dl-lbl">الاسم</label><input class="dl-in" id="o-name" value="' + esc(saved.name) + '">' +
       '<label class="dl-lbl">رقم التليفون</label><input class="dl-in" id="o-phone" inputmode="tel" value="' + esc(saved.phone) + '">' +
+      '<div style="margin:12px 0;padding:12px;border:1px solid #53829e;border-radius:12px;font-size:13px;line-height:1.8"><label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="o-followup" style="margin-top:6px;min-width:20px;width:20px;height:20px"><span>أوافق إن DentLeen تكلمني على الرقم ده لو الطلب ما اتكملش (اختياري).</span></label><p style="margin:6px 0">للمتابعة فقط: الاسم اختياري ورقم الموبايل مطلوب لو وافقت. بنحتفظ ببيانات المتابعة ٧ أيام بحد أقصى. تقدر تلغي الموافقة من هنا، وتكمل طلبك من غيرها. ده مش اشتراك في رسائل تسويقية.</p><small id="o-followup-status" role="status">المتابعة غير مفعلة.</small></div>' +
       '<label class="dl-lbl">المحافظة</label><select class="dl-in" id="o-gov"><option value="">اختار المحافظة</option>' + GOVS.map(function (g) { return '<option' + (g === saved.gov ? ' selected' : '') + '>' + g + '</option>'; }).join('') + '</select>' +
       '<label class="dl-lbl">العنوان بالتفصيل</label><textarea class="dl-in" id="o-addr" rows="2">' + esc(saved.address) + '</textarea>' +
       '<label class="dl-lbl">ملاحظات (اختياري)</label><input class="dl-in" id="o-notes">' +
@@ -229,6 +233,9 @@
     $('#o-back').onclick = function () { if(!window.DLNav||!DLNav.back())showCart(); };
     var lg2 = $('#o-login2'); if (lg2) lg2.onclick = function () { closeOv('dl-cart'); showAccount('up'); };
     var lg = $('#o-login'); if (lg) lg.onclick = function () { closeOv('dl-cart'); showAccount(); };
+    $('#o-followup').checked=followupChoice;
+    $('#o-followup').onchange=function(){followupChoice=this.checked;if(this.checked&&!validFollowupPhone($('#o-phone').value)){this.checked=false;followupChoice=false;$('#o-followup-status').textContent='اكتب رقم موبايل مصري صحيح الأول لو عايز المتابعة.';return;}syncAlertCart().then(syncFollowup);};
+    ['#o-name','#o-phone'].forEach(function(k){$(k).addEventListener('input',function(){if(followupChoice)queueFollowup();});});
     $('#o-coupon').oninput=updSum;$('#o-send').onclick = submitOrder; $('#o-gov').onchange = updSum;
     var pin = $('#o-pts');
     if (pin) {
@@ -244,7 +251,7 @@
   function pointsBox() {
     var rate = per100 + ' نقطة لكل 100 ج.م';
     if (!sb) return '';
-    if (!user) return '<div style="border:1px dashed rgba(251,191,36,.6);border-radius:14px;padding:10px;margin:4px 0 10px;color:#fde68a;font-weight:800;font-size:13px;line-height:1.7">🎁 سجّل حساب جديد وخد ' + fmt(welcomePts) + ' نقطة هدية (= ' + fmt(welcomePts * pval) + ' ج.م خصم)، وكمان ' + rate + ' على كل طلب. <a href="javascript:void(0)" id="o-login2" style="color:#5eead4;text-decoration:underline">سجّل دلوقتي</a></div>';
+    if (!user) return '<div style="border:1px dashed rgba(251,191,36,.6);border-radius:14px;padding:10px;margin:4px 0 10px;color:#fde68a;font-weight:800;font-size:13px;line-height:1.7">🎁 اعمل حساب وتابع طلباتك واجمع نقاط: هدية التسجيل الحالية ' + fmt(welcomePts) + ' نقطة هدية (= ' + fmt(welcomePts * pval) + ' ج.م خصم)، وكمان ' + rate + ' بعد تسليم الطلب. تقدر تكمل كزائر عادي. <a href="javascript:void(0)" id="o-login2" style="color:#5eead4;text-decoration:underline">سجّل دلوقتي</a></div>';
     var mx = maxPts();
     return '<div style="border:1px solid rgba(94,234,212,.45);border-radius:16px;padding:12px;margin:4px 0 10px;background:rgba(94,234,212,.07)"><div style="font-weight:900;color:#5eead4;font-size:15px">⭐ رصيد نقاطك: ' + fmt(balance) + ' نقطة <span class="dl-lbl">(كل نقطة = ' + fmt(pval) + ' ج.م)</span></div>' +
       (balance > 0 && mx > 0 ? '<button type="button" id="o-all" class="dl-btn alt" data-on="0" style="margin-top:8px">استخدم نقاطي = خصم ' + fmt(mx * pval) + ' ج.م</button><input id="o-pts" type="number" min="0" max="' + mx + '" value="0" style="display:none">' : '<div class="dl-lbl" style="margin-top:4px">' + (balance > 0 ? 'ضيف منتجات أكتر علشان تستخدم نقاطك.' : 'اطلب واكسب ' + rate + '.') + '</div>') + '</div>';
