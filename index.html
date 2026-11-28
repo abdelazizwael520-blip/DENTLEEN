@@ -224,7 +224,7 @@
         .shimmer-text{background:linear-gradient(90deg,#a9d3f2,#e8f6f3 50%,#a9d3f2);background-size:250% auto;animation:textShimmer 9s ease-in-out infinite alternate;-webkit-background-clip:text;background-clip:text;color:transparent}
         .btn-pulse{animation:none;box-shadow:0 8px 24px -8px rgba(150,200,240,.55);transition:transform .25s ease,box-shadow .25s ease}
         .btn-pulse:hover{transform:translateY(-2px);box-shadow:0 14px 30px -8px rgba(150,200,240,.7)}
-        #scroll-bar{position:fixed;top:0;right:0;height:3px;width:0;background:linear-gradient(90deg,#8cc4ec,#e8f3fc);z-index:3000;transition:width .1s linear}
+        #scroll-bar{position:fixed;top:0;right:0;height:3px;width:100%;transform:scaleX(0);transform-origin:right;background:linear-gradient(90deg,#8cc4ec,#e8f3fc);z-index:3000;pointer-events:none}
         .glass-header.scrolled{padding-top:.5rem!important;padding-bottom:.5rem!important;box-shadow:0 10px 30px -15px rgba(0,0,0,.6)}
         .product-card{position:relative;--mx:50%;--my:50%;will-change:transform}
         .product-card::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:0;transition:opacity .3s;background:radial-gradient(260px circle at var(--mx) var(--my),rgba(200,225,248,.16),transparent 60%);z-index:30}
@@ -269,6 +269,7 @@
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"منتجات DentLeen لمستلزمات طب الأسنان","numberOfItems":15,"itemListElement":[{"@type":"ListItem","position":1,"item":{"@type":"Product","name":"باكدج DentLeen","brand":{"@type":"Brand","name":"DentLeen"},"image":"https://dentleen.vercel.app/images/package.jpg","url":"https://dentleen.vercel.app/#product-p15"}},{"@type":"ListItem","position":2,"item":{"@type":"Product","name":"SDF 1ml","brand":{"@type":"Brand","name":"DentLeen"},"image":"https://dentleen.vercel.app/images/sdf-1ml.jpg","url":"https://dentleen.vercel.app/#product-p1"}},{"@type":"ListItem","position":3,"item":{"@type":"Product","name":"SDF 4ml","brand":{"@type":"Brand","name":"DentLeen"},"image":"https://dentleen.vercel.app/images/sdf-4ml.jpg","url":"https://dentleen.vercel.app/#product-p2"}},{"@type":"ListItem","position":4,"item":{"@type":"Product","name":"Caries Detector Dye - أزرق","brand":{"@type":"Brand","name":"DentLeen"},"image":"https://dentleen.vercel.app/images/cdd-blue.jpg","url":"https://dentleen.vercel.app/#product-p3"}},{"@type":"ListItem","position":5,"item":{"@type":"Product","name":"Caries Detector Dye - أحمر جيل","brand":{"@type":"Brand","name":"DentLeen"},"image":"https://dentleen.vercel.app/images/cdd-red.jpg","url":"https://dentleen.vercel.app/#product-p4"}},{"@type":"ListItem","position":6,"item":{"@type":"Product","name":"MTA Putty 0.25 gm","brand":{"@type":"Brand","name":"DentLeen"},"image":"https://dentleen.vercel.app/images/mta-putty.jpg","url":"https://dentleen.vercel.app/#product-p5"}},{"@type":"ListItem","position":7,"item":{"@type":"Product","name":"Etch 5 gm","brand":{"@type":"Brand","name":"DentLeen"},"image":"https://dentleen.vercel.app/images/etch-37.jpg","url":"https://dentleen.vercel.app/#product-p6"}},{"@type":"ListItem","position":8,"item":{"@type":"Product","name":"EDTA 5 gm","brand":{"@type":"Brand","name":"DentLeen"},"image":"https://dentleen.vercel.app/images/edta.jpg","url":"https://dentleen.vercel.app/#product-p7"}},{"@type":"ListItem","position":9,"item":{"@type":"Product","name":"Porcelain Acid Etch 4 gm","brand":{"@type":"Brand","name":"DentLeen"},"image":"https://dentleen.vercel.app/images/porcelain-etch.jpg","url":"https://dentleen.vercel.app/#product-p8"}},{"@type":"ListItem","position":10,"item":{"@type":"Product","name":"D-Seal 20 gm","brand":{"@type":"Brand","name":"DentLeen"},"image":"https://dentleen.vercel.app/images/dseal-20.jpg","url":"https://dentleen.vercel.app/#product-p9"}},{"@type":"ListItem","position":11,"item":{"@type":"Product","name":"D-Seal 4 gm","brand":{"@type":"Brand","name":"DentLeen"},"image":"https://dentleen.vercel.app/images/dseal-4.jpg","url":"https://dentleen.vercel.app/#product-p10"}},{"@type":"ListItem","position":12,"item":{"@type":"Product","name":"D-Seal 12 gm اوتوميكس","brand":{"@type":"Brand","name":"DentLeen"},"image":"https://dentleen.vercel.app/images/dseal-12.jpg","url":"https://dentleen.vercel.app/#product-p11"}},{"@type":"ListItem","position":13,"item":{"@type":"Product","name":"Hemostatic سائل","brand":{"@type":"Brand","name":"DentLeen"},"image":"https://dentleen.vercel.app/images/bleed-off.jpg","url":"https://dentleen.vercel.app/#product-p12"}},{"@type":"ListItem","position":14,"item":{"@type":"Product","name":"Hemostatic Gel","brand":{"@type":"Brand","name":"DentLeen"},"image":"https://dentleen.vercel.app/images/hemostatic-gel.jpg","url":"https://dentleen.vercel.app/#product-p13"}},{"@type":"ListItem","position":15,"item":{"@type":"Product","name":"Spotaway","brand":{"@type":"Brand","name":"DentLeen"},"image":"https://dentleen.vercel.app/images/spotaway.jpg","url":"https://dentleen.vercel.app/#product-p14"}}]}</script>
 <noscript><style>.reveal-on-scroll{opacity:1!important;transform:none!important}</style></noscript>
+<style>@media(max-width:767px){html{scroll-behavior:auto}.glass-header,.glass-panel,.modal-overlay,[class*="backdrop-blur"]{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.animate-float-slow,.animate-float-fast,.shimmer-text,.dl-tile{animation:none!important}.reveal-on-scroll{opacity:1;transform:none;transition:none}.product-card{transition:transform .15s ease!important;transition-delay:0s!important}}</style>
 </head>
 <body class="text-slate-100">
     <noscript><img height="1" width="1" style="display:none"
@@ -396,7 +397,7 @@
                         
                         <span class="absolute top-2 left-2 z-20 bg-slate-950/70 text-sky-300 text-[9px] md:text-[10px] font-bold px-2 py-0.5 md:py-1 rounded-full border border-sky-500/40 flex items-center gap-1"><i class="fas fa-play text-[7px]"></i> فيديو</span>
                         <div class="absolute inset-0 bg-teal-500/5 group-hover:bg-teal-500/15 transition duration-500"></div>
-                        <img src="images/package.jpg" alt="باكدج DentLeen - مستلزمات أسنان DentLeen" loading="lazy" class="relative z-10 " onerror="this.src='https://placehold.co/400x400/284e59/e8f3fc?text=Dentleen'">
+                        <img src="images/package.jpg" alt="باكدج DentLeen - مستلزمات أسنان DentLeen" loading="lazy" decoding="async" class="relative z-10 " onerror="this.src='https://placehold.co/400x400/284e59/e8f3fc?text=Dentleen'">
                     </div>
                     <div class="p-2.5 md:p-5 text-right flex-1 flex flex-col justify-between">
                         <div>
@@ -421,7 +422,7 @@
                         
                         <span class="absolute top-2 left-2 z-20 bg-slate-950/70 text-sky-300 text-[9px] md:text-[10px] font-bold px-2 py-0.5 md:py-1 rounded-full border border-sky-500/40 flex items-center gap-1"><i class="fas fa-play text-[7px]"></i> فيديو</span>
                         <div class="absolute inset-0 bg-teal-500/5 group-hover:bg-teal-500/15 transition duration-500"></div>
-                        <img src="images/sdf-1ml.jpg" alt="SDF 1ml - مستلزمات أسنان DentLeen" loading="lazy" class="relative z-10 " onerror="this.src='https://placehold.co/400x400/284e59/e8f3fc?text=Dentleen'">
+                        <img src="images/sdf-1ml.jpg" alt="SDF 1ml - مستلزمات أسنان DentLeen" loading="lazy" decoding="async" class="relative z-10 " onerror="this.src='https://placehold.co/400x400/284e59/e8f3fc?text=Dentleen'">
                     </div>
                     <div class="p-2.5 md:p-5 text-right flex-1 flex flex-col justify-between">
                         <div>
@@ -446,7 +447,7 @@
                         
                         <span class="absolute top-2 left-2 z-20 bg-slate-950/70 text-sky-300 text-[9px] md:text-[10px] font-bold px-2 py-0.5 md:py-1 rounded-full border border-sky-500/40 flex items-center gap-1"><i class="fas fa-play text-[7px]"></i> فيديو</span>
                         <div class="absolute inset-0 bg-teal-500/5 group-hover:bg-teal-500/15 transition duration-500"></div>
-                        <img src="images/sdf-4ml.jpg" alt="SDF 4ml - مستلزمات أسنان DentLeen" loading="lazy" class="relative z-10 " onerror="this.src='https://placehold.co/400x400/284e59/e8f3fc?text=Dentleen'">
+                        <img src="images/sdf-4ml.jpg" alt="SDF 4ml - مستلزمات أسنان DentLeen" loading="lazy" decoding="async" class="relative z-10 " onerror="this.src='https://placehold.co/400x400/284e59/e8f3fc?text=Dentleen'">
                     </div>
                     <div class="p-2.5 md:p-5 text-right flex-1 flex flex-col justify-between">
                         <div>
@@ -471,7 +472,7 @@
                         
                         <span class="absolute top-2 left-2 z-20 bg-slate-950/70 text-sky-300 text-[9px] md:text-[10px] font-bold px-2 py-0.5 md:py-1 rounded-full border border-sky-500/40 flex items-center gap-1"><i class="fas fa-play text-[7px]"></i> فيديو</span>
                         <div class="absolute inset-0 bg-teal-500/5 group-hover:bg-teal-500/15 transition duration-500"></div>
-                        <img src="images/cdd-blue.jpg" alt="Caries Detector Dye - أزرق - مستلزمات أسنان DentLeen" loading="lazy" class="relative z-10 " onerror="this.src='https://placehold.co/400x400/284e59/e8f3fc?text=Dentleen'">
+                        <img src="images/cdd-blue.jpg" alt="Caries Detector Dye - أزرق - مستلزمات أسنان DentLeen" loading="lazy" decoding="async" class="relative z-10 " onerror="this.src='https://placehold.co/400x400/284e59/e8f3fc?text=Dentleen'">
                     </div>
                     <div class="p-2.5 md:p-5 text-right flex-1 flex flex-col justify-between">
                         <div>
@@ -496,7 +497,7 @@
                         
                         <span class="absolute top-2 left-2 z-20 bg-slate-950/70 text-sky-300 text-[9px] md:text-[10px] font-bold px-2 py-0.5 md:py-1 rounded-full border border-sky-500/40 flex items-center gap-1"><i class="fas fa-play text-[7px]"></i> فيديو</span>
                         <div class="absolute inset-0 bg-teal-500/5 group-hover:bg-teal-500/15 transition duration-500"></div>
-                        <img src="images/cdd-red.jpg" alt="Caries Detector Dye - أحمر جيل - مستلزمات أسنان DentLeen" loading="lazy" class="relative z-10 " onerror="this.src='https://placehold.co/400x400/284e59/e8f3fc?text=Dentleen'">
+                        <img src="images/cdd-red.jpg" alt="Caries Detector Dye - أحمر جيل - مستلزمات أسنان DentLeen" loading="lazy" decoding="async" class="relative z-10 " onerror="this.src='https://placehold.co/400x400/284e59/e8f3fc?text=Dentleen'">
                     </div>
                     <div class="p-2.5 md:p-5 text-right flex-1 flex flex-col justify-between">
                         <div>
@@ -521,7 +522,7 @@
                         
                         <span class="absolute top-2 left-2 z-20 bg-slate-950/70 text-sky-300 text-[9px] md:text-[10px] font-bold px-2 py-0.5 md:py-1 rounded-full border border-sky-500/40 flex items-center gap-1"><i class="fas fa-play text-[7px]"></i> فيديو</span>
                         <div class="absolute inset-0 bg-teal-500/5 group-hover:bg-teal-500/15 transition duration-500"></div>
-                        <img src="images/mta-putty.jpg" alt="MTA Putty 0.25 gm - مستلزمات أسنان DentLeen" loading="lazy" class="relative z-10 " onerror="this.src='https://placehold.co/400x400/284e59/e8f3fc?text=Dentleen'">
+                        <img src="images/mta-putty.jpg" alt="MTA Putty 0.25 gm - مستلزمات أسنان DentLeen" loading="lazy" decoding="async" class="relative z-10 " onerror="this.src='https://placehold.co/400x400/284e59/e8f3fc?text=Dentleen'">
                     </div>
                     <div class="p-2.5 md:p-5 text-right flex-1 flex flex-col justify-between">
                         <div>
@@ -546,7 +547,7 @@
                         
                         <span class="absolute top-2 left-2 z-20 bg-slate-950/70 text-sky-300 text-[9px] md:text-[10px] font-bold px-2 py-0.5 md:py-1 rounded-full border border-sky-500/40 flex items-center gap-1"><i class="fas fa-play text-[7px]"></i> فيديو</span>
                         <div class="absolute inset-0 bg-teal-500/5 group-hover:bg-teal-500/15 transition duration-500"></div>
-                        <img src="images/etch-37.jpg" alt="Etch 5 gm - مستلزمات أسنان DentLeen" loading="lazy" class="relative z-10 " onerror="this.src='https://placehold.co/400x400/284e59/e8f3fc?text=Dentleen'">
+                        <img src="images/etch-37.jpg" alt="Etch 5 gm - مستلزمات أسنان DentLeen" loading="lazy" decoding="async" class="relative z-10 " onerror="this.src='https://placehold.co/400x400/284e59/e8f3fc?text=Dentleen'">
                     </div>
                     <div class="p-2.5 md:p-5 text-right flex-1 flex flex-col justify-between">
                         <div>
@@ -571,7 +572,7 @@
                         
                         <span class="absolute top-2 left-2 z-20 bg-slate-950/70 text-sky-300 text-[9px] md:text-[10px] font-bold px-2 py-0.5 md:py-1 rounded-full border border-sky-500/40 flex items-center gap-1"><i class="fas fa-play text-[7px]"></i> فيديو</span>
                         <div class="absolute inset-0 bg-teal-500/5 group-hover:bg-teal-500/15 transition duration-500"></div>
-                        <img src="images/edta.jpg" alt="EDTA 5 gm - مستلزمات أسنان DentLeen" loading="lazy" class="relative z-10 " onerror="this.src='https://placehold.co/400x400/284e59/e8f3fc?text=Dentleen'">
+                        <img src="images/edta.jpg" alt="EDTA 5 gm - مستلزمات أسنان DentLeen" loading="lazy" decoding="async" class="relative z-10 " onerror="this.src='https://placehold.co/400x400/284e59/e8f3fc?text=Dentleen'">
                     </div>
                     <div class="p-2.5 md:p-5 text-right flex-1 flex flex-col justify-between">
                         <div>
@@ -596,7 +597,7 @@
                         
                         <span class="absolute top-2 left-2 z-20 bg-slate-950/70 text-sky-300 text-[9px] md:text-[10px] font-bold px-2 py-0.5 md:py-1 rounded-full border border-sky-500/40 flex items-center gap-1"><i class="fas fa-play text-[7px]"></i> فيديو</span>
                         <div class="absolute inset-0 bg-teal-500/5 group-hover:bg-teal-500/15 transition duration-500"></div>
-                        <img src="images/porcelain-etch.jpg" alt="Porcelain Acid Etch 4 gm - مستلزمات أسنان DentLeen" loading="lazy" class="relative z-10 " onerror="this.src='https://placehold.co/400x400/284e59/e8f3fc?text=Dentleen'">
+                        <img src="images/porcelain-etch.jpg" alt="Porcelain Acid Etch 4 gm - مستلزمات أسنان DentLeen" loading="lazy" decoding="async" class="relative z-10 " onerror="this.src='https://placehold.co/400x400/284e59/e8f3fc?text=Dentleen'">
                     </div>
                     <div class="p-2.5 md:p-5 text-right flex-1 flex flex-col justify-between">
                         <div>
@@ -621,7 +622,7 @@
                         
                         <span class="absolute top-2 left-2 z-20 bg-slate-950/70 text-sky-300 text-[9px] md:text-[10px] font-bold px-2 py-0.5 md:py-1 rounded-full border border-sky-500/40 flex items-center gap-1"><i class="fas fa-play text-[7px]"></i> فيديو</span>
                         <div class="absolute inset-0 bg-teal-500/5 group-hover:bg-teal-500/15 transition duration-500"></div>
-                        <img src="images/dseal-20.jpg" alt="D-Seal 20 gm - مستلزمات أسنان DentLeen" loading="lazy" class="relative z-10 " onerror="this.src='https://placehold.co/400x400/284e59/e8f3fc?text=Dentleen'">
+                        <img src="images/dseal-20.jpg" alt="D-Seal 20 gm - مستلزمات أسنان DentLeen" loading="lazy" decoding="async" class="relative z-10 " onerror="this.src='https://placehold.co/400x400/284e59/e8f3fc?text=Dentleen'">
                     </div>
                     <div class="p-2.5 md:p-5 text-right flex-1 flex flex-col justify-between">
                         <div>
@@ -646,7 +647,7 @@
                         
                         <span class="absolute top-2 left-2 z-20 bg-slate-950/70 text-sky-300 text-[9px] md:text-[10px] font-bold px-2 py-0.5 md:py-1 rounded-full border border-sky-500/40 flex items-center gap-1"><i class="fas fa-play text-[7px]"></i> فيديو</span>
                         <div class="absolute inset-0 bg-teal-500/5 group-hover:bg-teal-500/15 transition duration-500"></div>
-                        <img src="images/dseal-4.jpg" alt="D-Seal 4 gm - مستلزمات أسنان DentLeen" loading="lazy" class="relative z-10 " onerror="this.src='https://placehold.co/400x400/284e59/e8f3fc?text=Dentleen'">
+                        <img src="images/dseal-4.jpg" alt="D-Seal 4 gm - مستلزمات أسنان DentLeen" loading="lazy" decoding="async" class="relative z-10 " onerror="this.src='https://placehold.co/400x400/284e59/e8f3fc?text=Dentleen'">
                     </div>
                     <div class="p-2.5 md:p-5 text-right flex-1 flex flex-col justify-between">
                         <div>
@@ -671,7 +672,7 @@
                         
                         <span class="absolute top-2 left-2 z-20 bg-slate-950/70 text-sky-300 text-[9px] md:text-[10px] font-bold px-2 py-0.5 md:py-1 rounded-full border border-sky-500/40 flex items-center gap-1"><i class="fas fa-play text-[7px]"></i> فيديو</span>
                         <div class="absolute inset-0 bg-teal-500/5 group-hover:bg-teal-500/15 transition duration-500"></div>
-                        <img src="images/dseal-12.jpg" alt="D-Seal 12 gm اوتوميكس - مستلزمات أسنان DentLeen" loading="lazy" class="relative z-10 " onerror="this.src='https://placehold.co/400x400/284e59/e8f3fc?text=Dentleen'">
+                        <img src="images/dseal-12.jpg" alt="D-Seal 12 gm اوتوميكس - مستلزمات أسنان DentLeen" loading="lazy" decoding="async" class="relative z-10 " onerror="this.src='https://placehold.co/400x400/284e59/e8f3fc?text=Dentleen'">
                     </div>
                     <div class="p-2.5 md:p-5 text-right flex-1 flex flex-col justify-between">
                         <div>
@@ -696,7 +697,7 @@
                         
                         <span class="absolute top-2 left-2 z-20 bg-slate-950/70 text-sky-300 text-[9px] md:text-[10px] font-bold px-2 py-0.5 md:py-1 rounded-full border border-sky-500/40 flex items-center gap-1"><i class="fas fa-play text-[7px]"></i> فيديو</span>
                         <div class="absolute inset-0 bg-teal-500/5 group-hover:bg-teal-500/15 transition duration-500"></div>
-                        <img src="images/bleed-off.jpg" alt="Hemostatic سائل - مستلزمات أسنان DentLeen" loading="lazy" class="relative z-10 " onerror="this.src='https://placehold.co/400x400/284e59/e8f3fc?text=Dentleen'">
+                        <img src="images/bleed-off.jpg" alt="Hemostatic سائل - مستلزمات أسنان DentLeen" loading="lazy" decoding="async" class="relative z-10 " onerror="this.src='https://placehold.co/400x400/284e59/e8f3fc?text=Dentleen'">
                     </div>
                     <div class="p-2.5 md:p-5 text-right flex-1 flex flex-col justify-between">
                         <div>
@@ -721,7 +722,7 @@
                         
                         <span class="absolute top-2 left-2 z-20 bg-slate-950/70 text-sky-300 text-[9px] md:text-[10px] font-bold px-2 py-0.5 md:py-1 rounded-full border border-sky-500/40 flex items-center gap-1"><i class="fas fa-play text-[7px]"></i> فيديو</span>
                         <div class="absolute inset-0 bg-teal-500/5 group-hover:bg-teal-500/15 transition duration-500"></div>
-                        <img src="images/hemostatic-gel.jpg" alt="Hemostatic Gel - مستلزمات أسنان DentLeen" loading="lazy" class="relative z-10 " onerror="this.src='https://placehold.co/400x400/284e59/e8f3fc?text=Dentleen'">
+                        <img src="images/hemostatic-gel.jpg" alt="Hemostatic Gel - مستلزمات أسنان DentLeen" loading="lazy" decoding="async" class="relative z-10 " onerror="this.src='https://placehold.co/400x400/284e59/e8f3fc?text=Dentleen'">
                     </div>
                     <div class="p-2.5 md:p-5 text-right flex-1 flex flex-col justify-between">
                         <div>
@@ -746,7 +747,7 @@
                         
                         <span class="absolute top-2 left-2 z-20 bg-slate-950/70 text-sky-300 text-[9px] md:text-[10px] font-bold px-2 py-0.5 md:py-1 rounded-full border border-sky-500/40 flex items-center gap-1"><i class="fas fa-play text-[7px]"></i> فيديو</span>
                         <div class="absolute inset-0 bg-teal-500/5 group-hover:bg-teal-500/15 transition duration-500"></div>
-                        <img src="images/spotaway.jpg" alt="Spotaway - مستلزمات أسنان DentLeen" loading="lazy" class="relative z-10 " onerror="this.src='https://placehold.co/400x400/284e59/e8f3fc?text=Dentleen'">
+                        <img src="images/spotaway.jpg" alt="Spotaway - مستلزمات أسنان DentLeen" loading="lazy" decoding="async" class="relative z-10 " onerror="this.src='https://placehold.co/400x400/284e59/e8f3fc?text=Dentleen'">
                     </div>
                     <div class="p-2.5 md:p-5 text-right flex-1 flex flex-col justify-between">
                         <div>
@@ -778,43 +779,43 @@
 
                 <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
                     <div class="glass-panel p-2 rounded-2xl overflow-hidden cursor-pointer hover:border-teal-400/50 transition group" onclick="window.openImageModal('image_eb4015.jpg')">
-                        <img src="image_eb4015.jpg" alt="رأي طبيب في منتجات دنت لين (إزالة تصبغات)" loading="lazy" class="w-full h-36 object-cover rounded-xl group-hover:scale-105 transition duration-300" onerror="this.closest('.glass-panel').remove()">
+                        <img src="image_eb4015.jpg" alt="رأي طبيب في منتجات دنت لين (إزالة تصبغات)" loading="lazy" decoding="async" class="w-full h-36 object-cover rounded-xl group-hover:scale-105 transition duration-300" onerror="this.closest('.glass-panel').remove()">
                     </div>
                     <div class="glass-panel p-2 rounded-2xl overflow-hidden cursor-pointer hover:border-teal-400/50 transition group" onclick="window.openImageModal('a.jpg')">
-                        <img src="a.jpg" alt="تجربة طبيب أسنان مع منتجات DentLeen" loading="lazy" class="w-full h-36 object-cover rounded-xl group-hover:scale-105 transition duration-300" onerror="this.closest('.glass-panel').remove()">
+                        <img src="a.jpg" alt="تجربة طبيب أسنان مع منتجات DentLeen" loading="lazy" decoding="async" class="w-full h-36 object-cover rounded-xl group-hover:scale-105 transition duration-300" onerror="this.closest('.glass-panel').remove()">
                     </div>
                     <div class="glass-panel p-2 rounded-2xl overflow-hidden cursor-pointer hover:border-teal-400/50 transition group" onclick="window.openImageModal('b.jpg')">
-                        <img src="b.jpg" alt="تجربة طبيب أسنان مع منتجات DentLeen" loading="lazy" class="w-full h-36 object-cover rounded-xl group-hover:scale-105 transition duration-300" onerror="this.closest('.glass-panel').remove()">
+                        <img src="b.jpg" alt="تجربة طبيب أسنان مع منتجات DentLeen" loading="lazy" decoding="async" class="w-full h-36 object-cover rounded-xl group-hover:scale-105 transition duration-300" onerror="this.closest('.glass-panel').remove()">
                     </div>
                     <div class="glass-panel p-2 rounded-2xl overflow-hidden cursor-pointer hover:border-teal-400/50 transition group" onclick="window.openImageModal('c.jpg')">
-                        <img src="c.jpg" alt="تجربة طبيب أسنان مع منتجات DentLeen" loading="lazy" class="w-full h-36 object-cover rounded-xl group-hover:scale-105 transition duration-300" onerror="this.closest('.glass-panel').remove()">
+                        <img src="c.jpg" alt="تجربة طبيب أسنان مع منتجات DentLeen" loading="lazy" decoding="async" class="w-full h-36 object-cover rounded-xl group-hover:scale-105 transition duration-300" onerror="this.closest('.glass-panel').remove()">
                     </div>
                     <div class="glass-panel p-2 rounded-2xl overflow-hidden cursor-pointer hover:border-teal-400/50 transition group" onclick="window.openImageModal('d.jpg')">
-                        <img src="d.jpg" alt="تجربة طبيب أسنان مع منتجات DentLeen" loading="lazy" class="w-full h-36 object-cover rounded-xl group-hover:scale-105 transition duration-300" onerror="this.closest('.glass-panel').remove()">
+                        <img src="d.jpg" alt="تجربة طبيب أسنان مع منتجات DentLeen" loading="lazy" decoding="async" class="w-full h-36 object-cover rounded-xl group-hover:scale-105 transition duration-300" onerror="this.closest('.glass-panel').remove()">
                     </div>
                     <div class="glass-panel p-2 rounded-2xl overflow-hidden cursor-pointer hover:border-teal-400/50 transition group" onclick="window.openImageModal('e.jpg')">
-                        <img src="e.jpg" alt="تجربة طبيب أسنان مع منتجات DentLeen" loading="lazy" class="w-full h-36 object-cover rounded-xl group-hover:scale-105 transition duration-300" onerror="this.closest('.glass-panel').remove()">
+                        <img src="e.jpg" alt="تجربة طبيب أسنان مع منتجات DentLeen" loading="lazy" decoding="async" class="w-full h-36 object-cover rounded-xl group-hover:scale-105 transition duration-300" onerror="this.closest('.glass-panel').remove()">
                     </div>
                     <div class="glass-panel p-2 rounded-2xl overflow-hidden cursor-pointer hover:border-teal-400/50 transition group" onclick="window.openImageModal('f.jpg')">
-                        <img src="f.jpg" alt="تجربة طبيب أسنان مع منتجات DentLeen" loading="lazy" class="w-full h-36 object-cover rounded-xl group-hover:scale-105 transition duration-300" onerror="this.closest('.glass-panel').remove()">
+                        <img src="f.jpg" alt="تجربة طبيب أسنان مع منتجات DentLeen" loading="lazy" decoding="async" class="w-full h-36 object-cover rounded-xl group-hover:scale-105 transition duration-300" onerror="this.closest('.glass-panel').remove()">
                     </div>
                     <div class="glass-panel p-2 rounded-2xl overflow-hidden cursor-pointer hover:border-teal-400/50 transition group" onclick="window.openImageModal('g.jpg')">
-                        <img src="g.jpg" alt="تجربة طبيب أسنان مع منتجات DentLeen" loading="lazy" class="w-full h-36 object-cover rounded-xl group-hover:scale-105 transition duration-300" onerror="this.closest('.glass-panel').remove()">
+                        <img src="g.jpg" alt="تجربة طبيب أسنان مع منتجات DentLeen" loading="lazy" decoding="async" class="w-full h-36 object-cover rounded-xl group-hover:scale-105 transition duration-300" onerror="this.closest('.glass-panel').remove()">
                     </div>
                     <div class="glass-panel p-2 rounded-2xl overflow-hidden cursor-pointer hover:border-teal-400/50 transition group" onclick="window.openImageModal('h.jpg')">
-                        <img src="h.jpg" alt="تجربة طبيب أسنان مع منتجات DentLeen" loading="lazy" class="w-full h-36 object-cover rounded-xl group-hover:scale-105 transition duration-300" onerror="this.closest('.glass-panel').remove()">
+                        <img src="h.jpg" alt="تجربة طبيب أسنان مع منتجات DentLeen" loading="lazy" decoding="async" class="w-full h-36 object-cover rounded-xl group-hover:scale-105 transition duration-300" onerror="this.closest('.glass-panel').remove()">
                     </div>
                     <div class="glass-panel p-2 rounded-2xl overflow-hidden cursor-pointer hover:border-teal-400/50 transition group" onclick="window.openImageModal('i.jpg')">
-                        <img src="i.jpg" alt="تجربة طبيب أسنان مع منتجات DentLeen" loading="lazy" class="w-full h-36 object-cover rounded-xl group-hover:scale-105 transition duration-300" onerror="this.closest('.glass-panel').remove()">
+                        <img src="i.jpg" alt="تجربة طبيب أسنان مع منتجات DentLeen" loading="lazy" decoding="async" class="w-full h-36 object-cover rounded-xl group-hover:scale-105 transition duration-300" onerror="this.closest('.glass-panel').remove()">
                     </div>
                     <div class="glass-panel p-2 rounded-2xl overflow-hidden cursor-pointer hover:border-teal-400/50 transition group" onclick="window.openImageModal('j.jpg')">
-                        <img src="j.jpg" alt="تجربة طبيب أسنان مع منتجات DentLeen" loading="lazy" class="w-full h-36 object-cover rounded-xl group-hover:scale-105 transition duration-300" onerror="this.closest('.glass-panel').remove()">
+                        <img src="j.jpg" alt="تجربة طبيب أسنان مع منتجات DentLeen" loading="lazy" decoding="async" class="w-full h-36 object-cover rounded-xl group-hover:scale-105 transition duration-300" onerror="this.closest('.glass-panel').remove()">
                     </div>
                     <div class="glass-panel p-2 rounded-2xl overflow-hidden cursor-pointer hover:border-teal-400/50 transition group" onclick="window.openImageModal('k.jpg')">
-                        <img src="k.jpg" alt="تجربة طبيب أسنان مع منتجات DentLeen" loading="lazy" class="w-full h-36 object-cover rounded-xl group-hover:scale-105 transition duration-300" onerror="this.closest('.glass-panel').remove()">
+                        <img src="k.jpg" alt="تجربة طبيب أسنان مع منتجات DentLeen" loading="lazy" decoding="async" class="w-full h-36 object-cover rounded-xl group-hover:scale-105 transition duration-300" onerror="this.closest('.glass-panel').remove()">
                     </div>
                     <div class="glass-panel p-2 rounded-2xl overflow-hidden cursor-pointer hover:border-teal-400/50 transition group" onclick="window.openImageModal('l.jpg')">
-                        <img src="l.jpg" alt="تجربة طبيب أسنان مع منتجات DentLeen" loading="lazy" class="w-full h-36 object-cover rounded-xl group-hover:scale-105 transition duration-300" onerror="this.closest('.glass-panel').remove()">
+                        <img src="l.jpg" alt="تجربة طبيب أسنان مع منتجات DentLeen" loading="lazy" decoding="async" class="w-full h-36 object-cover rounded-xl group-hover:scale-105 transition duration-300" onerror="this.closest('.glass-panel').remove()">
                     </div>
                     <div id="reviews-dynamic" class="contents"></div>
                 </div>
@@ -1338,7 +1339,7 @@
                         ${soldOut}
                         ${videoBadge}
                         <div class="absolute inset-0 bg-teal-500/5 group-hover:bg-teal-500/15 transition duration-500"></div>
-                        <img src="${p.img}" alt="${p.name} - مستلزمات أسنان DentLeen" loading="lazy" class="relative z-10 ${p.img.startsWith('images/') ? '' : 'legacy'}" onerror="this.src='https://placehold.co/400x400/284e59/e8f3fc?text=Dentleen'">
+                        <img src="${p.img}" alt="${p.name} - مستلزمات أسنان DentLeen" loading="lazy" decoding="async" class="relative z-10 ${p.img.startsWith('images/') ? '' : 'legacy'}" onerror="this.src='https://placehold.co/400x400/284e59/e8f3fc?text=Dentleen'">
                     </div>
                     <div class="p-2.5 md:p-5 text-right flex-1 flex flex-col justify-between">
                         <div>
@@ -1390,13 +1391,6 @@
 
             // زر العودة لأعلى
             const scrollBtn = document.getElementById('scrollToTopBtn');
-            window.addEventListener('scroll', () => {
-                if (window.scrollY > 400) {
-                    scrollBtn.classList.remove('opacity-0', 'pointer-events-none');
-                } else {
-                    scrollBtn.classList.add('opacity-0', 'pointer-events-none');
-                }
-            });
             scrollBtn.addEventListener('click', () => {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             });
@@ -1413,7 +1407,7 @@
     <script>
     (function(){
       var bar=document.getElementById('scroll-bar'),hd=document.querySelector('header');
-      function onScroll(){var h=document.documentElement;var p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);bar.style.width=(p*100)+'%';hd&&hd.classList.toggle('scrolled',h.scrollTop>40)}
+      var queued=false,lastHeader=null,lastTop=null;function paintScroll(){queued=false;var h=document.documentElement,y=h.scrollTop,p=y/(h.scrollHeight-h.clientHeight||1);bar.style.transform='scaleX('+p+')';var on=y>40;if(on!==lastHeader){hd&&hd.classList.toggle('scrolled',on);lastHeader=on}var top=y>400,btn=document.getElementById('scrollToTopBtn');if(btn&&top!==lastTop){btn.classList.toggle('opacity-0',!top);btn.classList.toggle('pointer-events-none',!top);lastTop=top}}function onScroll(){if(!queued){queued=true;requestAnimationFrame(paintScroll)}}
       window.addEventListener('scroll',onScroll,{passive:true});onScroll();
       var fine=window.matchMedia('(hover:hover) and (pointer:fine)').matches;
       var grid=document.getElementById('products-grid');
@@ -1423,7 +1417,7 @@
         grid.addEventListener('mouseout',function(e){var c=e.target.closest('.product-card');if(c&&!c.contains(e.relatedTarget))c.style.transform=''});
       }
       // stagger reveal inside grids
-      new MutationObserver(function(){grid.querySelectorAll('.product-card').forEach(function(c,i){c.style.transitionDelay=((i%4)*70)+'ms'})}).observe(grid,{childList:true});
+      if(fine)new MutationObserver(function(){grid.querySelectorAll('.product-card').forEach(function(c,i){c.style.transitionDelay=((i%4)*70)+'ms'})}).observe(grid,{childList:true});
     })();
     
         /* ===== صور الآراء: reviews/reviews.json (أي أسماء) + reviews/N.ext + reviews/<product-id>/N.ext ===== */
@@ -1454,7 +1448,7 @@
             const list = [];
             const fromJson = Array.isArray(man[key]) ? man[key] : [];
             fromJson.forEach(f => list.push(/^(https?:)?\/\//.test(f) || f.startsWith('reviews/') ? f : folder + '/' + f));
-            (await revNumbered(folder)).forEach(u => { if (!list.includes(u)) list.push(u); });
+            if (!fromJson.length) (await revNumbered(folder)).forEach(u => { if (!list.includes(u)) list.push(u); });
             return list;
         }
         window.getReviewImages = getReviewImages;
