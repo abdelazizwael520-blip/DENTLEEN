@@ -675,7 +675,7 @@
   document.head.appendChild(STAR_CSS);
   function starStr(v) { var f = Math.round(v), o = ''; for (var i = 1; i <= 5; i++) o += i <= f ? '★' : '☆'; return o; }
   function statsFor(pid) {
-    var l = custRevs.filter(function (r) { return (r.product_id || null) === pid; });
+    var l = custRevs.filter(function (r) { return (r.product_id || null) === pid && r.approved !== false; });
     var sum = l.reduce(function (a, r) { return a + r.rating; }, 0);
     return { n: l.length, avg: l.length ? sum / l.length : 0, list: l };
   }
@@ -699,7 +699,6 @@
     var saved = {}; try { saved = JSON.parse(localStorage.getItem('dl_cust') || '{}'); } catch (e) {}
     var form;
     if (!sb) form = '';
-    else if (!user) form = '<div class="dl-lbl" style="margin-top:8px">سجّل دخول علشان تضيف تقييمك. <a href="javascript:void(0)" data-login style="color:#5eead4">دخول / حساب جديد</a></div>';
     else if (mine) form = '<div class="dl-lbl" style="margin-top:8px">شكرًا، تقييمك اتسجل. <a href="javascript:void(0)" data-delmine style="color:#fda4af">حذف تقييمي</a></div>';
     else form = '<div style="margin-top:10px"><div class="dl-lbl">قيّم من 1 لـ 5</div><div class="dl-pick" data-pick>' + [1, 2, 3, 4, 5].map(function (i) { return '<button type="button" data-v="' + i + '" aria-label="' + i + '">★</button>'; }).join('') + '</div>' +
       '<input class="dl-in" data-name placeholder="اسمك" maxlength="80" value="' + esc(saved.name) + '"><textarea class="dl-in" data-comment rows="2" maxlength="1000" placeholder="اكتب رأيك (اختياري)"></textarea>' +
@@ -718,9 +717,14 @@
       if (!rating) { err.textContent = 'اختار عدد النجوم.'; return; }
       if (!nm) { err.textContent = 'اكتب اسمك.'; return; }
       sd.disabled = true;
-      var r = await sb.from('customer_reviews').insert({ product_id: pid, rating: rating, comment: cm, author_name: nm });
+      var row = { product_id: pid, rating: rating, comment: cm, author_name: nm };
+      if (!user) row.approved = false;
+      var r = await sb.from('customer_reviews').insert(row);
+      if (r.error && !user && /approved/i.test(String(r.error.message || ''))) { delete row.approved; r = await sb.from('customer_reviews').insert(row); }
       if (r.error) { sd.disabled = false; err.textContent = (r.error.code === '23505') ? 'انت قيّمت ده قبل كده.' : 'مقدرناش نسجل التقييم، جرب تاني.'; return; }
-      toast('شكرًا على تقييمك'); await loadCustReviews();
+      if (!user) { el.querySelector('[data-comment]').value = ''; err.textContent = ''; toast('شكرًا! تقييمك هيظهر بعد مراجعة الإدارة'); }
+      else toast('شكرًا على تقييمك');
+      await loadCustReviews();
     };
   }
   function renderAllRev() {
