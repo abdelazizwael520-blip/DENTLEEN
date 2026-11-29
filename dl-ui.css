@@ -352,7 +352,7 @@ html[data-theme="light"] [style*="color:#d9fff7"]{color:#0b5f57!important}
 .dl-orail{display:flex;align-items:stretch;gap:14px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
   padding:4px 18px 18px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .dl-orail::-webkit-scrollbar{display:none}
-.dl-ocard{flex:0 0 min(320px,84vw);scroll-snap-align:center;display:flex;flex-direction:column;align-self:stretch;
+.dl-ocard{cursor:pointer;flex:0 0 min(320px,84vw);scroll-snap-align:center;display:flex;flex-direction:column;align-self:stretch;
   background:var(--dl-surface-solid);border:1px solid var(--dl-line-strong);border-radius:22px;overflow:hidden;
   box-shadow:0 14px 34px rgba(3,20,36,.28);transition:transform .25s var(--dl-ease),box-shadow .25s var(--dl-ease)}
 @media(hover:hover){.dl-ocard:hover{transform:translateY(-4px);box-shadow:0 20px 40px rgba(3,20,36,.34)}}
@@ -505,3 +505,5 @@ html[data-theme="light"] #dl-mascot .dl-mas-no{border-color:#c4d8ea;color:#0b355
 @keyframes dlMasBob{from{transform:translateY(0)}to{transform:translateY(-6px)}}
 @keyframes dlMasWave{0%,100%{transform:rotate(0)}50%{transform:rotate(-22deg)}}
 html[data-theme="light"] #dl-mascot .dl-mas-char{filter:drop-shadow(0 10px 16px rgba(11,53,86,.25))}
+
+.dl-ocard:active{transform:scale(.97)}

@@ -590,13 +590,15 @@
         '<div class="dl-ocard-prices"><b>' + money(c.price) + ' ج.م</b>' + (c.old > c.price ? '<s>' + money(c.old) + ' ج.م</s>' : '') + '</div>' +
         (c.ends ? '<div class="dl-ocard-timer" data-ends="' + esc(c.ends) + '"><span>ينتهي خلال</span><span class="dl-tbox"><b>0</b><i>يوم</i></span><span class="dl-tbox"><b>0</b><i>ساعة</i></span><span class="dl-tbox"><b>0</b><i>دقيقة</i></span><span class="dl-tbox"><b>0</b><i>ثانية</i></span></div>' : '') +
         '<button type="button" class="dl-ocard-buy">اشتري الآن</button></div>';
-      el.querySelector('.dl-ocard-buy').addEventListener('click', function () {
+      function openCard() {
         if (c.kind === 'bundle') {
           var src = document.querySelector('#dl-offers [data-bundle="' + c.id + '"]');
           if (src) src.click();
           else if (window.DLStore && window.DLStore.showCart) window.DLStore.showCart();
         } else if (window.openProductPage) window.openProductPage(c.id);
-      });
+      }
+      el.querySelector('.dl-ocard-buy').addEventListener('click', function (e) { e.stopPropagation(); openCard(); });
+      el.addEventListener('click', openCard);
       rail.appendChild(el);
     });
     var anchorEl = document.getElementById('dl-offers') || document.getElementById('products-grid');
