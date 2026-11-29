@@ -853,7 +853,7 @@ body{background:#071f35}.fixed{box-shadow:none!important}.product-card img{trans
                 <p class="mb-4"><a href="admin.html" hidden style="display:none" class="text-sky-300 underline">دخول لوحة التحكم (للأدمن)</a></p>
                 <p>&copy; 2026 DentLeen - مستلزمات طب الأسنان وتجهيزات العيادات في مصر. جميع الحقوق محفوظة.</p>
             </div>
-        <div style="margin-top:14px;font-size:11px;opacity:.4;direction:ltr">v20261129g</div>
+        <div style="margin-top:14px;font-size:11px;opacity:.4;direction:ltr">v20261129h</div>
         </footer>
     </div>
 
@@ -1413,8 +1413,28 @@ window.dlImageAttrs=function(src){if(!/^images\/[a-z0-9-]+\.jpg$/.test(src))retu
         })();
 </script>
 <script>
+/* 4s interactivity watchdog: if anything left the page stuck, fix it and reload once */
+setTimeout(function(){
+  var fixed=false;
+  try{
+    var sp=document.getElementById('dl-splash');if(sp){sp.parentNode.removeChild(sp);fixed=true;}
+    var lo=document.getElementById('loading-overlay');if(lo&&lo.style.display!=='none'){lo.style.display='none';fixed=true;}
+    document.querySelectorAll('.dl-sdfc').forEach(function(e){e.parentNode.removeChild(e);fixed=true;});
+    var fpv=document.getElementById('product-full-view');
+    if(fpv&&fpv.classList.contains('active')){var t=document.getElementById('fp-title');if(!t||!t.textContent.trim()){fpv.classList.remove('active');fixed=true;}}
+    var anyOpen=document.querySelector('.dl-ov.open,.modal-overlay.open')||(fpv&&fpv.classList.contains('active'));
+    if(!anyOpen&&(document.body.style.overflow==='hidden'||document.documentElement.style.overflow==='hidden')){document.body.style.overflow='';document.documentElement.style.overflow='';fixed=true;}
+  }catch(e){}
+  try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})});}catch(e){}
+  try{if(window.caches&&caches.keys)caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})});}catch(e){}
+  if(fixed){
+    var done=false;
+    try{done=sessionStorage.getItem('dl_wd')==='1';if(!done)sessionStorage.setItem('dl_wd','1');}catch(e){done=true;}
+    if(!done)location.reload();
+  }
+},4000);
 /* version self-heal: if a newer build exists, reload once to escape stale cache */
-window.__dlVersion='20261129g';
+window.__dlVersion='20261129h';
 (function(){
   var done=false;
   function chk(){
@@ -1462,7 +1482,7 @@ window.__dlVersion='20261129g';
   })();
 })();
 </script>
-    <script src="dl-products-fallback.js?v=20261129g"></script>
+    <script src="dl-products-fallback.js?v=20261129h"></script>
     <script src="supabase-config.js?v=20261129b"></script>
     <script src="navigation.js?v=20261129b"></script>
     <script src="store.js?v=20261129b"></script>
