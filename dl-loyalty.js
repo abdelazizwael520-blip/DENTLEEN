@@ -121,7 +121,32 @@
       });
     }, Promise.resolve()).then(function () { picked = {}; data = null; return res; });
   }
+  /* desktop hero card: real stamps when logged in, a preview card for guests, plus points and discount info */
+  function pointsPanel() {
+    var p = window.DLPts ? window.DLPts() : null;
+    if (!p) return '';
+    var worth = Math.round(p.welcome * p.pval);
+    var rows = '';
+    if (p.user) rows += '<div class="hp-row"><span>⭐ رصيد نقاطك</span><b>' + num(p.balance) + ' نقطة = خصم ' + num(Math.round(p.balance * p.pval)) + ' ج.م</b></div>';
+    else rows += '<div class="hp-row"><span>🎁 هدية التسجيل</span><b>' + num(p.welcome) + ' نقطة = خصم ' + num(worth) + ' ج.م</b></div>';
+    rows += '<div class="hp-row"><span>كل ١٠٠ ج.م</span><b>' + num(p.per100) + ' نقطة بعد التسليم</b></div>';
+    rows += '<div class="hp-row"><span>استخدم نقاطك</span><b>خصم على طلبك من السلة</b></div>';
+    return '<div class="hero-pts">' + rows + '</div>';
+  }
+  function paintHero(sb, user, slot) {
+    slot = slot || document.getElementById('dl-hero-loy');
+    if (!slot) return;
+    var demo = { stamps: 0, size: 10, completed: 0, t1: { at: 5, count: 1 }, t2: { at: 10, count: 2 }, rewards: [], gifts: {} };
+    function join() { var b = document.getElementById('dl-nav-acc') || document.getElementById('dl-mob-acc'); if (b) b.click(); }
+    function draw(d) {
+      slot.innerHTML = cardHtml(d, null) + pointsPanel() + (user ? '' : '<button type="button" class="dl-btn" id="dl-hero-join" style="width:100%;margin-top:8px">سجّل حساب وابدأ تجمع طوابع</button>');
+      var bt = slot.querySelector('#dl-hero-join'); if (bt) bt.onclick = join;
+    }
+    if (!sb || !user) { draw(demo); return; }
+    load(sb, user, false).then(function (d) { if (slot.isConnected) draw(d || demo); });
+  }
   window.DLLoyalty = {
+    paintHero: paintHero,
     paintAccount: paintAccount, mountCart: mountCart, notes: notes, claimAll: claimAll,
     reset: function () { data = null; picked = {}; }
   };

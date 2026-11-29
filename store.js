@@ -590,7 +590,9 @@
       toast('تم تعديل الطلب'); await fetchBalance(); showAccount();
     };
   }
+  window.DLPts=function(){return {per100:per100,welcome:welcomePts,pval:pval,balance:balance,user:!!user};};
   function paintHomePoints() {
+    if(window.DLLoyalty)DLLoyalty.paintHero(sb,user);
     var el=$('#dl-home-points');
     if (!el) { var anchor=$('#dl-wh');if (!anchor) return;el=document.createElement('button');el.id='dl-home-points';el.type='button';anchor.parentNode.insertBefore(el,anchor.nextSibling);el.onclick=function() { showAccount(); }; }
     el.style.display=user ? 'inline-flex' : 'none';el.textContent='⭐ رصيدك: ' + fmt(balance) + ' نقطة';
@@ -612,7 +614,7 @@
     [['o-name', 'name'], ['o-phone', 'phone'], ['o-gov', 'gov'], ['o-addr', 'address']].forEach(function (x) { var el = document.getElementById(x[0]); if (el && !el.value && p[x[1]]) el.value = p[x[1]]; });
   }
   function welcomeHint() { var w = $('#dl-wh'); if (!w) return; var show = !!sb && !user; w.style.display = show ? 'inline-flex' : 'none'; var n = $('#dl-wh-n'); if (n) n.textContent = fmt(welcomePts); w.onclick = function () { showAccount('up'); }; }
-  function setAcc() { if(window.DLLoyalty)DLLoyalty.reset(); queueCartSync(); welcomeHint(); if (user) loadProfile(); else { prof = null; profFor = null; } balLoaded = false; paintHomePoints(); if(user) fetchBalance(); refreshAdminEntry(); renderAllRev(); var s = $('#dl-nav-acc'); if (s) s.textContent = user ? 'طلباتي' : 'حسابي'; var mt = $('#dl-mob-acc-t'); if (mt) mt.textContent = user ? 'حسابي' : 'دخول'; var pt = $('#dl-pp-acc-t'); if (pt) pt.textContent = user ? 'حسابي' : 'دخول'; }
+  function setAcc() { if(window.DLLoyalty){DLLoyalty.reset();DLLoyalty.paintHero(sb,user);} queueCartSync(); welcomeHint(); if (user) loadProfile(); else { prof = null; profFor = null; } balLoaded = false; paintHomePoints(); if(user) fetchBalance(); refreshAdminEntry(); renderAllRev(); var s = $('#dl-nav-acc'); if (s) s.textContent = user ? 'طلباتي' : 'حسابي'; var mt = $('#dl-mob-acc-t'); if (mt) mt.textContent = user ? 'حسابي' : 'دخول'; var pt = $('#dl-pp-acc-t'); if (pt) pt.textContent = user ? 'حسابي' : 'دخول'; }
 
   /* ---------- بيانات من Supabase ---------- */
   function whenReady(fn) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn); else fn(); }
