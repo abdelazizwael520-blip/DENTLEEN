@@ -73,6 +73,7 @@
     'الكمية': 'Quantity',
     'أضف للمفضلة': 'Add to wishlist',
     'متأكد إنك عايز حجم الـ 4 مل؟': 'Are you sure you want the 4 ml size?',
+    'متأكد إنك عايز تسجّل الخروج؟': 'Are you sure you want to log out?',
     'نعم': 'Yes',
     'لا': 'No',
     'فيديو المنتج': 'Product video',

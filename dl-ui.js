@@ -803,15 +803,21 @@
     try { applyProductDiscounts(); } catch (e) {}
     try { productOrder(); } catch (e) {}
   }
-  function showSdfConfirm(yes) {
+  function showSdfConfirm(yes) { window.dlConfirm('متأكد إنك عايز حجم الـ 4 مل؟', yes); }
+  window.dlConfirm = function (msg, yes) {
     var ov = document.createElement('div');
     ov.className = 'dl-sdfc';
-    ov.innerHTML = '<div class="dl-sdfc-box"><p>متأكد إنك عايز حجم الـ 4 مل؟</p><div class="dl-sdfc-btns"><button type="button" class="y">نعم</button><button type="button" class="n">لا</button></div></div>';
+    var box = document.createElement('div'); box.className = 'dl-sdfc-box';
+    var p = document.createElement('p'); p.textContent = msg;
+    var btns = document.createElement('div'); btns.className = 'dl-sdfc-btns';
+    var y = document.createElement('button'); y.type = 'button'; y.className = 'y'; y.textContent = 'نعم';
+    var n = document.createElement('button'); n.type = 'button'; n.className = 'n'; n.textContent = 'لا';
+    btns.appendChild(y); btns.appendChild(n); box.appendChild(p); box.appendChild(btns); ov.appendChild(box);
     ov.addEventListener('click', function (e) { if (e.target === ov) ov.remove(); });
-    ov.querySelector('.y').addEventListener('click', function () { ov.remove(); yes(); });
-    ov.querySelector('.n').addEventListener('click', function () { ov.remove(); });
+    y.addEventListener('click', function () { ov.remove(); yes(); });
+    n.addEventListener('click', function () { ov.remove(); });
     document.body.appendChild(ov);
-  }
+  };
   window.dlSdfGrid = function (size) {
     if (size === '4') {
       showSdfConfirm(function () { window.__dlSdfPre = '4'; if (window.openProductPage) window.openProductPage('p1'); });

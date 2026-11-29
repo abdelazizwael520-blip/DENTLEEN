@@ -495,7 +495,10 @@
     bindCommon(b); openOv('dl-acc');
     b.querySelector('#my-refresh').onclick=showOrders;
     refreshAdminEntry();
-    $('#a-out').onclick = async function () { await sb.auth.signOut(); user = null; setAcc(); showAccount(); };
+    $('#a-out').onclick = function () {
+      var doOut = async function () { await sb.auth.signOut(); user = null; setAcc(); showAccount(); };
+      if (window.dlConfirm) window.dlConfirm('متأكد إنك عايز تسجّل الخروج؟', doOut); else doOut();
+    };
     (async function () {
       var h = await sb.from('points_ledger').select('*').order('created_at', { ascending: false }), el = $('#my-hist'); if (!el) return;
       var L = { 'مكافأة ترحيب': 'مكافأة ترحيب بالعضوية', welcome: 'مكافأة ترحيب بالعضوية', earn: 'نقاط من طلب', redeem: 'خصم على طلب', cancel: 'إرجاع نقاط (طلب ملغي)', edit_refund: 'إرجاع نقاط بعد تعديل طلب' };
