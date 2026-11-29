@@ -94,7 +94,7 @@ html[data-motion="on"] .reveal-on-scroll{
   transition-delay:var(--rd,0s);
 }
 html[data-motion="on"] .reveal-on-scroll.is-visible{opacity:1;transform:none}
-html[data-motion="on"] .dl-reveal{opacity:0;transform:translateY(18px);transition:opacity .6s var(--dl-ease),transform .6s var(--dl-ease);transition-delay:var(--rd,0s)}
+html[data-motion="on"] .dl-reveal{opacity:1;transform:none}
 html[data-motion="on"] .dl-reveal.is-visible{opacity:1;transform:none}
 
 /* hero entrance */
@@ -182,7 +182,7 @@ html[data-theme="light"] .text-emerald-400{color:#047857!important}
 html[data-theme="light"] .text-amber-300{color:#a16207!important}
 html[data-theme="light"] .text-amber-400{color:#b45309!important}
 html[data-theme="light"] .text-slate-950{color:#04202e!important}
-html[data-theme="light"] .hover\:text-white:hover{color:#0b2f4d!important}
+@media (hover:hover) and (pointer:fine){html[data-theme="light"] .hover\:text-white:hover{color:#0b2f4d!important}}
 html[data-theme="light"] .placeholder-slate-500::placeholder{color:#94a9bd}
 
 /* surfaces */
@@ -395,7 +395,7 @@ html[data-theme="light"] .logo-mark{filter:brightness(0) saturate(100%) invert(1
 html[data-theme="light"] ::-webkit-scrollbar{width:9px;height:9px}
 html[data-theme="light"] ::-webkit-scrollbar-track{background:#eaf1f8}
 html[data-theme="light"] ::-webkit-scrollbar-thumb{background:#b7cbdd;border:2px solid #eaf1f8;border-radius:6px}
-html[data-theme="light"] ::-webkit-scrollbar-thumb:hover{background:#8fb0cb}
+@media (hover:hover) and (pointer:fine){html[data-theme="light"] ::-webkit-scrollbar-thumb:hover{background:#8fb0cb}}
 /* chips that sit on top of product photos keep light text in both themes */
 html[data-theme="light"] .product-img-wrap .text-sky-300,
 html[data-theme="light"] .product-img-wrap .text-teal-300,
@@ -429,7 +429,7 @@ html[data-theme="light"] [style*="4d6d8a"],html[data-theme="light"] [style*="3b5
 /* ============ 15. seo catalog collapsed, footer spacing, light gradients ============ */
 .dl-seo-cat{font-size:12px;color:var(--dl-muted)}
 .dl-seo-cat>summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px;opacity:.75;font-weight:700}
-.dl-seo-cat>summary:hover{opacity:1}
+@media (hover:hover) and (pointer:fine){.dl-seo-cat>summary:hover{opacity:1}}
 .dl-seo-cat>summary::-webkit-details-marker{display:none}
 .dl-seo-cat:not([open])>div{display:none}
 /* footer room so the fixed floats never cover the links or the copyright line */
@@ -465,7 +465,7 @@ html[data-theme="light"] .dl-buy{background:linear-gradient(160deg,#ffffff,#f6fa
 
 /* ============ 16. product view transitions (match the reference timing) ============ */
 @keyframes dlPageIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
-#product-full-view{transition:opacity .26s ease,transform .26s ease,visibility 0s .26s,content-visibility .26s allow-discrete!important;transform:translateY(24px)}
+#product-full-view{transition:opacity .26s ease,transform .26s ease,visibility 0s .26s;transform:translateY(24px)}
 #product-full-view.active{transition:opacity 0s!important;transform:none}
 @media (prefers-reduced-motion:no-preference){
   #product-full-view.active{animation:dlPageIn .55s cubic-bezier(.16,1,.3,1) both}
@@ -498,7 +498,7 @@ html[data-theme="light"] #dl-mascot .dl-mas-bubble:after{background:#f2f8fd}
 #dl-mascot .dl-mas-no{background:transparent;color:inherit;border:1px solid rgba(150,200,240,.4)}
 html[data-theme="light"] #dl-mascot .dl-mas-no{border-color:#c4d8ea;color:#0b3556}
 #dl-mascot .dl-mas-x{position:absolute;top:6px;inset-inline-end:8px;background:none;border:0;color:inherit;opacity:.7;font-size:16px;cursor:pointer;padding:2px 6px}
-#dl-mascot .dl-mas-x:hover{opacity:1}
+@media (hover:hover) and (pointer:fine){#dl-mascot .dl-mas-x:hover{opacity:1}}
 #dl-mascot .dl-mas-char{pointer-events:none;margin-top:-4px;filter:drop-shadow(0 10px 16px rgba(4,20,35,.45))}
 #dl-mascot.show .dl-mas-char{animation:dlMasBob 3s ease-in-out .6s infinite alternate}
 #dl-mascot.show .dl-mas-hand{transform-origin:96px 78px;animation:dlMasWave 1.6s ease-in-out .6s infinite}
@@ -609,7 +609,7 @@ html[data-theme="light"] .dl-sdfc-btns .n{color:#0b3556;border-color:#cfdfee}
 #product-full-view{top:64px;height:calc(100dvh - 64px);z-index:40}
 @media(min-width:768px){#product-full-view{top:80px;height:calc(100dvh - 80px)}}
 .dl-crumb{display:inline-flex;align-items:center;gap:6px;color:#9fd8f0;font-weight:800;font-size:14px;text-decoration:none;margin:2px 0 14px;padding:6px 2px;transition:color .2s}
-.dl-crumb:hover{color:#5eead4}
+@media (hover:hover) and (pointer:fine){.dl-crumb:hover{color:#5eead4}}
 html[data-theme="light"] .dl-crumb{color:#0b6b60}
 @media(max-width:767px){
   #product-full-view .container>.grid>.glass-panel{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
@@ -642,7 +642,7 @@ html[dir=ltr] .dl-h1,html[dir=ltr] .dl-lead{text-align:inherit}
 .dl-size-chips{display:flex;align-items:center;gap:6px;margin:-2px 0 8px}
 .dl-size-chips .lbl{font-size:10px;font-weight:800;color:#94a3b8}
 .dl-size-chips button{padding:3px 10px;border-radius:999px;border:1px solid rgba(94,234,212,.5);background:rgba(94,234,212,.08);color:#5eead4;font-size:10px;font-weight:900;cursor:pointer;transition:.2s}
-.dl-size-chips button:hover{background:rgba(94,234,212,.2)}
+@media (hover:hover) and (pointer:fine){.dl-size-chips button:hover{background:rgba(94,234,212,.2)}}
 
 /* ============ 31. header breathing room ============ */
 header .logo-mark{margin-inline-end:10px}

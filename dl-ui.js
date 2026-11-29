@@ -145,6 +145,7 @@
   function prepReveals() {
     if (prepared) return;
     prepared = true;
+    return; /* no scroll pop-in anywhere: everything renders visible (user request) */
     function mark(el, i) {
       if (!el || el.classList.contains('dl-reveal')) return;
       el.classList.add('dl-reveal');
@@ -155,8 +156,6 @@
     $$('#feedback-section .grid > *').forEach(function (e, i) { mark(e, i); });
     $$('.faq-item').forEach(function (e, i) { mark(e, i); });
     $$('#contact-us a').forEach(function (e, i) { mark(e, i); });
-    $$('#dl-offers > *').forEach(function (e, i) { mark(e, i); });
-    $$('#products-grid > .product-card').forEach(function (e, i) { e.style.setProperty('--rd', (i % 4) * 0.05 + 's'); });
   }
   function showAll() { $$('.reveal-on-scroll, .dl-reveal').forEach(function (e) { e.classList.add('is-visible'); }); }
   function reveals() {
@@ -237,9 +236,12 @@
         if (!digits) return;
         var to = parseInt(digits.replace(/[\u0660-\u0669]/g, function (d) { return String('\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(d)); }), 10);
         if (!to || to > 100000) return;
+        if (reduce.matches) { return; }
         var prefix = txt.indexOf('+') === 0 ? '+' : '';
         var suffix = txt.slice(txt.lastIndexOf(digits) + digits.length);
         var arabic = /[\u0660-\u0669]/.test(txt);
+        /* wait until the splash is gone so the count is actually seen */
+        if (document.getElementById('dl-splash')) { setTimeout(function () { io.observe(el); }, 150); return; }
         var t0 = performance.now();
         (function step(now) {
           var k = Math.min(1, (now - t0) / 900);
