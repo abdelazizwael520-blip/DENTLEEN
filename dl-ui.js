@@ -764,13 +764,6 @@
       else if (after && after.parentNode) after.parentNode.insertBefore(el, after.nextSibling);
     }
     if (!document.querySelector('.dl-marquee')) band(document.querySelector('.dl-hero'), null);
-    var prods = document.getElementById('products');
-    if (prods && !document.querySelector('.dl-marquee.mq-products')) {
-      var b2 = null;
-      band(null, prods);
-      var last = prods.previousSibling;
-      if (last && last.classList) last.classList.add('mq-products');
-    }
   }
 
 

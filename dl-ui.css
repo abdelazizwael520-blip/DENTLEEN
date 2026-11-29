@@ -566,8 +566,8 @@ html[data-theme="light"] #dl-menu a i{color:#0d9488}
 
 /* ============ 24. marquee strip ============ */
 .dl-marquee{overflow:hidden;background:linear-gradient(90deg,#0b3556,#10456e,#0b3556);border-block:1px solid rgba(150,200,240,.18);
-  padding:12px 0;position:relative;z-index:2}
-.dl-marquee .dl-mq-track{display:inline-flex;align-items:center;white-space:nowrap;direction:ltr;
+  padding:12px 0;position:relative;z-index:2;direction:ltr;text-align:left}
+.dl-marquee .dl-mq-track{display:flex;align-items:center;width:max-content;white-space:nowrap;direction:ltr;
   animation:dlMq 26s linear infinite;will-change:transform}
 .dl-marquee span,.dl-marquee i{margin-inline-end:26px}
 .dl-marquee span{direction:rtl;color:#eaf4fd;font-weight:800;font-size:15px}
