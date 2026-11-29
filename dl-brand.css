@@ -75,3 +75,6 @@ html.dl-scrolling .dlc-body,html.dl-scrolling .dlc-w,html.dl-scrolling .dlc-line
 .g-opt.sel{border-color:#f5c542;background:rgba(245,197,66,.1)}
 .g-opt.sel button{background:linear-gradient(90deg,#f5c542,#fde68a);color:#5a4100;border-color:transparent}
 .gift-sel-line{display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:#fde68a;padding:4px 0}
+
+.dl-vh{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+#products{position:relative;padding-top:2.5rem}

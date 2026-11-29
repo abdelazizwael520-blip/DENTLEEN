@@ -51,7 +51,7 @@
     /* features row */
     'مستلزمات طب الأسنان': 'Dental supplies',
     'دعم على واتساب': 'WhatsApp support',
-    'أسعار للعيادات والجملة': 'Clinic & wholesale prices',
+    'خصومات وعروض مستمرة': 'Ongoing discounts & offers',
     /* catalog */
     'مستلزمات طب الأسنان الأساسية': 'Essential dental supplies',
     'اضغط على أي منتج لمعاينة التفاصيل الكاملة وفيديو المنتج وآراء الأطباء.': 'Tap any product for full details, product video and doctors\' reviews.',
