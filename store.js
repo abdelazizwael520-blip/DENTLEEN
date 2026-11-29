@@ -171,8 +171,11 @@
     cleanCart(); saveCart();
     var b = $('#dl-cart-body');
     if (!cart.length) {
-      b.innerHTML = head('السلة') + '<p style="padding:24px 0;text-align:center;color:#9cc3e6">السلة فاضية</p><button class="dl-btn alt" data-close>تصفح المنتجات</button>';
-      bindCommon(b); openOv('dl-cart'); return;
+      swapStep(b, 'cart', function () {
+        b.innerHTML = head('السلة') + '<p style="padding:24px 0;text-align:center;color:#9cc3e6">السلة فاضية</p><button class="dl-btn alt" data-close>تصفح المنتجات</button>';
+        bindCommon(b);
+      });
+      openOv('dl-cart'); return;
     }
     if (step === 'checkout') return showCheckout();
     var rows = cart.map(function (c) {
@@ -181,20 +184,28 @@
         '<button class="dl-q" data-d="' + esc(c.id) + '" data-n="-1">-</button><b>' + c.qty + '</b><button class="dl-q" data-d="' + esc(c.id) + '" data-n="1">+</button>' +
         '<button class="dl-q" data-rm="' + esc(c.id) + '" data-del style="background:#5b1f2a">×</button></div>';
     }).join('');
-    b.innerHTML = head('السلة') + rows +
-      '<div style="display:flex;justify-content:space-between;font-weight:900;font-size:18px;padding:14px 0"><span>الإجمالي</span><span style="color:#5eead4">' + fmt(cartTotal()) + ' ج.م</span></div>' +
-      (sb && !user ? '<div style="border:1px dashed rgba(251,191,36,.6);border-radius:14px;padding:10px;margin-bottom:10px;color:#fde68a;font-weight:800;font-size:13px">🎁 سجّل بالإيميل وأكّد إيميلك وتابع طلباتك واجمع نقاط: هدية التسجيل الحالية ' + fmt(welcomePts) + ' نقطة هدية تخصمها من طلبك. <a href="javascript:void(0)" id="dl-cart-join" style="color:#5eead4;text-decoration:underline">سجّل دلوقتي</a></div>' : '') +
-      '<div class="dl-lbl" style="margin-bottom:10px">الأسعار الأصلية قبل الخصم والشحن — الاتنين بيتحسبوا تلقائيًا في الخطوة الجاية.</div>' +
-      '<button class="dl-btn" id="dl-go">إتمام الطلب</button>';
-    bindCommon(b);
-    b.querySelectorAll('[data-d]').forEach(function (x) { x.onclick = function () { bundleSelection=[];var c = cart.find(function (y) { return y.id === x.dataset.d; }); c.qty = Math.max(1, Math.min(100, c.qty + Number(x.dataset.n))); saveCart(); showCart(); }; });
-    b.querySelectorAll('[data-rm]').forEach(function (x) { x.onclick = function () { bundleSelection=[];cart = cart.filter(function (y) { return y.id !== x.dataset.rm; }); saveCart(); showCart(); }; });
-    $('#dl-go').onclick = function () { showCheckout(); };
-    var cj = $('#dl-cart-join'); if (cj) cj.onclick = function () { closeOv('dl-cart'); showAccount('up'); };
+    swapStep(b, 'cart', function () {
+      b.innerHTML = head('السلة') + rows +
+        '<div style="display:flex;justify-content:space-between;font-weight:900;font-size:18px;padding:14px 0"><span>الإجمالي</span><span style="color:#5eead4">' + fmt(cartTotal()) + ' ج.م</span></div>' +
+        (sb && !user ? '<div style="border:1px dashed rgba(251,191,36,.6);border-radius:14px;padding:10px;margin-bottom:10px;color:#fde68a;font-weight:800;font-size:13px">🎁 سجّل بالإيميل وأكّد إيميلك وتابع طلباتك واجمع نقاط: هدية التسجيل الحالية ' + fmt(welcomePts) + ' نقطة هدية تخصمها من طلبك. <a href="javascript:void(0)" id="dl-cart-join" style="color:#5eead4;text-decoration:underline">سجّل دلوقتي</a></div>' : '') +
+        '<div class="dl-lbl" style="margin-bottom:10px">الأسعار الأصلية قبل الخصم والشحن — الاتنين بيتحسبوا تلقائيًا في الخطوة الجاية.</div>' +
+        '<button class="dl-btn" id="dl-go">إتمام الطلب</button>';
+      bindCommon(b);
+      b.querySelectorAll('[data-d]').forEach(function (x) { x.onclick = function () { bundleSelection=[];var c = cart.find(function (y) { return y.id === x.dataset.d; }); c.qty = Math.max(1, Math.min(100, c.qty + Number(x.dataset.n))); saveCart(); showCart(); }; });
+      b.querySelectorAll('[data-rm]').forEach(function (x) { x.onclick = function () { bundleSelection=[];cart = cart.filter(function (y) { return y.id !== x.dataset.rm; }); saveCart(); showCart(); }; });
+      $('#dl-go').onclick = function () { showCheckout(); };
+      var cj = $('#dl-cart-join'); if (cj) cj.onclick = function () { closeOv('dl-cart'); showAccount('up'); };
+    });
     openOv('dl-cart');
   }
   function head(t) { return '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h3 style="font-size:20px;font-weight:900">' + t + '</h3><button data-close class="dl-q" style="width:34px;height:34px">×</button></div>'; }
   function bindCommon(b) { b.querySelectorAll('[data-close]').forEach(function (x) { x.onclick = function () { if(!window.DLNav||!DLNav.back())closeOv(b.parentNode.id); }; }); }
+  function swapStep(b, step, render) {
+    var prev = b.dataset.step; b.dataset.step = step;
+    render();
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prev && prev !== step && !reduced) { b.classList.remove('dl-step-in'); void b.offsetWidth; b.classList.add('dl-step-in'); }
+  }
 
   function waText(orderId, f, res) {
     var lines = ['طلب جديد من موقع DentLeen' + (orderId ? ' رقم #' + orderId : ''), ''];
@@ -212,6 +223,7 @@
     var saved = {}; try { saved = JSON.parse(localStorage.getItem('dl_cust') || '{}'); } catch (e) {}
     saved = Object.assign({}, prof || {}, user ? {} : {}, saved); if (user && prof) saved = Object.assign({}, saved, { name: saved.name || prof.name, phone: saved.phone || prof.phone });
     var b = $('#dl-cart-body');
+    swapStep(b, 'checkout', function () {
     b.innerHTML = head('بيانات الطلب') +
       '<label class="dl-lbl">الاسم</label><input class="dl-in" id="o-name" value="' + esc(saved.name) + '">' +
       '<label class="dl-lbl">رقم التليفون</label><input class="dl-in" id="o-phone" inputmode="tel" value="' + esc(saved.phone) + '">' +
@@ -229,13 +241,14 @@
     $('#o-back').onclick = function () { if(!window.DLNav||!DLNav.back())showCart(); };
     var lg2 = $('#o-login2'); if (lg2) lg2.onclick = function () { closeOv('dl-cart'); showAccount('up'); };
     var lg = $('#o-login'); if (lg) lg.onclick = function () { closeOv('dl-cart'); showAccount(); };
-    $('#o-coupon').oninput=updSum;$('#o-send').onclick = submitOrder; $('#o-gov').onchange = updSum;
+      $('#o-coupon').oninput=updSum;$('#o-send').onclick = submitOrder; $('#o-gov').onchange = updSum;
     var pin = $('#o-pts');
     if (pin) {
       pin.oninput = updSum; $('#o-all').onclick = function () { var btn = $('#o-all'), on = btn.dataset.on !== '1'; btn.dataset.on = on ? '1' : '0'; pin.value = on ? maxPts() : 0; btn.classList.toggle('alt', !on); btn.style.background = on ? 'linear-gradient(90deg,#2dd4bf,#38bdf8)' : ''; btn.style.color = on ? '#04202e' : ''; btn.textContent = on ? '✓ تم استخدام نقاطك: خصم ' + fmt(maxPts() * pval) + ' ج.م (اضغط للإلغاء)' : 'استخدم نقاطي = خصم ' + fmt(maxPts() * pval) + ' ج.م'; updSum(); };
     }
-    updSum();
-    if(sb)loadSettings().then(updSum);
+      updSum();
+      if(sb)loadSettings().then(updSum);
+    });
     openOv('dl-cart');
     if(sb)loadSettings().then(updSum);
     if (user && sb && !balLoaded) fetchBalance().then(function () { if ($('#o-name')) showCheckoutKeep(); });

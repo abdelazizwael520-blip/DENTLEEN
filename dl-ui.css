@@ -632,3 +632,8 @@ html[dir=ltr] .text-right{text-align:left}
 html[dir=ltr] .md\:text-right{text-align:left}
 html[dir=ltr] .dl-pmob{align-items:flex-start}
 html[dir=ltr] .dl-h1,html[dir=ltr] .dl-lead{text-align:inherit}
+
+/* ============ 29. cart step transition ============ */
+#dl-cart-body.dl-step-in{animation:dlStepIn .3s cubic-bezier(.16,1,.3,1)}
+@keyframes dlStepIn{from{opacity:0;transform:translateY(16px)!important}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#dl-cart-body.dl-step-in{animation:none}}
