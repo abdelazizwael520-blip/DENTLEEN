@@ -743,7 +743,7 @@
     var half = words.map(function (w) { return '<span>' + w + '</span><i>✦</i>'; }).join('');
     var band = document.createElement('div');
     band.id = 'dl-marquee'; band.setAttribute('aria-hidden', 'true');
-    band.innerHTML = '<div class="dl-mq-track">' + half + half + '</div>';
+    band.innerHTML = '<div class="dl-mq-track">' + half + half + half + half + '</div>';
     hero.parentNode.insertBefore(band, hero.nextSibling);
   }
 
