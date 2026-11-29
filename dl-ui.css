@@ -97,6 +97,18 @@ html[data-motion="on"] .reveal-on-scroll.is-visible{opacity:1;transform:none}
 html[data-motion="on"] .dl-reveal{opacity:0;transform:translateY(18px);transition:opacity .6s var(--dl-ease),transform .6s var(--dl-ease);transition-delay:var(--rd,0s)}
 html[data-motion="on"] .dl-reveal.is-visible{opacity:1;transform:none}
 
+/* ============ 5b. products spotlight carousel (capbulk-style center focus) ============ */
+#products-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;
+  padding:6px max(20px,calc(50% - 150px)) 18px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#products-grid::-webkit-scrollbar{display:none}
+#products-grid>.product-card{flex:0 0 min(72vw,280px);scroll-snap-align:center;
+  scale:.92;filter:brightness(.55) saturate(.85);cursor:grab;
+  transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1),scale .45s cubic-bezier(.2,.7,.2,1),filter .45s ease,box-shadow .45s ease,border-color .45s ease}
+#products-grid>.product-card:active{cursor:grabbing}
+#products-grid>.product-card.spot{scale:1;filter:none;
+  box-shadow:0 0 0 2px rgba(45,212,191,.85),0 18px 44px -14px rgba(45,212,191,.35),0 0 34px -6px rgba(56,189,248,.5)}
+@media(max-width:767px){#products-grid>.product-card{flex-basis:min(76vw,300px)}}
+
 /* hero entrance */
 html[data-motion="on"] .dl-hero .container>div:first-child>*{animation:dlRise .66s var(--dl-ease) both}
 html[data-motion="on"] .dl-hero .container>div:first-child>*:nth-child(1){animation-delay:.02s}
