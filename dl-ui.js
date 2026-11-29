@@ -155,6 +155,7 @@
     $$('#feedback-section .grid > *').forEach(function (e, i) { mark(e, i); });
     $$('#contact-us a').forEach(function (e, i) { mark(e, i); });
     $$('#dl-offers > *').forEach(function (e, i) { mark(e, i); });
+    $$('#products-grid > .product-card').forEach(function (e, i) { e.style.setProperty('--rd', (i % 4) * 0.08 + 's'); });
   }
   function showAll() { $$('.reveal-on-scroll, .dl-reveal').forEach(function (e) { e.classList.add('is-visible'); }); }
   function reveals() {
@@ -189,7 +190,7 @@
           if (e.closest('#products-grid')) gridSeen = true;
           if (e.closest('#dl-offers')) offersSeen = true;
         });
-      }, { threshold: 0.1 });
+      }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
     }
     function observeAll() { if (!io) return; $$(SEL).forEach(function (e) { io.observe(e); }); }
     function paintBest() {
@@ -232,6 +233,7 @@
         prepReveals();
         var cs = $$('#products-grid > .product-card');
         cs.forEach(function (e, i) {
+          e.style.setProperty('--rd', (i % 4) * 0.08 + 's');
           if (e.__dlKn) return;
           e.__dlKn = 1;
           if (gridSeen) e.classList.add('is-visible');

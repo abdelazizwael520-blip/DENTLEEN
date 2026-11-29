@@ -89,15 +89,13 @@ html.dl-theme-anim .dl-hero,html.dl-theme-anim body{transition-property:backgrou
 html[data-motion="on"]{scroll-behavior:smooth!important}
 html[data-motion="on"] #main-view section{scroll-margin-top:88px}
 html[data-motion="on"] .reveal-on-scroll{
-  opacity:0;transform:translateY(24px);
-  transition:opacity .7s ease,transform .7s var(--dl-ease);
+  opacity:0;transform:translateY(44px);
+  transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1);
+  transition-delay:var(--rd,0s);
 }
 html[data-motion="on"] .reveal-on-scroll.is-visible{opacity:1;transform:none}
 html[data-motion="on"] .dl-reveal{opacity:0;transform:translateY(18px);transition:opacity .6s var(--dl-ease),transform .6s var(--dl-ease);transition-delay:var(--rd,0s)}
 html[data-motion="on"] .dl-reveal.is-visible{opacity:1;transform:none}
-@media(max-width:767px){
-  html[data-motion="on"] .reveal-on-scroll{opacity:1;transform:none;transition:none}
-}
 
 /* hero entrance */
 html[data-motion="on"] .dl-hero .container>div:first-child>*{animation:dlRise .66s var(--dl-ease) both}
