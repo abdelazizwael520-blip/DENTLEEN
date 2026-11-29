@@ -89,25 +89,19 @@ html.dl-theme-anim .dl-hero,html.dl-theme-anim body{transition-property:backgrou
 html[data-motion="on"]{scroll-behavior:smooth!important}
 html[data-motion="on"] #main-view section{scroll-margin-top:88px}
 html[data-motion="on"] .reveal-on-scroll{
-  opacity:0;transform:translateY(44px);
-  transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1);
-  transition-delay:var(--rd,0s);
+  opacity:0;transform:translateY(24px);
+  transition:opacity .7s ease,transform .7s var(--dl-ease);
 }
 html[data-motion="on"] .reveal-on-scroll.is-visible{opacity:1;transform:none}
 html[data-motion="on"] .dl-reveal{opacity:0;transform:translateY(18px);transition:opacity .6s var(--dl-ease),transform .6s var(--dl-ease);transition-delay:var(--rd,0s)}
 html[data-motion="on"] .dl-reveal.is-visible{opacity:1;transform:none}
-
-/* ============ 5b. products spotlight carousel (capbulk-style center focus) ============ */
-#products-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;
-  padding:6px max(20px,calc(50% - 150px)) 18px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-#products-grid::-webkit-scrollbar{display:none}
-#products-grid>.product-card{flex:0 0 min(72vw,280px);scroll-snap-align:center;
-  scale:.92;filter:brightness(.55) saturate(.85);cursor:grab;
-  transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1),scale .45s cubic-bezier(.2,.7,.2,1),filter .45s ease,box-shadow .45s ease,border-color .45s ease}
-#products-grid>.product-card:active{cursor:grabbing}
-#products-grid>.product-card.spot{scale:1;filter:none;
-  box-shadow:0 0 0 2px rgba(45,212,191,.85),0 18px 44px -14px rgba(45,212,191,.35),0 0 34px -6px rgba(56,189,248,.5)}
-@media(max-width:767px){#products-grid>.product-card{flex-basis:min(76vw,300px)}}
+/* product cards: slide in from the right, one by one, while scrolling */
+html[data-motion="on"] #products-grid .product-card{opacity:0;transform:translateX(56px)}
+html[data-motion="on"] #products-grid .product-card.is-visible{opacity:1;transform:none;animation:dlSlideX .75s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--rd,0s)}
+@keyframes dlSlideX{from{opacity:0;transform:translateX(56px)}to{opacity:1;transform:none}}
+@media(max-width:767px){
+  html[data-motion="on"] .reveal-on-scroll{opacity:1;transform:none;transition:none}
+}
 
 /* hero entrance */
 html[data-motion="on"] .dl-hero .container>div:first-child>*{animation:dlRise .66s var(--dl-ease) both}

@@ -155,7 +155,15 @@
     $$('#feedback-section .grid > *').forEach(function (e, i) { mark(e, i); });
     $$('#contact-us a').forEach(function (e, i) { mark(e, i); });
     $$('#dl-offers > *').forEach(function (e, i) { mark(e, i); });
-    $$('#products-grid > .product-card').forEach(function (e, i) { e.style.setProperty('--rd', (i % 4) * 0.08 + 's'); });
+    /* product cards cascade right-to-left, one by one (RTL: first visible card is rightmost) */
+    staggerCards();
+  }
+  function staggerCards() {
+    var vi = 0;
+    $$('#products-grid > .product-card').forEach(function (e) {
+      if (e.style.display === 'none' || (e.getAttribute('onclick') || '').indexOf("'p15'") >= 0) return;
+      e.style.setProperty('--rd', ((vi % 4) * 0.1).toFixed(2) + 's'); vi++;
+    });
   }
   function showAll() { $$('.reveal-on-scroll, .dl-reveal').forEach(function (e) { e.classList.add('is-visible'); }); }
   function reveals() {
@@ -187,10 +195,10 @@
           io.unobserve(e);
           if (e.classList.contains('is-visible')) return;
           e.classList.add('is-visible');
-          if (e.closest('#products-grid')) { gridSeen = true; setTimeout(function () { e.style.setProperty('--rd', '0s'); }, 900); }
+          if (e.closest('#products-grid')) gridSeen = true;
           if (e.closest('#dl-offers')) offersSeen = true;
         });
-      }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+      }, { threshold: 0.1 });
     }
     function observeAll() { if (!io) return; $$(SEL).forEach(function (e) { io.observe(e); }); }
     function paintBest() {
@@ -233,7 +241,6 @@
         prepReveals();
         var cs = $$('#products-grid > .product-card');
         cs.forEach(function (e, i) {
-          e.style.setProperty('--rd', (i % 4) * 0.08 + 's');
           if (e.__dlKn) return;
           e.__dlKn = 1;
           if (gridSeen) e.classList.add('is-visible');
@@ -243,12 +250,12 @@
           e.__dlKnO = 1;
           if (offersSeen) e.classList.add('is-visible');
         });
+        staggerCards();
         hidePkgCard();
         paintBest();
         try { applyProductDiscounts(); } catch (err) {}
         observeAll();
         queue();
-        if (spotQ) spotQ();
       });
       mo.observe(document.body, { childList: true, subtree: true });
     }
@@ -257,56 +264,6 @@
     hidePkgCard(); paintBest(); setTimeout(function(){hidePkgCard();paintBest();}, 800); setTimeout(function(){hidePkgCard();paintBest();}, 2000);
     observeAll();
     check();
-    /* the strip itself is the reveal: cards inside the spotlight carousel are
-       always shown (center focused, sides dimmed) instead of animating in one by one */
-    $$('#products-grid > .product-card').forEach(function (c) { c.classList.add('is-visible'); c.style.setProperty('--rd', '0s'); });
-    gridSeen = true;
-    spotInit();
-  }
-
-/* ================= products spotlight carousel ================= */
-  var spotQ = null;
-  function spotInit() {
-    var g = document.getElementById('products-grid');
-    if (!g || g.__spot) return;
-    g.__spot = 1;
-    var tick = false;
-    function upd() {
-      tick = false;
-      var gc = g.getBoundingClientRect(), cx = gc.left + gc.width / 2;
-      var best = null, bd = 1e18;
-      $$('#products-grid > .product-card').forEach(function (c) {
-        if (getComputedStyle(c).display === 'none') return;
-        var r = c.getBoundingClientRect();
-        var d = Math.abs(r.left + r.width / 2 - cx);
-        if (d < bd) { bd = d; best = c; }
-      });
-      $$('#products-grid > .product-card.spot').forEach(function (c) { if (c !== best) c.classList.remove('spot'); });
-      if (best && !best.classList.contains('spot')) best.classList.add('spot');
-    }
-    spotQ = function () { if (!tick) { tick = true; requestAnimationFrame(upd); } };
-    g.addEventListener('scroll', spotQ, { passive: true });
-    window.addEventListener('resize', spotQ, { passive: true });
-    /* mouse drag to scroll (touch scrolls natively); suppress the card click after a real drag */
-    var drag = null;
-    g.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') return; drag = { x: e.clientX, sl: g.scrollLeft, moved: false }; });
-    g.addEventListener('pointermove', function (e) {
-      if (!drag) return;
-      var dx = e.clientX - drag.x;
-      if (Math.abs(dx) > 6) drag.moved = true;
-      if (drag.moved) g.scrollLeft = drag.sl - dx;
-    });
-    window.addEventListener('pointerup', function () {
-      if (drag && drag.moved) g.addEventListener('click', function (ev) { ev.stopPropagation(); ev.preventDefault(); }, { capture: true, once: true });
-      drag = null;
-    });
-    /* center the first visible card, then mark the spot */
-    var first = $$('#products-grid > .product-card').filter(function (c) { return getComputedStyle(c).display !== 'none'; })[0];
-    if (first) {
-      var gc0 = g.getBoundingClientRect(), r0 = first.getBoundingClientRect();
-      g.scrollLeft += (r0.left + r0.width / 2) - (gc0.left + gc0.width / 2);
-    }
-    upd();
   }
 
 /* ================= stat counters ================= */
