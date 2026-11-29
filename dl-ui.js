@@ -136,6 +136,8 @@
   }
   window.dlFlash = dlFlash;
 
+  var DL_BEST = ['p1', 'p2', 'p3', 'p4', 'p9', 'p11'];
+
   /* ================= reveal motion ================= */
   var prepared = false;
   function prepReveals() {
@@ -168,6 +170,28 @@
       });
     }
     function queue() { if (ticking) return; ticking = true; requestAnimationFrame(check); }
+    var gridSeen = false;
+    function paintBest() {
+      $$('#products-grid > .product-card').forEach(function (c) {
+        var m = (c.getAttribute('onclick') || '').match(/openProductPage\('([^']+)'/);
+        var pid = m && m[1];
+        if (!pid || DL_BEST.indexOf(pid) < 0) return;
+        var w = c.querySelector('.product-img-wrap');
+        if (!w || w.querySelector('.dl-best')) return;
+        var b = document.createElement('span');
+        b.className = 'dl-best';
+        b.textContent = 'الأكثر طلبًا';
+        w.appendChild(b);
+      });
+      var pb = document.getElementById('fp-badge');
+      if (pb && window.__curPid && DL_BEST.indexOf(window.__curPid) >= 0 && !document.getElementById('dl-best-fp')) {
+        var b2 = document.createElement('span');
+        b2.id = 'dl-best-fp';
+        b2.className = 'dl-best static';
+        b2.textContent = 'الأكثر طلبًا';
+        pb.parentNode.insertBefore(b2, pb.nextSibling);
+      }
+    }
     function hidePkgCard() {
       $$('#products-grid > .product-card').forEach(function (c) {
         if ((c.getAttribute('onclick') || '').indexOf("openProductPage('p15'") >= 0) c.style.display = 'none';
@@ -179,8 +203,14 @@
     if (window.MutationObserver) {
       var mo = new MutationObserver(function () {
         prepReveals();
-        $$('#products-grid > .product-card').forEach(function (e, i) { e.style.setProperty('--rd', (i % 4) * 0.05 + 's'); });
+        var cs = $$('#products-grid > .product-card');
+        cs.forEach(function (e, i) {
+          e.style.setProperty('--rd', (i % 4) * 0.05 + 's');
+          if (gridSeen) e.classList.add('is-visible');
+        });
+        if (cs.length) gridSeen = true;
         hidePkgCard();
+        paintBest();
         try { applyProductDiscounts(); } catch (err) {}
         queue();
       });
@@ -188,8 +218,55 @@
     }
     /* safety net: nothing may stay hidden because an observer missed it */
     [120, 400, 1000, 2200].forEach(function (t) { setTimeout(check, t); });
-    hidePkgCard(); setTimeout(hidePkgCard, 800); setTimeout(hidePkgCard, 2000);
+    hidePkgCard(); paintBest(); setTimeout(function(){hidePkgCard();paintBest();}, 800); setTimeout(function(){hidePkgCard();paintBest();}, 2000);
     check();
+  }
+
+  /* ================= mascot helper (rule-based, free) ================= */
+  function mascot() {
+    if (!document.getElementById('products-grid')) return;
+    try { if (localStorage.getItem('dl_mascot') === 'off') return; } catch (e) {}
+    if (reduce.matches) return;
+    var wrap = document.createElement('div');
+    wrap.id = 'dl-mascot';
+    wrap.setAttribute('role', 'dialog');
+    wrap.setAttribute('aria-label', 'مساعد المتجر');
+    wrap.innerHTML =
+      '<div class="dl-mas-bubble">' +
+      '<button type="button" class="dl-mas-x" aria-label="إغلاق">×</button>' +
+      '<div class="dl-mas-txt" id="dl-mas-txt">أهلًا 👋 أنا مساعد DentLeen. تحب أساعدك تلاقي منتجك أو تطلب؟</div>' +
+      '<div class="dl-mas-btns" id="dl-mas-btns">' +
+      '<button type="button" class="dl-mas-yes" id="dl-mas-yes">ساعدني</button>' +
+      '<button type="button" class="dl-mas-no" id="dl-mas-no">لا شكرًا، هتصفح بنفسي</button>' +
+      '</div></div>' +
+      '<div class="dl-mas-char" aria-hidden="true"><svg viewBox="0 0 120 140" width="86" height="100">' +
+      '<path d="M60 14c-20 0-34 14-34 36 0 14 6 22 9 34 2 9 3 20 9 20 7 0 6-12 8-20 1-5 3-8 8-8s7 3 8 8c2 8 1 20 8 20 6 0 7-11 9-20 3-12 9-20 9-34 0-22-14-36-34-36z" fill="#ffffff" stroke="#0b3556" stroke-width="4"/>' +
+      '<circle cx="48" cy="52" r="5" fill="#0b3556"/><circle cx="72" cy="52" r="5" fill="#0b3556"/>' +
+      '<path d="M46 66c5 6 23 6 28 0" fill="none" stroke="#0b3556" stroke-width="4" stroke-linecap="round"/>' +
+      '<path class="dl-mas-hand" d="M96 78c10-6 16-14 16-24 0-3-2-5-4-5s-4 2-4 5c0 6-4 11-10 14z" fill="#ffffff" stroke="#0b3556" stroke-width="3"/>' +
+      '</svg></div>';
+    document.body.appendChild(wrap);
+    function off() { try { localStorage.setItem('dl_mascot', 'off'); } catch (e) {} wrap.classList.add('bye'); setTimeout(function () { wrap.remove(); }, 450); }
+    wrap.querySelector('.dl-mas-x').addEventListener('click', off);
+    document.getElementById('dl-mas-no').addEventListener('click', off);
+    document.getElementById('dl-mas-yes').addEventListener('click', function () {
+      document.getElementById('dl-mas-txt').innerHTML = 'تمام! اختار اللي يناسبك:';
+      document.getElementById('dl-mas-btns').innerHTML =
+        '<button type="button" class="dl-mas-yes" data-g="products">تصفح المنتجات</button>' +
+        '<button type="button" class="dl-mas-yes" data-g="offers">العروض والبكجات</button>' +
+        '<button type="button" class="dl-mas-yes" data-g="wa">اطلب على واتساب</button>';
+      wrap.querySelectorAll('[data-g]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (b.dataset.g === 'wa') { window.open('https://wa.me/201550300081', '_blank', 'noopener'); }
+          else {
+            var t = document.getElementById(b.dataset.g === 'offers' ? 'dl-offers-x' : 'products') || document.getElementById('products');
+            if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+          off();
+        });
+      });
+    });
+    setTimeout(function () { wrap.classList.add('show'); }, 1400);
   }
 
   /* ================= stat counters ================= */
@@ -389,11 +466,15 @@
         var self = this, args = arguments, r;
         dlFlash(function () {
           r = open.apply(self, args);
-          setTimeout(function () {
+          function late() {
             paintWish();
             try { applyProductDiscounts(); } catch (e) {}
             try { productOrder(); } catch (e) {}
-          }, 90);
+            try { paintBest(); } catch (e) {}
+          }
+          setTimeout(late, 90);
+          setTimeout(late, 450);
+          setTimeout(late, 1100);
         });
         return r;
       };
@@ -555,7 +636,8 @@
     var existing = document.getElementById('dl-fp-disc');
     if (!d2) { if (existing) existing.remove(); if (fp.dataset.orig) { fp.textContent = fp.dataset.orig; delete fp.dataset.orig; } return; }
     if (!fp.dataset.orig) fp.dataset.orig = fp.textContent;
-    fp.innerHTML = money2(d2.price) + ' ج.م <s class="dl-old">' + money2(d2.old) + ' ج.م</s>';
+    var want = money2(d2.price) + ' ج.م <s class="dl-old">' + money2(d2.old) + ' ج.م</s>';
+    if (fp.innerHTML !== want) fp.innerHTML = want;
     if (!existing) {
       existing = document.createElement('div');
       existing.id = 'dl-fp-disc';
@@ -594,7 +676,8 @@
     try { splash(); } catch (e) {}
     try { prepReveals(); } catch (e) {}
     try { reveals(); } catch (e) { showAll(); }
-    try { counters(); } catch (e) {}
+    try { counters();
+    mascot(); } catch (e) {}
     try { contact(); } catch (e) {}
     try { buyBox(); } catch (e) {}
     try { productOrder(); } catch (e) {}

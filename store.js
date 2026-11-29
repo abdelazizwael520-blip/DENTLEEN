@@ -179,12 +179,12 @@
       var p = prod(c.id);
       return '<div class="dl-row"><img src="' + esc(p.img) + '" style="width:52px;height:52px;object-fit:contain;border-radius:10px;background:#0f3a5a"><div style="flex:1"><div style="font-weight:800;font-size:14px">' + esc(p.name) + '</div><div class="dl-lbl">' + fmt(p.price) + ' ج.م</div></div>' +
         '<button class="dl-q" data-d="' + esc(c.id) + '" data-n="-1">-</button><b>' + c.qty + '</b><button class="dl-q" data-d="' + esc(c.id) + '" data-n="1">+</button>' +
-        '<button class="dl-q" data-rm="' + esc(c.id) + '" style="background:#5b1f2a">×</button></div>';
+        '<button class="dl-q" data-rm="' + esc(c.id) + '" data-del style="background:#5b1f2a">×</button></div>';
     }).join('');
     b.innerHTML = head('السلة') + rows +
       '<div style="display:flex;justify-content:space-between;font-weight:900;font-size:18px;padding:14px 0"><span>الإجمالي</span><span style="color:#5eead4">' + fmt(cartTotal()) + ' ج.م</span></div>' +
       (sb && !user ? '<div style="border:1px dashed rgba(251,191,36,.6);border-radius:14px;padding:10px;margin-bottom:10px;color:#fde68a;font-weight:800;font-size:13px">🎁 سجّل بالإيميل وأكّد إيميلك وتابع طلباتك واجمع نقاط: هدية التسجيل الحالية ' + fmt(welcomePts) + ' نقطة هدية تخصمها من طلبك. <a href="javascript:void(0)" id="dl-cart-join" style="color:#5eead4;text-decoration:underline">سجّل دلوقتي</a></div>' : '') +
-      '<div class="dl-lbl" style="margin-bottom:10px">ده مجموع الأسعار الأصلية. أكبر خصم والشحن بيتحسبوا في الخطوة الجاية. تعديل كميات البكج بيلغي اختياره، تقدر تضيفه تاني من قسم العروض.</div>' +
+      '<div class="dl-lbl" style="margin-bottom:10px">الأسعار الأصلية قبل الخصم والشحن — الاتنين بيتحسبوا تلقائيًا في الخطوة الجاية.</div>' +
       '<button class="dl-btn" id="dl-go">إتمام الطلب</button>';
     bindCommon(b);
     b.querySelectorAll('[data-d]').forEach(function (x) { x.onclick = function () { bundleSelection=[];var c = cart.find(function (y) { return y.id === x.dataset.d; }); c.qty = Math.max(1, Math.min(100, c.qty + Number(x.dataset.n))); saveCart(); showCart(); }; });
