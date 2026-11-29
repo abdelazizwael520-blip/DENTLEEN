@@ -173,6 +173,7 @@
     'متاح للطلب': 'Available to order',
     'افتح تفاصيل المنتج واستفسر عن توفره': 'Open the product details and ask about availability',
     'تعذر تحميل السعر الحالي': 'Could not load the current price',
+    'السعر المعروض استرشادي. تواصل معنا لتأكيد السعر والتوفر.': 'Indicative price shown. Contact us to confirm price and availability.',
     'افتح صفحة الطلب أو تواصل معنا لتأكيد السعر والتوفر.': 'Open the order page or contact us to confirm price and availability.',
     'باكدج DentLeen من كتالوج DentLeen.': 'DentLeen Package from the DentLeen catalog.',
     'SDF 1ml من كتالوج DentLeen.': 'SDF 1ml from the DentLeen catalog.',
