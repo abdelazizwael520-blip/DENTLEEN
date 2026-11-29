@@ -136,7 +136,7 @@
   }
   window.dlFlash = dlFlash;
 
-  var DL_BEST = ['p1', 'p2', 'p3', 'p4', 'p9', 'p11'];
+  var DL_BEST = ['p1', 'p2', 'p3', 'p9', 'p11'];
 
   /* ================= reveal motion ================= */
   var prepared = false;
@@ -517,7 +517,8 @@
   /* ================= offers rail (same cards as the reference site) ================= */
   function money(n) { return Number(n || 0).toLocaleString('ar-EG'); }
   function offersRail() {
-    if (document.getElementById('dl-offers-x')) return;
+    if (document.getElementById('dl-offers-x') || offersRail.busy) return;
+    offersRail.busy = true;
     var url = window.SUPABASE_URL, key = window.SUPABASE_ANON_KEY;
     if (!url || !key || !window.fetch) { buildOffers([], []); return; }
     function finish(bundles, discs) { buildOffers(bundles || [], discs || []); }
@@ -531,6 +532,8 @@
     if (!url || !key) finish([], []);
   }
   function buildOffers(bundles, discs) {
+    offersRail.busy = false;
+    if (document.getElementById('dl-offers-x')) return;
     var data = (typeof PRODUCTS_DATA !== 'undefined' && PRODUCTS_DATA) ? PRODUCTS_DATA : (window.PRODUCTS_DATA || []);
     var pkgCard = null;
     var pkg = data.filter(function (x) { return x.id === 'p15'; })[0];
