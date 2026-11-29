@@ -1412,6 +1412,27 @@ window.dlImageAttrs=function(src){if(!/^images\/[a-z0-9-]+\.jpg$/.test(src))retu
         })();
 </script>
 <script>
+/* version self-heal: if a newer build exists, reload once to escape stale cache */
+window.__dlVersion='20261129e';
+(function(){
+  var done=false;
+  function chk(){
+    if(done||!window.fetch)return; done=true;
+    try{
+      fetch('/dl-version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){
+        if(!r.ok)return;
+        return r.text();
+      }).then(function(v){
+        if(v&&v.replace(/\s+/g,'')&&v.indexOf(window.__dlVersion)!==0){
+          window.__dlVersion='reloading';
+          location.reload();
+        }
+      }).catch(function(){});
+    }catch(e){}
+  }
+  if(document.readyState==='complete')setTimeout(chk,3000);
+  else window.addEventListener('load',function(){setTimeout(chk,3000);});
+})();
 /* independent overlay failsafe: close/back always works, zero dependencies */
 (function(){
   function fpv(){return document.getElementById('product-full-view');}
