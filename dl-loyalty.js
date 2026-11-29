@@ -30,7 +30,7 @@
       var cls = 'stamp' + (on ? (rw ? ' gold' : ' on') : '') + (rw ? ' reward' : '');
       var inner = tooth(on ? 'on' : 'off');
       if (rw) inner += '<span class="badge"><svg viewBox="0 0 24 24"><use href="#dli-gift"/></svg></span><span class="cap">' + (rw.c > 1 ? 'هديتين' : 'هدية') + '</span>';
-      out += '<div class="' + cls + '">' + inner + '</div>';
+      out += rw ? '<div class="' + cls + '" data-gp="' + (i === d.t1.at ? 1 : 2) + '" role="button" tabindex="0" aria-label="شوف الهدايا">' + inner + '</div>' : '<div class="' + cls + '">' + inner + '</div>';
     }
     return '<div class="loy-stamps" style="grid-template-columns:repeat(' + (size > 10 ? 6 : 5) + ',1fr)">' + out + '</div>';
   }
@@ -59,6 +59,7 @@
   }
   /* account page */
   function paintAccount(sb, user, slot) {
+    SB = sb || SB;
     if (!slot || !sb || !user) return;
     load(sb, user, true).then(function (d) {
       if (!d || !slot.isConnected) return;
@@ -89,6 +90,7 @@
     return '<div class="gift-box"><h4>🎁 احصل على هديتك مع الأوردر</h4><div class="sub">' + sub + '</div>' + body + '</div>';
   }
   function mountCart(sb, user, slot) {
+    SB = sb || SB;
     if (!slot || !sb || !user) return;
     load(sb, user).then(function (d) {
       if (!d || !slot.isConnected) return;
@@ -149,6 +151,7 @@
     return '<div class="hero-pts">' + rows + '</div>';
   }
   function paintHero(sb, user, slot) {
+    SB = sb || SB;
     slot = slot || document.getElementById('dl-hero-loy');
     if (!slot) return;
     var demo = { stamps: 0, size: 10, completed: 0, t1: { at: 5, count: 1 }, t2: { at: 10, count: 2 }, rewards: [], gifts: {} };
@@ -160,6 +163,45 @@
     if (!sb || !user) { draw(demo); return; }
     load(sb, user, false).then(function (d) { if (slot.isConnected) draw(d || demo); });
   }
+
+  /* read-only gift preview: tap the golden gift stamp (#5 / #10). Works for guests too. */
+  var SB = null, giftCache = null;
+  function loadGifts() {
+    if (giftCache) return Promise.resolve(giftCache);
+    if (!SB) return Promise.resolve([]);
+    return Promise.resolve(SB.from('loyalty_gifts').select('tier,grp,name,sort').eq('active', true).order('sort', { ascending: true })).then(function (r) {
+      giftCache = (r && r.data) || []; return giftCache;
+    }, function () { return []; });
+  }
+  function listHtml(arr) {
+    if (!arr.length) return '<div class="gp-empty">القائمة هتتضاف قريبًا</div>';
+    return arr.map(function (g) { return '<div class="gp-it"><span class="gp-ic"><svg viewBox="0 0 24 24"><use href="#dli-gift"/></svg></span><span>' + esc(g.name) + '</span><em>مجانًا</em></div>'; }).join('');
+  }
+  function closeGP() { var o = document.getElementById('dl-gp'); if (o) o.remove(); }
+  function openGP(tier, d) {
+    closeGP();
+    var at = tier === 1 ? d.t1.at : d.t2.at;
+    var o = document.createElement('div'); o.id = 'dl-gp'; o.className = 'gp-ov';
+    o.innerHTML = '<div class="gp-box" role="dialog" aria-modal="true"><button type="button" class="gp-x" aria-label="إغلاق">×</button><div class="gp-t">🎁 هدايا الطابع رقم ' + num(at) + '</div><div class="gp-s">' + (tier === 1 ? 'اختار هدية واحدة مجانًا مع أوردرك رقم ' + num(at) : 'اختار هديتين مجانًا مع أوردرك رقم ' + num(at) + ': واحدة من كل قائمة') + '</div><div class="gp-body"><div class="gp-l">جاري التحميل...</div></div></div>';
+    o.addEventListener('click', function (e) { if (e.target === o || e.target.closest('.gp-x')) closeGP(); });
+    document.body.appendChild(o);
+    loadGifts().then(function (all) {
+      var A = all.filter(function (g) { return g.tier === tier && (g.grp || 'A') === 'A'; });
+      var B = all.filter(function (g) { return g.tier === tier && g.grp === 'B'; });
+      var html = tier === 1 ? listHtml(A) : '<div class="gp-h">هدية 1: اختار واحدة</div>' + listHtml(A) + '<div class="gp-h">هدية 2: اختار واحدة</div>' + listHtml(B);
+      var b = o.querySelector('.gp-body'); if (b) b.innerHTML = html;
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var s = e.target.closest && e.target.closest('.stamp[data-gp]');
+    if (!s) return;
+    var d = data || window.__dlLoyDemo || { t1: { at: 5, count: 1 }, t2: { at: 10, count: 2 } };
+    openGP(Number(s.getAttribute('data-gp')), d);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeGP();
+    if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.matches && e.target.matches('.stamp[data-gp]')) { e.preventDefault(); e.target.click(); }
+  });
   window.DLLoyalty = {
     paintHero: paintHero,
     paintAccount: paintAccount, mountCart: mountCart, notes: notes, claimAll: claimAll,
