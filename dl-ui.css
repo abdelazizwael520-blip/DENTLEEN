@@ -620,3 +620,15 @@ html[data-theme="light"] .dl-crumb{color:#0b6b60}
   #product-full-view #fp-desc{border-top:0;border-bottom:0;padding:0 0 6px;margin-bottom:14px}
 }
 .dl-fp-corbadge{position:absolute;top:12px;inset-inline-end:12px;z-index:25;background:#e11d48;color:#fff;font-weight:900;font-size:14px;padding:4px 12px;border-radius:999px;box-shadow:0 6px 18px rgba(225,29,72,.4)}
+
+/* ============ 28. language chip + LTR fixes ============ */
+.dl-lang{height:40px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(150,200,240,.35);
+  color:#eaf4fd;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;min-width:44px}
+.dl-lang:active{transform:scale(.94)}
+html[data-theme="light"] .dl-lang{background:#fff;color:#0b3556;border-color:#cfdfee}
+header nav .dl-lang{background:transparent;border-color:rgba(150,200,240,.4);color:#cbd5e1;height:34px}
+html[data-theme="light"] header nav .dl-lang{color:#0b3556}
+html[dir=ltr] .text-right{text-align:left}
+html[dir=ltr] .md\:text-right{text-align:left}
+html[dir=ltr] .dl-pmob{align-items:flex-start}
+html[dir=ltr] .dl-h1,html[dir=ltr] .dl-lead{text-align:inherit}
