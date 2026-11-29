@@ -793,10 +793,14 @@
   }
   function sdfTick() {
     if (!document.getElementById('product-full-view') || !document.getElementById('product-full-view').classList.contains('active')) return;
-    if (window.__curPid === 'p1' || window.__dlSdfPre) {
+    var cur = window.__curPid;
+    if (cur === 'p1' || cur === 'p2' || window.__dlSdfPre) {
       mountSdfPicker();
       if (window.__dlSdfPre) { window.__dlSdfPre = null; applySdf('4'); }
-      else applySdf('1');
+      else if (cur === 'p1') {
+        var w = document.getElementById('dl-size');
+        if (w && !w.querySelector('button[data-s="1"]').classList.contains('on')) applySdf('1');
+      }
     } else {
       var w2 = document.getElementById('dl-size'); if (w2) w2.remove();
     }
