@@ -155,7 +155,6 @@
     $$('#feedback-section .grid > *').forEach(function (e, i) { mark(e, i); });
     $$('#contact-us a').forEach(function (e, i) { mark(e, i); });
     $$('#dl-offers > *').forEach(function (e, i) { mark(e, i); });
-    $$('#products-grid > .product-card').forEach(function (e, i) { e.style.setProperty('--rd', (i % 4) * 0.05 + 's'); });
   }
   function showAll() { $$('.reveal-on-scroll, .dl-reveal').forEach(function (e) { e.classList.add('is-visible'); }); }
   function reveals() {
@@ -177,6 +176,22 @@
     }
     function queue() { if (ticking) return; ticking = true; requestAnimationFrame(check); }
     var gridSeen = false, offersSeen = false;
+    /* primary trigger, same as the classic build: IntersectionObserver threshold 0.1 */
+    var io = null;
+    if ('IntersectionObserver' in window) {
+      io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (!en.isIntersecting) return;
+          var e = en.target;
+          io.unobserve(e);
+          if (e.classList.contains('is-visible')) return;
+          e.classList.add('is-visible');
+          if (e.closest('#products-grid')) gridSeen = true;
+          if (e.closest('#dl-offers')) offersSeen = true;
+        });
+      }, { threshold: 0.1 });
+    }
+    function observeAll() { if (!io) return; $$(SEL).forEach(function (e) { io.observe(e); }); }
     function paintBest() {
       $$('#products-grid > .product-card').forEach(function (c) {
         var m = (c.getAttribute('onclick') || '').match(/openProductPage\('([^']+)'/);
@@ -203,9 +218,11 @@
         if ((c.getAttribute('onclick') || '').indexOf("openProductPage('p15'") >= 0) c.style.display = 'none';
       });
     }
-    window.addEventListener('scroll', queue, { passive: true });
-    window.addEventListener('resize', queue, { passive: true });
-    window.addEventListener('load', function () { queue(); setTimeout(queue, 250); setTimeout(queue, 900); });
+    if (!io) {
+      window.addEventListener('scroll', queue, { passive: true });
+      window.addEventListener('resize', queue, { passive: true });
+    }
+    window.addEventListener('load', function () { observeAll(); queue(); setTimeout(queue, 250); setTimeout(queue, 900); });
     /* nodes present at boot are "known": only freshly rendered nodes may be
        revealed instantly when the grid/offers were already seen */
     $$('#products-grid > .product-card').forEach(function (e) { e.__dlKn = 1; });
@@ -215,7 +232,6 @@
         prepReveals();
         var cs = $$('#products-grid > .product-card');
         cs.forEach(function (e, i) {
-          e.style.setProperty('--rd', (i % 4) * 0.05 + 's');
           if (e.__dlKn) return;
           e.__dlKn = 1;
           if (gridSeen) e.classList.add('is-visible');
@@ -228,6 +244,7 @@
         hidePkgCard();
         paintBest();
         try { applyProductDiscounts(); } catch (err) {}
+        observeAll();
         queue();
       });
       mo.observe(document.body, { childList: true, subtree: true });
@@ -235,6 +252,7 @@
     /* safety net: nothing may stay hidden because an observer missed it */
     [120, 400, 1000, 2200].forEach(function (t) { setTimeout(check, t); });
     hidePkgCard(); paintBest(); setTimeout(function(){hidePkgCard();paintBest();}, 800); setTimeout(function(){hidePkgCard();paintBest();}, 2000);
+    observeAll();
     check();
   }
 
