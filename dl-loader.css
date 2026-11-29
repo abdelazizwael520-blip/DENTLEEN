@@ -14,3 +14,8 @@ html[data-theme="light"] #dl-load i{background:linear-gradient(90deg,transparent
 @keyframes dlLoadPulse{0%,100%{transform:scale(1);opacity:.94}50%{transform:scale(1.04);opacity:1}}
 @keyframes dlLoadShine{to{background-position:-200% 0}}
 @keyframes dlLoadSafe{to{opacity:0;visibility:hidden}}
+
+/* in-app flash variant: fades in like the reference site wipe */
+#dl-load.dl-flash{opacity:0;visibility:hidden;transition:opacity .2s ease,visibility 0s .2s}
+#dl-load.dl-flash.in{opacity:1;visibility:visible;transition:opacity .2s ease}
+#dl-load.dl-flash.out{opacity:0;visibility:visible;transition:opacity .3s ease}

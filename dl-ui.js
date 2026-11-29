@@ -119,12 +119,20 @@
       el.innerHTML = '<img class="dl-load-d" src="images/logo-white.png" alt=""><img class="dl-load-l" src="logo.jpg" alt=""><i></i>';
       document.body.appendChild(el);
     }
-    el.classList.remove('out');
-    if (action) { try { action(); } catch (e) {} }
+    /* capbulk timing: wipe fades in .2s, content renders under it, hold .22s, wipe out .3s */
+    el.classList.add('dl-flash');
+    el.classList.remove('out', 'in');
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { el.classList.add('in'); });
+    });
     setTimeout(function () {
-      el.classList.add('out');
-      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 360);
-    }, 210);
+      if (action) { try { action(); } catch (e) {} }
+      setTimeout(function () {
+        el.classList.remove('in');
+        el.classList.add('out');
+        setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 380);
+      }, 220);
+    }, 260);
   }
   window.dlFlash = dlFlash;
 
@@ -160,6 +168,11 @@
       });
     }
     function queue() { if (ticking) return; ticking = true; requestAnimationFrame(check); }
+    function hidePkgCard() {
+      $$('#products-grid > .product-card').forEach(function (c) {
+        if ((c.getAttribute('onclick') || '').indexOf("openProductPage('p15'") >= 0) c.style.display = 'none';
+      });
+    }
     window.addEventListener('scroll', queue, { passive: true });
     window.addEventListener('resize', queue, { passive: true });
     window.addEventListener('load', function () { queue(); setTimeout(queue, 250); setTimeout(queue, 900); });
@@ -167,6 +180,7 @@
       var mo = new MutationObserver(function () {
         prepReveals();
         $$('#products-grid > .product-card').forEach(function (e, i) { e.style.setProperty('--rd', (i % 4) * 0.05 + 's'); });
+        hidePkgCard();
         try { applyProductDiscounts(); } catch (err) {}
         queue();
       });
@@ -174,6 +188,7 @@
     }
     /* safety net: nothing may stay hidden because an observer missed it */
     [120, 400, 1000, 2200].forEach(function (t) { setTimeout(check, t); });
+    hidePkgCard(); setTimeout(hidePkgCard, 800); setTimeout(hidePkgCard, 2000);
     check();
   }
 
@@ -423,20 +438,22 @@
   function offersRail() {
     if (document.getElementById('dl-offers-x')) return;
     var url = window.SUPABASE_URL, key = window.SUPABASE_ANON_KEY;
-    if (!url || !key || !window.fetch) return;
+    if (!url || !key || !window.fetch) { buildOffers([], []); return; }
+    function finish(bundles, discs) { buildOffers(bundles || [], discs || []); }
     fetch(url + '/rest/v1/rpc/dl_offers', {
       method: 'POST',
       headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
       body: '{}'
     }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-      if (!d || !d.bundles && !d.discounts) return;
-      var bundles = d.bundles || [], discs = d.discounts || [];
-      if (!bundles.length && !discs.length) return;
-      buildOffers(bundles, discs);
-    }).catch(function () {});
+      finish(d && d.bundles, d && d.discounts);
+    }).catch(function () { finish([], []); });
+    if (!url || !key) finish([], []);
   }
   function buildOffers(bundles, discs) {
     var data = (typeof PRODUCTS_DATA !== 'undefined' && PRODUCTS_DATA) ? PRODUCTS_DATA : (window.PRODUCTS_DATA || []);
+    var pkgCard = null;
+    var pkg = data.filter(function (x) { return x.id === 'p15'; })[0];
+    if (pkg) pkgCard = { kind: 'package', id: 'p15', title: pkg.name, sub: pkg.desc, img: pkg.img, old: null, price: pkg.price, pct: 0, ends: null };
     function prod(id) { for (var i = 0; i < data.length; i++) if (data[i].id === id) return data[i]; return null; }
     var cards = [];
     var now = Date.now();
@@ -471,6 +488,7 @@
         img: p.img, old: old, price: price, pct: pct, ends: d.ends_at || null
       });
     });
+    if (pkgCard) cards.unshift(pkgCard);
     if (!cards.length) return;
 
     var sec = document.createElement('section');

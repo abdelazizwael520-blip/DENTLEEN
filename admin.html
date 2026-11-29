@@ -44,6 +44,16 @@ details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-
 #modal .mb{background:#0a2842;border:1px solid rgba(150,200,240,.35);border-radius:22px;padding:20px;max-width:380px;width:100%}
 .bar{height:8px;border-radius:6px;background:linear-gradient(90deg,#2dd4bf,#38bdf8)}
 .tbl{width:100%;font-size:13px}.tbl td{padding:6px 4px;border-bottom:1px solid rgba(150,200,240,.15)}
+/* light motion: panels, modals, rows (presentation only) */
+@media (prefers-reduced-motion:no-preference){
+#modal{transition:opacity .18s ease}
+#modal .mb{animation:admPop .26s cubic-bezier(.2,1.25,.4,1) both}
+@keyframes admPop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes admIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+[id^="p-"] .card,[id^="p-"] .sc,[id^="p-"] .tbl,[id^="p-"] .chips{animation:admIn .26s ease both}
+.nv{transition:transform .12s,background .25s ease,color .25s ease}
+.chip{transition:background .2s ease,color .2s ease}
+}
 </style>
 </head>
 <body>
