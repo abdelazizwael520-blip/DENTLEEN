@@ -44,7 +44,7 @@
     var rule = '<b>' + num(d.t1.at) + ' طوابع = ' + (d.t1.count > 1 ? 'هديتين' : 'هدية') + '</b> · <b>' + num(d.t2.at) + ' طوابع = ' + (d.t2.count > 1 ? 'هديتين' : 'هدية') + '</b>';
     var win = pending(d).map(function (r) {
       var n = r.count - r.claimed;
-      return '<div class="loy-win"><span class="ic"><svg viewBox="0 0 24 24"><use href="#dli-gift"/></svg></span><div><b>مبروك! ' + (n > 1 ? 'عندك هديتين' : 'عندك هدية') + ' مجانية</b><span>اختارها من السلة في طلبك الجاي</span></div></div>';
+      return '<div class="loy-win"><span class="ic"><svg viewBox="0 0 24 24"><use href="#dli-gift"/></svg></span><div><b>' + (n > 1 ? 'هديتين' : 'هدية') + ' مجانية مع طلبك الجاي</b><span>اختارها من السلة وانت بتكمل الأوردر</span></div></div>';
     }).join('');
     var hist = '';
     if (claims && claims.length) {
@@ -70,13 +70,23 @@
   }
   /* cart gift picker */
   function key(r) { return r.card + ':' + r.tier; }
+  function groupsOf(gifts) { var o = []; gifts.forEach(function (g) { var x = g.grp || 'A'; if (o.indexOf(x) < 0) o.push(x); }); return o.sort(); }
+  function optHtml(g, r, on) {
+    return '<div class="g-opt' + (on ? ' sel' : '') + '">' + (g.image ? '<img src="' + esc(g.image) + '" alt="" loading="lazy" width="46" height="46">' : '<span class="dlbadge">' + ic('loyalty', 32) + '</span>') + '<span class="n">' + esc(g.name) + '</span><span class="p">0 ج.م</span><button type="button" data-gift="' + esc(g.id) + '" data-k="' + esc(key(r)) + '">' + (on ? 'تم الاختيار' : 'اختار') + '</button></div>';
+  }
   function giftBoxHtml(d, r) {
-    var gifts = giftsFor(d, r.tier), left = r.count - r.claimed, sel = picked[key(r)] || [];
-    var opts = gifts.map(function (g) {
-      var on = sel.indexOf(g.id) > -1;
-      return '<div class="g-opt' + (on ? ' sel' : '') + '">' + (g.image ? '<img src="' + esc(g.image) + '" alt="" loading="lazy" width="46" height="46">' : '<span class="dlbadge">' + ic('loyalty', 32) + '</span>') + '<span class="n">' + esc(g.name) + '</span><span class="p">0 ج.م</span><button type="button" data-gift="' + esc(g.id) + '" data-k="' + esc(key(r)) + '">' + (on ? 'تم الاختيار' : 'اختار') + '</button></div>';
-    }).join('');
-    return '<div class="gift-box"><h4>🎁 ' + (left > 1 ? 'اختار هديتين' : 'اختار هديتك') + ' (مجانًا)</h4><div class="sub">مكافأة ' + (r.tier === 1 ? num(d.t1.at) : num(d.t2.at)) + ' طوابع · تقدر تختار ' + num(left) + '</div>' + opts + '</div>';
+    var gifts = giftsFor(d, r.tier), left = r.count - r.claimed, sel = picked[key(r)] || [], gs = groupsOf(gifts), at = r.tier === 1 ? d.t1.at : d.t2.at;
+    var body;
+    if (gs.length > 1 && left > 1) {
+      body = gs.map(function (gr, i) {
+        return '<div class="sub" style="margin:6px 0 6px;font-weight:800;color:#fde68a">هدية ' + (i + 1) + ': اختار واحدة</div>' + gifts.filter(function (g) { return (g.grp || 'A') === gr; }).map(function (g) { return optHtml(g, r, sel.indexOf(g.id) > -1); }).join('');
+      }).join('');
+    } else {
+      body = gifts.map(function (g) { return optHtml(g, r, sel.indexOf(g.id) > -1); }).join('');
+    }
+    var what = left > 1 ? 'هديتين مجانًا' : 'هدية مجانًا';
+    var sub = d.stamps >= at || r.card <= d.completed ? 'كملت ' + num(at) + ' طلبات مُسلَّمة، فليك ' + what + '. اختارها وهتتضاف على أوردرك.' : 'ده طلبك رقم ' + num(at) + ': خد ' + what + ' مع الأوردر. اختارها وهتتضاف عليه.';
+    return '<div class="gift-box"><h4>🎁 احصل على هديتك مع الأوردر</h4><div class="sub">' + sub + '</div>' + body + '</div>';
   }
   function mountCart(sb, user, slot) {
     if (!slot || !sb || !user) return;
@@ -88,8 +98,13 @@
       slot.querySelectorAll('[data-gift]').forEach(function (b) {
         b.onclick = function () {
           var k = b.dataset.k, id = b.dataset.gift, r = rs.filter(function (x) { return key(x) === k; })[0]; if (!r) return;
-          var arr = picked[k] || [], at = arr.indexOf(id), max = r.count - r.claimed;
-          if (at > -1) arr.splice(at, 1); else if (arr.length < max) arr.push(id); else if (max === 1) arr = [id];
+          var gifts = giftsFor(d, r.tier), arr = (picked[k] || []).slice(), at = arr.indexOf(id), max = r.count - r.claimed;
+          var g = gifts.filter(function (x) { return x.id === id; })[0], grp = g && (g.grp || 'A');
+          if (at > -1) arr.splice(at, 1);
+          else if (groupsOf(gifts).length > 1 && max > 1) {
+            arr = arr.filter(function (x) { var o = gifts.filter(function (y) { return y.id === x; })[0]; return o && (o.grp || 'A') !== grp; });
+            arr.push(id);
+          } else if (arr.length < max) arr.push(id); else if (max === 1) arr = [id];
           picked[k] = arr;
           mountCart(sb, user, slot);
         };
