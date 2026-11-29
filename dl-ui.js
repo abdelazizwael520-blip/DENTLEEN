@@ -64,6 +64,7 @@
       var b = iconBtn('dl-theme ' + extra, '<i class="fas fa-sun" aria-hidden="true"></i><i class="fas fa-moon" aria-hidden="true"></i>', 'الوضع الفاتح', function () { setTheme(theme() === 'light' ? 'dark' : 'light', b); });
       return b;
     }
+    window.dlThemeLabel = function () { return theme() === 'light' ? 'الوضع الداكن' : 'الوضع الفاتح'; };
     if (mob && !$('.dl-mob .dl-theme-mob')) mob.insertBefore(tbtn('dl-theme-mob'), mob.firstChild);
     if (nav && !$('nav .dl-theme-desk')) nav.appendChild(tbtn('dl-theme-desk'));
     paintThemeBtns();
@@ -227,10 +228,9 @@
         if ((c.getAttribute('onclick') || '').indexOf("openProductPage('p15'") >= 0) c.style.display = 'none';
       });
     }
-    if (!io) {
-      window.addEventListener('scroll', queue, { passive: true });
-      window.addEventListener('resize', queue, { passive: true });
-    }
+    /* always listen: the rAF check catches cards a fast scroll skips past the observer */
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue, { passive: true });
     window.addEventListener('load', function () { observeAll(); queue(); setTimeout(queue, 250); setTimeout(queue, 900); });
     /* nodes present at boot are "known": only freshly rendered nodes may be
        revealed instantly when the grid/offers were already seen */
@@ -770,11 +770,19 @@
       '<a href="javascript:void(0)" data-act="products"><i class="fas fa-cubes"></i> المنتجات</a>' +
       '<a href="javascript:void(0)" data-act="offers"><i class="fas fa-tags"></i> العروض</a>' +
       '<a href="javascript:void(0)" data-act="reviews"><i class="fas fa-comment-dots"></i> آراء الأطباء</a>' +
+      '<a href="javascript:void(0)" data-act="account"><i class="fas fa-user"></i> <span id="dl-menu-acc-t">دخول</span></a>' +
+      '<a href="javascript:void(0)" data-act="theme"><i class="fas fa-circle-half-stroke"></i> <span id="dl-menu-theme-t">تغيير المظهر</span></a>' +
       '<a href="contact.html"><i class="fas fa-headset"></i> تواصل معنا</a>';
     document.body.appendChild(panel);
     var open = false;
     function set(v) {
       open = v;
+      if (v) {
+        var at = document.getElementById('dl-mob-acc-t'), mat = document.getElementById('dl-menu-acc-t');
+        if (at && mat) mat.textContent = at.textContent;
+        var mtt = document.getElementById('dl-menu-theme-t');
+        if (mtt && window.dlThemeLabel) mtt.textContent = window.dlThemeLabel();
+      }
       b.classList.toggle('open', v); panel.classList.toggle('open', v);
     }
     b.addEventListener('click', function (e) { e.stopPropagation(); set(!open); });
@@ -788,6 +796,10 @@
           if (window.showMainView) window.showMainView();
           var t = document.getElementById(act === 'products' ? 'products' : 'feedback-section');
           if (t) setTimeout(function () { t.scrollIntoView({ behavior: 'smooth' }); }, 60);
+        } else if (act === 'account') {
+          var acc = document.getElementById('dl-mob-acc'); if (acc) acc.click();
+        } else if (act === 'theme') {
+          var th = document.querySelector('.dl-theme-mob'); if (th) th.click();
         } else if (act === 'offers') {
           if (window.showMainView) window.showMainView();
           var t2 = document.getElementById('dl-offers-x') || document.getElementById('products');
@@ -909,7 +921,6 @@
     try { buyBox(); } catch (e) {}
     try { productOrder(); } catch (e) {}
     try { offersRail(); } catch (e) {}
-    try { cardSteppers(); } catch (e) {}
     try { videoFS(); } catch (e) {}
     try { scrollState(); } catch (e) {}
     setTimeout(function () { try { videoFS(); } catch (e) {} }, 1500);
@@ -919,6 +930,6 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
   /* store.js builds the cart button and account state after this file loads */
-  setTimeout(function () { try { contact(); } catch (e) {} try { buyBox(); } catch (e) {} try { paintWish(); } catch (e) {} try { offersRail(); } catch (e) {} try { cardSteppers(); } catch (e) {} }, 1200);
+  setTimeout(function () { try { contact(); } catch (e) {} try { buyBox(); } catch (e) {} try { paintWish(); } catch (e) {} try { offersRail(); } catch (e) {} }, 1200);
   window.addEventListener('resize', function () { try { productOrder(); } catch (e) {} }, { passive: true });
 })();

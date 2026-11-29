@@ -638,3 +638,6 @@ header .logo-mark{margin-inline-end:10px}
 /* ============ 32. capbulk-style header row ============ */
 .dl-mob #dl-mob-acc{width:40px;padding:0;justify-content:center}
 .dl-mob #dl-mob-acc span{display:none}
+
+/* mobile header: account + theme live in the burger menu */
+@media(max-width:767px){#dl-mob-acc,.dl-theme-mob{display:none!important}}
