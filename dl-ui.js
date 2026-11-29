@@ -859,6 +859,15 @@
   }
 
   /* ================= boot ================= */
+  var scrollT=null;
+  function scrollState() {
+    window.addEventListener('scroll', function () {
+      var h=document.documentElement;
+      if(!h.classList.contains('dl-scrolling'))h.classList.add('dl-scrolling');
+      if(scrollT)clearTimeout(scrollT);
+      scrollT=setTimeout(function(){h.classList.remove('dl-scrolling')},140);
+    }, { passive: true });
+  }
   function boot() {
     try { mountHeaderBtns(); } catch (e) {}
     try { menu(); } catch (e) {}
@@ -874,6 +883,7 @@
     try { offersRail(); } catch (e) {}
     try { cardSteppers(); } catch (e) {}
     try { videoFS(); } catch (e) {}
+    try { scrollState(); } catch (e) {}
     setTimeout(function () { try { videoFS(); } catch (e) {} }, 1500);
     setTimeout(reorderHeader, 60);
     setTimeout(reorderHeader, 1300);

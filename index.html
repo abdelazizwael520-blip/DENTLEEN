@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" translate="no" class="notranslate">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -87,14 +87,14 @@
         /* زجاج مصنفر */
         .glass-panel {
             background: rgba(10, 40, 66, 0.66);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             border: 1px solid rgba(150, 200, 240, 0.16);
         }
         .glass-header {
             background: rgba(7, 31, 53, 0.88);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
             border-bottom: 1px solid rgba(150, 200, 240, 0.22);
         }
 
@@ -176,7 +176,7 @@
         .full-page-view.active { transform: translateX(0); }
 
         /* الظهور عند التمرير */
-        .reveal-on-scroll { opacity: 0; transform: translateY(35px); transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+        .reveal-on-scroll { opacity: 0; transform: translateY(14px); transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
         .reveal-on-scroll.is-visible { opacity: 1; transform: translateY(0); }
 
 
@@ -209,7 +209,7 @@
 @media (hover:hover) and (pointer:fine){.btn-pulse:hover{transform:translateY(-2px);box-shadow:0 14px 30px -8px rgba(150,200,240,.7)}}
         #scroll-bar{position:fixed;top:0;right:0;height:3px;width:100%;transform:scaleX(0);transform-origin:right;background:linear-gradient(90deg,#8cc4ec,#e8f3fc);z-index:3000;pointer-events:none}
         .glass-header.scrolled{padding-top:.5rem!important;padding-bottom:.5rem!important;box-shadow:0 10px 30px -15px rgba(0,0,0,.6)}
-        .product-card{position:relative;--mx:50%;--my:50%;will-change:transform}
+        .product-card{position:relative;--mx:50%;--my:50%;content-visibility:auto;contain-intrinsic-size:auto 430px}
         .product-card::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:0;transition:opacity .3s;background:radial-gradient(260px circle at var(--mx) var(--my),rgba(200,225,248,.16),transparent 60%);z-index:30}
 @media (hover:hover) and (pointer:fine){.product-card:hover::after{opacity:1}}
 @media (hover:hover) and (pointer:fine){.product-card:hover{transform:translateY(-6px)}}
@@ -217,7 +217,8 @@
         .product-img-wrap img{width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.16,1,.3,1)}
 @media (hover:hover) and (pointer:fine){.product-card:hover .product-img-wrap img{transform:scale(1.06)}}
         .product-img-wrap img.legacy{object-fit:contain;padding:12%;}
-        .reveal-on-scroll{transform:translateY(24px);transition:opacity .7s ease,transform .7s cubic-bezier(.16,1,.3,1)}
+        .reveal-on-scroll{transform:translateY(14px);transition:opacity .45s ease,transform .45s cubic-bezier(.16,1,.3,1)}
+.dl-scrolling .product-card{transition:none!important}.dl-scrolling .product-card::after{opacity:0!important}.dl-scrolling .product-img-wrap img{transition:none!important}
         #fp-image{border-radius:1rem}
         @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
     .btn-pulse{color:#071f35}.glass-header img.logo-mark{filter:drop-shadow(0 2px 8px rgba(0,0,0,.35))}
@@ -852,7 +853,7 @@ body{background:#071f35}.fixed{box-shadow:none!important}.product-card img{trans
                 <p class="mb-4"><a href="admin.html" hidden style="display:none" class="text-sky-300 underline">دخول لوحة التحكم (للأدمن)</a></p>
                 <p>&copy; 2026 DentLeen - مستلزمات طب الأسنان وتجهيزات العيادات في مصر. جميع الحقوق محفوظة.</p>
             </div>
-        <div style="margin-top:14px;font-size:11px;opacity:.4;direction:ltr">v20261129f</div>
+        <div style="margin-top:14px;font-size:11px;opacity:.4;direction:ltr">v20261129g</div>
         </footer>
     </div>
 
@@ -1413,7 +1414,7 @@ window.dlImageAttrs=function(src){if(!/^images\/[a-z0-9-]+\.jpg$/.test(src))retu
 </script>
 <script>
 /* version self-heal: if a newer build exists, reload once to escape stale cache */
-window.__dlVersion='20261129f';
+window.__dlVersion='20261129g';
 (function(){
   var done=false;
   function chk(){
@@ -1461,7 +1462,7 @@ window.__dlVersion='20261129f';
   })();
 })();
 </script>
-    <script src="dl-products-fallback.js?v=20261129f"></script>
+    <script src="dl-products-fallback.js?v=20261129g"></script>
     <script src="supabase-config.js?v=20261129b"></script>
     <script src="navigation.js?v=20261129b"></script>
     <script src="store.js?v=20261129b"></script>
