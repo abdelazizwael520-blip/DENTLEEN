@@ -736,15 +736,23 @@
 
   /* ================= marquee strip ================= */
   function marquee() {
-    if (document.getElementById('dl-marquee')) return;
-    var hero = document.querySelector('.dl-hero');
-    if (!hero || !hero.parentNode) return;
     var words = ['حشو عصب', 'حشو تجميلي', 'كواشف تسوس', 'وقف نزيف', 'تبييض الأسنان', 'مستلزمات عيادات', 'توصيل لكل المحافظات'];
     var half = words.map(function (w) { return '<span>' + w + '</span><i>✦</i>'; }).join('');
-    var band = document.createElement('div');
-    band.id = 'dl-marquee'; band.setAttribute('aria-hidden', 'true');
-    band.innerHTML = '<div class="dl-mq-track">' + half + half + half + half + '</div>';
-    hero.parentNode.insertBefore(band, hero.nextSibling);
+    function band(after, before) {
+      var el = document.createElement('div');
+      el.className = 'dl-marquee'; el.setAttribute('aria-hidden', 'true');
+      el.innerHTML = '<div class="dl-mq-track">' + half + half + half + half + '</div>';
+      if (before) before.parentNode.insertBefore(el, before);
+      else if (after && after.parentNode) after.parentNode.insertBefore(el, after.nextSibling);
+    }
+    if (!document.querySelector('.dl-marquee')) band(document.querySelector('.dl-hero'), null);
+    var prods = document.getElementById('products');
+    if (prods && !document.querySelector('.dl-marquee.mq-products')) {
+      var b2 = null;
+      band(null, prods);
+      var last = prods.previousSibling;
+      if (last && last.classList) last.classList.add('mq-products');
+    }
   }
 
 
