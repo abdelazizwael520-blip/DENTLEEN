@@ -1305,7 +1305,7 @@ window.dlImageAttrs=function(src){if(!/^images\/[a-z0-9-]+\.jpg$/.test(src))retu
             const term = (filterText || '').trim().toLowerCase();
             const category = document.getElementById('product-category');
             const chosen = category ? category.value : '';
-            const list = PRODUCTS_DATA.filter(p => (!chosen || (p.category || 'غير مصنف') === chosen) && (!term || (p.name + ' ' + p.desc + ' ' + (p.category || '')).toLowerCase().includes(term)));
+            const list = PRODUCTS_DATA.filter(p => p.id !== 'p2' && (!chosen || (p.category || 'غير مصنف') === chosen) && (!term || (p.name + ' ' + p.desc + ' ' + (p.category || '')).toLowerCase().includes(term)));
 
             const markup=list.map(buildProductCard).join('');if(pGrid.__dlMarkup===markup)return;pGrid.__dlMarkup=markup;pGrid.innerHTML=markup;
             noResults.classList.toggle('hidden', list.length > 0);
