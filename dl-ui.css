@@ -641,3 +641,9 @@ header .logo-mark{margin-inline-end:10px}
 
 /* mobile header: account + theme live in the burger menu */
 @media(max-width:767px){#dl-mob-acc,.dl-theme-mob{display:none!important}}
+
+/* mobile: cart sits on the same bottom row as the chat bubble (mirror, right side) */
+@media(max-width:767px){
+  #dl-contact{bottom:calc(16px + env(safe-area-inset-bottom,0px))!important}
+  #dl-fab{right:14px!important;left:auto!important;bottom:calc(16px + env(safe-area-inset-bottom,0px))!important;width:52px!important;height:52px!important;border-radius:50%!important;font-size:21px!important}
+}
