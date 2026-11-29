@@ -440,31 +440,6 @@ body{background:#071f35}.fixed{box-shadow:none!important}.product-card img{trans
                         </div>
                     </div>
                 </div>
-                <div class="product-card rounded-xl md:rounded-3xl overflow-hidden cursor-pointer group reveal-on-scroll relative flex flex-col justify-between" onclick="window.openProductPage('p2')">
-                    <div class="product-img-wrap relative">
-
-
-                        <span class="absolute top-2 left-2 z-20 bg-slate-950/70 text-sky-300 text-[9px] md:text-[10px] font-bold px-2 py-0.5 md:py-1 rounded-full border border-sky-500/40 flex items-center gap-1"><i class="fas fa-play text-[7px]"></i> فيديو</span>
-                        <div class="absolute inset-0 bg-teal-500/5 group-hover:bg-teal-500/15 transition duration-500"></div>
-                        <img src="images/sdf-4ml.jpg" srcset="images/sdf-4ml-320.webp 320w, images/sdf-4ml-640.webp 640w" sizes="(max-width:767px) 48vw, 300px" width="640" height="640" alt="SDF 4ml - مستلزمات أسنان DentLeen" loading="lazy" decoding="async" class="relative z-10 " onerror="this.src='https://placehold.co/400x400/284e59/e8f3fc?text=Dentleen'">
-                    </div>
-                    <div class="p-2.5 md:p-5 text-right flex-1 flex flex-col justify-between">
-                        <div>
-                            <h3 class="font-bold text-xs md:text-lg text-white group-hover:text-teal-300 transition duration-300 mb-1 md:mb-2 line-clamp-2 md:line-clamp-1 leading-tight min-h-[32px] md:min-h-0">SDF 4ml</h3>
-                            <div class="dl-stars" data-pid="p2"></div>
-                            <p class="hidden md:block text-xs text-slate-400 line-clamp-2 mb-4 leading-relaxed">Silver Diamine Fluoride 4ml — عبوة اقتصادية كبيرة موفرة للعيادات.</p>
-                        </div>
-                        <div>
-                            <div class="text-teal-300 font-black text-sm md:text-2xl mb-2 md:mb-3 mt-1 md:mt-0">١٬٣٥٠ <span class="text-[8px] md:text-xs font-normal text-slate-400">ج.م</span></div>
-                            <div class="w-full bg-slate-800/80 group-hover:bg-gradient-to-r group-hover:from-teal-500 group-hover:to-cyan-500 text-slate-300 group-hover:text-slate-950 font-bold md:font-extrabold text-[10px] md:text-xs py-1.5 md:py-3 rounded-lg md:rounded-xl transition-all duration-300 text-center flex items-center justify-center gap-1 md:gap-2 border border-slate-700/60 group-hover:border-transparent shadow-sm">
-                                <span class="md:hidden">طلب</span>
-                                <span class="hidden md:inline">عرض التفاصيل والطلب</span>
-                                <i class="fas fa-chevron-left text-[8px] md:text-[10px] group-hover:-translate-x-1 transition duration-300"></i>
-                            </div>
-                            <a href="/products/p2.html" onclick="event.stopPropagation()" class="block text-center text-xs text-teal-300 py-2">صفحة المنتج</a><button type="button" class="dl-add" onclick="event.stopPropagation();window.DLStore&&window.DLStore.addToCart('p2',1,this)"><i class="fas fa-cart-plus"></i> أضف للسلة</button>
-                        </div>
-                    </div>
-                </div>
                 <div class="product-card rounded-xl md:rounded-3xl overflow-hidden cursor-pointer group reveal-on-scroll relative flex flex-col justify-between" onclick="window.openProductPage('p3')">
                     <div class="product-img-wrap relative">
 
@@ -1137,6 +1112,7 @@ body{background:#071f35}.fixed{box-shadow:none!important}.product-card img{trans
 
         // فتح صفحة المنتج
         window.openProductPage = (id) => {
+            if (id === 'p2') { window.__dlSdfPre = '1'; id = 'p1'; }
             const product = PRODUCTS_DATA.find(p => p.id === id);
             if (!product) return;
 

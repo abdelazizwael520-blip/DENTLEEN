@@ -136,7 +136,7 @@
   }
   window.dlFlash = dlFlash;
 
-  var DL_BEST = ['p1', 'p2', 'p3', 'p9', 'p11'];
+  var DL_BEST = ['p1', 'p3', 'p9', 'p11'];
 
   /* ================= reveal motion ================= */
   var prepared = false;
@@ -424,6 +424,7 @@
             try { applyProductDiscounts(); } catch (e) {}
             try { productOrder(); } catch (e) {}
             try { paintBest(); } catch (e) {}
+            try { sdfTick(); } catch (e) {}
           }
           setTimeout(late, 90);
           setTimeout(late, 450);
@@ -744,6 +745,61 @@
     band.id = 'dl-marquee'; band.setAttribute('aria-hidden', 'true');
     band.innerHTML = '<div class="dl-mq-track">' + half + half + '</div>';
     hero.parentNode.insertBefore(band, hero.nextSibling);
+  }
+
+
+  /* ================= SDF size variant (merged p1/p2) ================= */
+  function mountSdfPicker() {
+    var box = document.getElementById('dl-buy');
+    if (!box || document.getElementById('dl-size')) return;
+    var w = document.createElement('div');
+    w.id = 'dl-size';
+    w.innerHTML = '<div class="dl-buy-lbl">الحجم</div><div class="dl-size-row"><button type="button" data-s="1" class="on">1 مل</button><button type="button" data-s="4">4 مل</button></div>';
+    box.insertBefore(w, box.firstChild);
+    w.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (b.classList.contains('on')) return;
+        if (b.dataset.s === '4') showSdfConfirm(function () { applySdf('4'); });
+        else applySdf('1');
+      });
+    });
+  }
+  function applySdf(size) {
+    var data = (typeof PRODUCTS_DATA !== 'undefined' && PRODUCTS_DATA) ? PRODUCTS_DATA : [];
+    var pid = size === '4' ? 'p2' : 'p1';
+    var p = null;
+    for (var i = 0; i < data.length; i++) if (data[i].id === pid) p = data[i];
+    if (!p) return;
+    window.__curPid = pid;
+    var t = document.getElementById('fp-title'); if (t) t.textContent = p.name;
+    var pr = document.getElementById('fp-price');
+    if (pr) { delete pr.dataset.orig; var x = document.getElementById('dl-fp-disc'); if (x) x.remove(); pr.textContent = Number(p.price).toLocaleString('ar-EG') + ' ج.م'; }
+    var im = document.getElementById('fp-image');
+    if (im) { im.removeAttribute('srcset'); im.src = p.img; im.alt = p.name; }
+    var vc = document.getElementById('fp-video-container'); if (vc) vc.classList.toggle('hidden', size === '4');
+    var w = document.getElementById('dl-size');
+    if (w) w.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.s === size); });
+    try { applyProductDiscounts(); } catch (e) {}
+    try { productOrder(); } catch (e) {}
+  }
+  function showSdfConfirm(yes) {
+    var ov = document.createElement('div');
+    ov.className = 'dl-sdfc';
+    ov.innerHTML = '<div class="dl-sdfc-box"><p>متأكد إنك عايز حجم الـ 4 مل؟</p><div class="dl-sdfc-btns"><button type="button" class="y">نعم</button><button type="button" class="n">لا</button></div></div>';
+    ov.addEventListener('click', function (e) { if (e.target === ov) ov.remove(); });
+    ov.querySelector('.y').addEventListener('click', function () { ov.remove(); yes(); });
+    ov.querySelector('.n').addEventListener('click', function () { ov.remove(); });
+    document.body.appendChild(ov);
+  }
+  function sdfTick() {
+    if (!document.getElementById('product-full-view') || !document.getElementById('product-full-view').classList.contains('active')) return;
+    if (window.__curPid === 'p1' || window.__dlSdfPre) {
+      mountSdfPicker();
+      if (window.__dlSdfPre) { window.__dlSdfPre = null; applySdf('4'); }
+      else applySdf('1');
+    } else {
+      var w2 = document.getElementById('dl-size'); if (w2) w2.remove();
+    }
   }
 
   /* ================= boot ================= */
