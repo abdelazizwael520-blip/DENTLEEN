@@ -142,6 +142,21 @@
     'تواصل على واتساب': 'Chat on WhatsApp',
     'ما تبعتش كلمة السر أو كود التحقق. التوصيل خلال ٥ أيام. مواعيد الرد بتختلف حسب توفر فريق المتجر.': 'Never send your password or verification code. Delivery within 5 days. Reply times vary with store team availability.',
     '← رجوع للمنتجات': 'Back to products',
+    /* dental-supplies page + shared product names */
+    'مستلزمات عيادة الأسنان في مصر': 'Dental clinic supplies in Egypt',
+    'الدليل ده بيساعدك تتصفح كتالوج DentLeen حسب أسماء المنتجات. افتح صفحة المنتج علشان تشوف السعر الحالي بالجنيه المصري، وبعدها اختار الكمية من صفحة الطلب.': 'This guide helps you browse the DentLeen catalog by product name. Open a product page to see the current price in Egyptian pounds, then choose the quantity on the order page.',
+    'SDF وكاشف التسوس': 'SDF & caries detectors',
+    'Caries Detector Dye - أزرق': 'Caries Detector Dye - Blue',
+    'Caries Detector Dye - أحمر جيل': 'Caries Detector Dye - Red Gel',
+    'MTA ومواد حشو وعزل': 'MTA, filling & sealing materials',
+    'D-Seal 12 gm اوتوميكس': 'D-Seal 12 gm Automix',
+    'مستلزمات تجهيز عيادة الأسنان': 'Dental clinic setup supplies',
+    'Hemostatic سائل': 'Hemostatic Liquid',
+    'باكدج DentLeen': 'DentLeen Package',
+    'قبل الطلب': 'Before ordering',
+    'راجع اسم المنتج وحجم العبوة والكمية المطلوبة. للاستفسار عن المواصفات أو التوفر، تواصل مع المتجر. اختيار المادة وطريقة استخدامها يكون بمعرفة طبيب الأسنان وطبقًا لتعليمات الشركة المصنّعة، مش اعتمادًا على صفحة بيع.': 'Check the product name, pack size and quantity you need. For specs or availability, contact the store. Material choice and usage are up to the dentist and the manufacturer instructions, not a sales page.',
+    'التوصيل لكل محافظات مصر خلال ٥ أيام. الشحن بيتحسب قبل تأكيد الطلب.': 'Delivery to all Egyptian governorates within 5 days. Shipping is calculated before order confirmation.',
+    'تواصل مع DentLeen': 'Contact DentLeen',
     'تواصل معنا للطلب والاستفسار': 'Contact us for orders & questions'
   };
   var MAP = {};
