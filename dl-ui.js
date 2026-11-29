@@ -810,12 +810,20 @@
     ov.querySelector('.n').addEventListener('click', function () { ov.remove(); });
     document.body.appendChild(ov);
   }
+  window.dlSdfGrid = function (size) {
+    if (size === '4') {
+      showSdfConfirm(function () { window.__dlSdfPre = '4'; if (window.openProductPage) window.openProductPage('p1'); });
+    } else {
+      window.__dlSdfPre = '1';
+      if (window.openProductPage) window.openProductPage('p1');
+    }
+  };
   function sdfTick() {
     if (!document.getElementById('product-full-view') || !document.getElementById('product-full-view').classList.contains('active')) return;
     var cur = window.__curPid;
     if (cur === 'p1' || cur === 'p2' || window.__dlSdfPre) {
       mountSdfPicker();
-      if (window.__dlSdfPre) { window.__dlSdfPre = null; applySdf('4'); }
+      if (window.__dlSdfPre) { var pre = window.__dlSdfPre; window.__dlSdfPre = null; applySdf(pre === '1' ? '1' : '4'); }
       else if (cur === 'p1') {
         var w = document.getElementById('dl-size');
         if (w && !w.querySelector('button[data-s="1"]').classList.contains('on')) applySdf('1');

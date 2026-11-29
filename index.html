@@ -1106,7 +1106,7 @@ body{background:#071f35}.fixed{box-shadow:none!important}.product-card img{trans
 
         // فتح صفحة المنتج
         window.openProductPage = (id) => {
-            if (id === 'p2') { window.__dlSdfPre = '1'; id = 'p1'; }
+            if (id === 'p2') { window.__dlSdfPre = '4'; id = 'p1'; }
             const product = PRODUCTS_DATA.find(p => p.id === id);
             if (!product) return;
 
@@ -1278,6 +1278,7 @@ body{background:#071f35}.fixed{box-shadow:none!important}.product-card img{trans
                         </div>
                         <div>
                             <div class="text-teal-300 font-black text-sm md:text-2xl mb-2 md:mb-3 mt-1 md:mt-0">${fmtPrice(p.price)} <span class="text-[8px] md:text-xs font-normal text-slate-400">ج.م</span></div>
+                            ${p.id === 'p1' ? `<div class="dl-size-chips" onclick="event.stopPropagation()"><span class="lbl">الحجم:</span><button type="button" onclick="window.dlSdfGrid&&window.dlSdfGrid('1')">1 مل</button><button type="button" onclick="window.dlSdfGrid&&window.dlSdfGrid('4')">4 مل</button></div>` : ''}
                             <div class="w-full bg-slate-800/80 group-hover:bg-gradient-to-r group-hover:from-teal-500 group-hover:to-cyan-500 text-slate-300 group-hover:text-slate-950 font-bold md:font-extrabold text-[10px] md:text-xs py-1.5 md:py-3 rounded-lg md:rounded-xl transition-all duration-300 text-center flex items-center justify-center gap-1 md:gap-2 border border-slate-700/60 group-hover:border-transparent shadow-sm">
                                 <span class="md:hidden">طلب</span>
                                 <span class="hidden md:inline">عرض التفاصيل والطلب</span>
