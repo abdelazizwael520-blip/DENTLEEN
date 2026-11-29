@@ -551,7 +551,17 @@
           else if (window.DLStore && window.DLStore.showCart) window.DLStore.showCart();
         } else if (window.openProductPage) window.openProductPage(c.id);
       }
-      el.querySelector('.dl-ocard-buy').addEventListener('click', function (e) { e.stopPropagation(); openCard(); });
+      function buyCard() {
+        if (c.kind === 'bundle') {
+          var src = document.querySelector('#dl-offers [data-bundle="' + c.id + '"]');
+          if (src) src.click();
+          setTimeout(function () { if (window.DLStore && window.DLStore.showCart) window.DLStore.showCart('checkout'); }, 80);
+        } else if (window.DLStore && window.DLStore.addToCart) {
+          window.DLStore.addToCart(c.id, 1);
+          setTimeout(function () { if (window.DLStore.showCart) window.DLStore.showCart('checkout'); }, 60);
+        } else openCard();
+      }
+      el.querySelector('.dl-ocard-buy').addEventListener('click', function (e) { e.stopPropagation(); buyCard(); });
       el.addEventListener('click', openCard);
       rail.appendChild(el);
     });
