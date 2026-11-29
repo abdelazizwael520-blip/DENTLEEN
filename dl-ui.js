@@ -481,8 +481,8 @@
             try { paintBest(); } catch (e) {}
             try { sdfTick(); } catch (e) {}
           }
-          setTimeout(late, 90);
-          setTimeout(late, 450);
+          setTimeout(late, 60);
+          setTimeout(late, 200);
           setTimeout(late, 1100);
         });
         return r;

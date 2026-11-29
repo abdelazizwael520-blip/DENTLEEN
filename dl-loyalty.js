@@ -177,9 +177,13 @@
     if (!arr.length) return '<div class="gp-empty">القائمة هتتضاف قريبًا</div>';
     return arr.map(function (g) { return '<div class="gp-it"><span class="gp-ic"><svg viewBox="0 0 24 24"><use href="#dli-gift"/></svg></span><span>' + esc(g.name) + '</span><em>مجانًا</em></div>'; }).join('');
   }
-  function closeGP() { var o = document.getElementById('dl-gp'); if (o) o.remove(); }
+  function closeGP() {
+    var o = document.getElementById('dl-gp'); if (!o || o.classList.contains('gp-out')) return;
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { o.remove(); return; }
+    o.classList.add('gp-out'); setTimeout(function () { if (o.parentNode) o.remove(); }, 260);
+  }
   function openGP(tier, d) {
-    closeGP();
+    var old = document.getElementById('dl-gp'); if (old) old.remove();
     var at = tier === 1 ? d.t1.at : d.t2.at;
     var o = document.createElement('div'); o.id = 'dl-gp'; o.className = 'gp-ov';
     o.innerHTML = '<div class="gp-box" role="dialog" aria-modal="true"><button type="button" class="gp-x" aria-label="إغلاق">×</button><div class="gp-t">🎁 هدايا الطابع رقم ' + num(at) + '</div><div class="gp-s">' + (tier === 1 ? 'اختار هدية واحدة مجانًا مع أوردرك رقم ' + num(at) : 'اختار هديتين مجانًا مع أوردرك رقم ' + num(at) + ': واحدة من كل قائمة') + '</div><div class="gp-body"><div class="gp-l">جاري التحميل...</div></div></div>';

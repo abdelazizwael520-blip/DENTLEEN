@@ -103,3 +103,25 @@ html.dl-scrolling .dlc-body,html.dl-scrolling .dlc-w,html.dl-scrolling .dlc-line
 @keyframes gpf{from{opacity:0}to{opacity:1}}@keyframes gpu{from{transform:translateY(14px)}to{transform:none}}
 @media(max-width:767px){.gp-ov{align-items:flex-end;padding:0}.gp-box{max-width:none;border-radius:22px 22px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
 .dl-hero-loy-col .loy-card{margin:0}.dl-hero-loy-col .loy-head .t{font-size:16px}}
+
+/* ===== motion polish: smooth enter + exit for product view, cart/account sheets, gift popup (transform/opacity only) ===== */
+.gp-ov.gp-out{animation:gpf2 .24s ease forwards;pointer-events:none}
+.gp-ov.gp-out .gp-box{animation:gpd .26s cubic-bezier(.4,0,.2,1) forwards}
+.gp-box{will-change:transform,opacity}
+@keyframes gpf2{to{opacity:0}}@keyframes gpd{to{transform:translate3d(0,26px,0);opacity:0}}
+@media(max-width:767px){
+  /* product page: slides up on open, slides down + fades on close (was instant: display/visibility only) */
+  #product-full-view.full-page-view{content-visibility:visible!important;opacity:0;transform:translate3d(0,46px,0);will-change:opacity,transform;
+    transition:opacity .36s ease,transform .42s cubic-bezier(.4,0,.2,1),visibility 0s linear .42s!important}
+  #product-full-view.full-page-view.active{opacity:1;transform:translate3d(0,0,0);
+    transition:opacity .3s ease,transform .46s cubic-bezier(.16,1,.3,1),visibility 0s!important}
+  /* cart + account sheets: real fade/slide in and out instead of a 0.12s blink */
+  .dl-ov{transition:opacity .28s ease,visibility 0s linear .3s!important}
+  .dl-ov.open{transition:opacity .24s ease,visibility 0s!important}
+  .dl-ov .dl-panel{opacity:0;transform:translate3d(0,34px,0)!important;will-change:transform,opacity!important;transition:transform .3s cubic-bezier(.4,0,.2,1),opacity .24s ease!important}
+  .dl-ov.open .dl-panel{opacity:1;transform:translate3d(0,0,0)!important;transition:transform .46s cubic-bezier(.16,1,.3,1),opacity .3s ease!important}
+}
+@media (prefers-reduced-motion:reduce){
+  #product-full-view.full-page-view,#product-full-view.full-page-view.active,.dl-ov,.dl-ov.open,.dl-ov .dl-panel,.dl-ov.open .dl-panel{transition:none!important;transform:none!important}
+  .gp-ov,.gp-box,.gp-ov.gp-out,.gp-ov.gp-out .gp-box{animation:none!important}
+}
