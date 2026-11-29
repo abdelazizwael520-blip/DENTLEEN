@@ -162,7 +162,7 @@
   if (nav) {
     var last = nav.lastElementChild, cls = last ? last.className : '';
     var a1 = document.createElement('a'); a1.href = 'javascript:void(0)'; a1.className = cls;
-    a1.className = cls + ' dl-navx'; a1.id = 'dl-nav-cart'; a1.innerHTML = '<i class="fas fa-cart-shopping"></i> السلة <span id="dl-nav-cart-n"></span>';
+    a1.className = cls + ' dl-navx'; a1.id = 'dl-nav-cart'; a1.innerHTML = (window.DLIcons?window.DLIcons.cart(20):'<i class="fas fa-cart-shopping"></i>')+' السلة <span id="dl-nav-cart-n"></span>';
     a1.onclick = function () { showCart(); };
     var a2 = document.createElement('a'); a2.href = 'javascript:void(0)'; a2.className = cls + ' dl-navx';
     a2.innerHTML = '<i class="fas fa-user"></i> <span id="dl-nav-acc">حسابي</span>';
@@ -204,11 +204,13 @@
     }).join('');
     swapStep(b, 'cart', function () {
       b.innerHTML = head('السلة') + rows +
+        '<div id="dl-loy-cart"></div>' +
         '<div style="display:flex;justify-content:space-between;font-weight:900;font-size:18px;padding:14px 0"><span>الإجمالي</span><span style="color:#5eead4">' + fmt(cartTotal()) + ' ج.م</span></div>' +
         (sb && !user ? '<div style="border:1px dashed rgba(251,191,36,.6);border-radius:14px;padding:10px;margin-bottom:10px;color:#fde68a;font-weight:800;font-size:13px">🎁 سجّل بالإيميل وأكّد إيميلك وتابع طلباتك واجمع نقاط: هدية التسجيل الحالية ' + fmt(welcomePts) + ' نقطة هدية تخصمها من طلبك. <a href="javascript:void(0)" id="dl-cart-join" style="color:#5eead4;text-decoration:underline">سجّل دلوقتي</a></div>' : '') +
         '<div class="dl-lbl" style="margin-bottom:10px">الدفع عند الاستلام. الشحن ٧٠ ج.م للقاهرة والجيزة والدلتا والإسكندرية ومدن القناة، و١٠٠ ج.م للصعيد وباقي المحافظات — بيتحسب مع الخصم تلقائيًا في الخطوة الجاية.</div>' +
-        '<button class="dl-btn" id="dl-go">إتمام الطلب</button>';
+        '<button class="dl-btn" id="dl-go">'+(window.DLIcons?window.DLIcons.cart(26):'')+'<span>إتمام الطلب</span></button>';
       bindCommon(b);
+      if(window.DLLoyalty&&user&&sb)DLLoyalty.mountCart(sb,user,b.querySelector('#dl-loy-cart'));
       b.querySelectorAll('[data-d]').forEach(function (x) { x.onclick = function () { bundleSelection=[];var c = cart.find(function (y) { return y.id === x.dataset.d; }); c.qty = Math.max(1, Math.min(100, c.qty + Number(x.dataset.n))); saveCart(); showCart(); }; });
       b.querySelectorAll('[data-rm]').forEach(function (x) { x.onclick = function () { bundleSelection=[];cart = cart.filter(function (y) { return y.id !== x.dataset.rm; }); saveCart(); showCart(); }; });
       $('#dl-go').onclick = function () { showCheckout(); };
@@ -304,9 +306,9 @@
     var btn = $('#o-send'); btn.disabled = true; btn.dataset.state = 'drive'; var t0 = Date.now(); var minMs = reduce ? 0 : 2300;
     var orderId = null, saved = false, res = null;
     if (sb) {
-      var r = await sb.rpc('place_order_promoted', { p_name: f.name, p_phone: f.phone, p_governorate: f.gov, p_address: f.address, p_notes: f.notes, p_items: cart.map(function (c) { return { id: c.id, qty: c.qty }; }), p_points: ptsVal(),p_coupon:($('#o-coupon')||{}).value||'',p_bundles:bundleSelection });
+      var r = await sb.rpc('place_order_promoted', { p_name: f.name, p_phone: f.phone, p_governorate: f.gov, p_address: f.address, p_notes: f.notes + (window.DLLoyalty ? DLLoyalty.notes() : ''), p_items: cart.map(function (c) { return { id: c.id, qty: c.qty }; }), p_points: ptsVal(),p_coupon:($('#o-coupon')||{}).value||'',p_bundles:bundleSelection });
       if (r.error) { var em = String(r.error.message || ''); err.textContent = /الكمية غير متاحة/.test(em) ? 'الكمية المطلوبة غير متاحة حاليًا لأحد المنتجات.' : /موقوف/.test(em) ? 'الحساب ده موقوف. تواصل معنا.' : 'حصلت مشكلة في تسجيل الطلب، جرب تاني.'; btn.disabled = false; btn.dataset.state = 'idle'; return; }
-      res = r.data || {}; orderId = res.id; saved = true; if (typeof res.balance === 'number') balance = res.balance;
+      res = r.data || {}; orderId = res.id; saved = true; var loyP = (window.DLLoyalty && user) ? DLLoyalty.claimAll(sb, res.customer_order_number || orderId) : null; if (typeof res.balance === 'number') balance = res.balance;
     }
     var left = minMs - (Date.now() - t0); if (left > 0) await new Promise(function (r) { setTimeout(r, left); });
     btn.dataset.state = 'done'; await new Promise(function (r) { setTimeout(r, reduce ? 150 : 750); });
@@ -316,12 +318,14 @@
     cart = []; bundleSelection=[];saveCart();
     if(saved)syncAlertCart();
     var b = $('#dl-cart-body');
+    var loyR = null; try { loyR = loyP ? await loyP : null; } catch (e) {}
     var check = '<svg class="dl-ok" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" fill="rgba(45,212,191,.15)" stroke="#2dd4bf" stroke-width="2.5"/><path d="M14 27l8 8 16-17" fill="none" stroke="#5eead4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     if (saved) {
       b.innerHTML = '<div class="dl-spring" style="text-align:center">' + check + '<h3 style="font-size:22px;font-weight:900;margin-bottom:6px">تم استلام طلبك</h3>' +
         (orderId ? '<div style="font-size:15px;margin-bottom:6px">رقم الطلب <b style="color:#5eead4;font-size:20px">#' + esc(res.customer_order_number || orderId) + '</b></div>' : '') +
         '<p style="line-height:1.9;color:#cfe6fa">إجمالي ' + fmt(total) + ' ج.م. هنتواصل معاك لتأكيد الطلب والشحن، مش محتاج تعمل حاجة تانية.</p>' +
         (res && res.points_earned ? '<p style="color:#5eead4;font-weight:800">هتكسب ' + fmt(res.points_pending || res.points_earned) + ' نقطة بعد ما الطلب يتم تسليمه.' + (user ? ' رصيدك الحالي ' + fmt(res.balance) + ' نقطة.' : ' النقاط محفوظة مع طلبك كضيف، وربطها بحساب بيتم بمراجعة الإدارة.') + '</p>' : '') +
+        (loyR && loyR.ok ? '<p style="color:#fde68a;font-weight:800">🎁 هديتك اتسجلت مع الطلب وهتوصلك معاه.</p>' : '') +
         (user ? '' : '<div id="o-signup-reward" style="margin:14px 0;padding:13px;border:1px dashed #d4ac45;border-radius:14px;line-height:1.9;font-size:14px;color:#fde68a">سجّل بالإيميل وأكّد إيميلك علشان تاخد ' + fmt(welcomePts) + ' نقطة ترحيب (= ' + fmt(welcomePts*pval) + ' ج.م خصم) تستخدمها في طلب قادم. طلباتك وأنت داخل حسابك بتكسب ' + fmt(per100) + ' نقطة لكل ١٠٠ ج.م بعد التسليم، وتقدر تستخدم رصيدك كخصم حسب الشروط. التسجيل مش هيغيّر الطلب اللي خلصته، ونقاط طلبات الضيف مش بتتنقل تلقائيًا للحساب حاليًا.<button type="button" class="dl-btn alt" id="o-signup-after" style="margin-top:10px">سجّل بالإيميل واستفيد بالنقاط</button><button type="button" class="dl-btn alt" id="o-signup-skip" style="margin-top:8px">مش دلوقتي، كمّل كضيف</button></div>') +
         '</div><button class="dl-btn" data-close style="margin-top:12px">تمام</button>' +
         (user ? '<button class="dl-btn alt" id="o-my" style="margin-top:8px">طلباتي</button>' : '') +
@@ -510,9 +514,10 @@
   async function showOrders() {
     if(window.DLNav)DLNav.enter('account:orders',showOrders);
     var b = $('#dl-acc-body');
-    b.innerHTML = head('حسابي') + '<div id="dl-admin-entry"></div>' + (justJoined ? '<div style="margin-top:8px;padding:12px;border-radius:14px;background:linear-gradient(90deg,rgba(45,212,191,.25),rgba(56,189,248,.25));border:1px solid rgba(94,234,212,.6);font-weight:900;text-align:center">🎁 حصلت على ' + fmt(welcomePts) + ' نقطة هدية! (= ' + fmt(welcomePts * pval) + ' ج.م خصم على أول طلب)</div>' : '') + '<div class="dl-lbl">' + esc(user.email) + '</div><div id="my-pts" style="margin-top:10px;padding:10px;border-radius:14px;background:rgba(94,234,212,.12);border:1px solid rgba(94,234,212,.35);font-weight:900;color:#5eead4">رصيد النقاط: ... <span class="dl-lbl">(' + per100 + ' نقطة لكل 100 ج.م · كل نقطة = ' + fmt(pval) + ' ج.م)</span></div><h4 style="font-weight:900;margin:14px 0 6px">سجل النقاط</h4><div id="my-hist" class="dl-lbl">جاري التحميل...</div><h4 style="font-weight:900;margin:14px 0 6px">تتبع طلباتي</h4><p class="dl-lbl">التوصيل خلال ٥ أيام. حالة الطلب بتتحدث لما فريق المتجر يغيرها.</p><button class="dl-btn alt" id="my-refresh">تحديث الحالة</button><div id="my-orders" class="dl-lbl">جاري التحميل...</div><button class="dl-btn alt" id="a-out" style="margin-top:14px">تسجيل الخروج</button>';
+    b.innerHTML = head('حسابي') + '<div id="dl-admin-entry"></div>' + (justJoined ? '<div style="margin-top:8px;padding:12px;border-radius:14px;background:linear-gradient(90deg,rgba(45,212,191,.25),rgba(56,189,248,.25));border:1px solid rgba(94,234,212,.6);font-weight:900;text-align:center">🎁 حصلت على ' + fmt(welcomePts) + ' نقطة هدية! (= ' + fmt(welcomePts * pval) + ' ج.م خصم على أول طلب)</div>' : '') + '<div class="dl-lbl">' + esc(user.email) + '</div><div id="my-pts" style="margin-top:10px;padding:10px;border-radius:14px;background:rgba(94,234,212,.12);border:1px solid rgba(94,234,212,.35);font-weight:900;color:#5eead4">رصيد النقاط: ... <span class="dl-lbl">(' + per100 + ' نقطة لكل 100 ج.م · كل نقطة = ' + fmt(pval) + ' ج.م)</span></div><div id="dl-loy-slot"></div><h4 style="font-weight:900;margin:14px 0 6px">سجل النقاط</h4><div id="my-hist" class="dl-lbl">جاري التحميل...</div><h4 style="font-weight:900;margin:14px 0 6px">تتبع طلباتي</h4><p class="dl-lbl">التوصيل خلال ٥ أيام. حالة الطلب بتتحدث لما فريق المتجر يغيرها.</p><button class="dl-btn alt" id="my-refresh">تحديث الحالة</button><div id="my-orders" class="dl-lbl">جاري التحميل...</div><button class="dl-btn alt" id="a-out" style="margin-top:14px">تسجيل الخروج</button>';
     bindCommon(b); openOv('dl-acc');
     b.querySelector('#my-refresh').onclick=showOrders;
+    if(window.DLLoyalty)DLLoyalty.paintAccount(sb,user,b.querySelector('#dl-loy-slot'));
     refreshAdminEntry();
     $('#a-out').onclick = function () {
       var doOut = async function () { await sb.auth.signOut(); user = null; setAcc(); showAccount(); };
@@ -607,7 +612,7 @@
     [['o-name', 'name'], ['o-phone', 'phone'], ['o-gov', 'gov'], ['o-addr', 'address']].forEach(function (x) { var el = document.getElementById(x[0]); if (el && !el.value && p[x[1]]) el.value = p[x[1]]; });
   }
   function welcomeHint() { var w = $('#dl-wh'); if (!w) return; var show = !!sb && !user; w.style.display = show ? 'inline-flex' : 'none'; var n = $('#dl-wh-n'); if (n) n.textContent = fmt(welcomePts); w.onclick = function () { showAccount('up'); }; }
-  function setAcc() { queueCartSync(); welcomeHint(); if (user) loadProfile(); else { prof = null; profFor = null; } balLoaded = false; paintHomePoints(); if(user) fetchBalance(); refreshAdminEntry(); renderAllRev(); var s = $('#dl-nav-acc'); if (s) s.textContent = user ? 'طلباتي' : 'حسابي'; var mt = $('#dl-mob-acc-t'); if (mt) mt.textContent = user ? 'حسابي' : 'دخول'; var pt = $('#dl-pp-acc-t'); if (pt) pt.textContent = user ? 'حسابي' : 'دخول'; }
+  function setAcc() { if(window.DLLoyalty)DLLoyalty.reset(); queueCartSync(); welcomeHint(); if (user) loadProfile(); else { prof = null; profFor = null; } balLoaded = false; paintHomePoints(); if(user) fetchBalance(); refreshAdminEntry(); renderAllRev(); var s = $('#dl-nav-acc'); if (s) s.textContent = user ? 'طلباتي' : 'حسابي'; var mt = $('#dl-mob-acc-t'); if (mt) mt.textContent = user ? 'حسابي' : 'دخول'; var pt = $('#dl-pp-acc-t'); if (pt) pt.textContent = user ? 'حسابي' : 'دخول'; }
 
   /* ---------- بيانات من Supabase ---------- */
   function whenReady(fn) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn); else fn(); }

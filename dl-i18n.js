@@ -45,6 +45,9 @@
     'تبييض الأسنان': 'Teeth whitening',
     'مستلزمات عيادات': 'Clinic supplies',
     'توصيل لكل المحافظات': 'Nationwide delivery',
+    'منتجات أصلية وموثّقة': 'Authentic, verified products',
+    'كل طلب مُسلَّم = طابع ولاء': 'Every delivered order = a loyalty stamp',
+    'اختار هديتك': 'Choose your gift',
     /* features row */
     'مستلزمات طب الأسنان': 'Dental supplies',
     'دعم على واتساب': 'WhatsApp support',

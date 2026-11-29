@@ -86,14 +86,16 @@ details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-
       <button class="nv" data-t="custs"><span class="ic">👥</span>العملاء</button>
       <button class="nv" data-t="revs"><span class="ic">⭐</span>الآراء</button>
       <button class="nv" data-t="promos"><span class="ic">🏷</span>العروض</button>
+      <button class="nv" data-t="loyal"><span class="ic">🦷</span>الولاء</button>
       <button class="nv" data-t="sets"><span class="ic">⚙️</span>الإعدادات</button>
     </div>
     <div id="p-dash"></div><div id="p-orders" class="hidden"></div><div id="p-prods" class="hidden"></div>
-    <div id="p-custs" class="hidden"></div><div id="p-revs" class="hidden"></div><div id="p-sets" class="hidden"></div><div id="p-promos" class="hidden"></div>
+    <div id="p-custs" class="hidden"></div><div id="p-revs" class="hidden"></div><div id="p-sets" class="hidden"></div><div id="p-promos" class="hidden"></div><div id="p-loyal" class="hidden"></div>
   </div>
 </div>
-<script src="supabase-config.js?v=20261129r"></script>
-<script src="promotions-admin.js?v=20261129r"></script>
+<script src="supabase-config.js?v=20261129v"></script>
+<script src="promotions-admin.js?v=20261129v"></script>
+<script src="loyalty-admin.js?v=20261129v"></script>
 <script>
 (function(){
 'use strict';
@@ -182,7 +184,7 @@ $('#nbell').onclick=function(){bellOpen=!bellOpen;var p=$('#nbellpanel');p.class
 if(bellOpen){var ev=bellEvents();p.innerHTML='<h3 class="t">آخر الأحداث</h3>'+(ev.map(function(e){return '<div class="row py-2 border-b border-slate-700/40 text-sm" data-go="'+e.go+'" style="cursor:pointer"><span style="flex:1">'+e.txt+'</span><span class="hint" style="white-space:nowrap">'+esc(new Date(e.ts).toLocaleString('ar-EG',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))+'</span></div>'}).join('')||'<p class="hint">مفيش أحداث جديدة من آخر مرة فتحت فيها.</p>');
 p.querySelectorAll('[data-go]').forEach(function(x){x.onclick=function(){showTab(x.dataset.go);bellOpen=false;p.classList.add('hidden')}});
 try{localStorage.setItem('dl_admin_seen',String(Date.now()))}catch(e){}bellBadge()}};
-function renderAll(){if(window.DLPromotions)window.DLPromotions(sb,$('#p-promos'),D.products,msg,upload);renderDash();renderOrders();renderProducts();renderCusts();renderRevs();renderSets()}
+function renderAll(){if(window.DLPromotions)window.DLPromotions(sb,$('#p-promos'),D.products,msg,upload);if(window.DLLoyaltyAdmin)window.DLLoyaltyAdmin(sb,$('#p-loyal'),msg,upload);renderDash();renderOrders();renderProducts();renderCusts();renderRevs();renderSets()}
 async function pollOrders(){
   var r=await sb.from('orders').select('*').order('created_at',{ascending:false});if(r.error||!r.data)return;
   D.orders=r.data;var mx=r.data.length?Math.max.apply(null,r.data.map(function(o){return Number(o.id)})):0;setBadge();
@@ -191,7 +193,7 @@ async function pollOrders(){
 function beep(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();[0,0.18].forEach(function(t,i){var o=AC.createOscillator(),g=AC.createGain();o.frequency.value=i?1175:880;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(0.0001,AC.currentTime+t);g.gain.exponentialRampToValueAtTime(0.3,AC.currentTime+t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+t+0.16);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+0.18)})}catch(e){}}
 function setSnd(){$('#snd').textContent=soundOn?'🔔':'🔕'}
 $('#snd').onclick=function(){soundOn=!soundOn;try{localStorage.setItem('dl_snd',soundOn?'1':'0')}catch(e){}setSnd();if(soundOn)beep()};setSnd();
-function showTab(t){tab=t;document.querySelectorAll('.nv').forEach(function(x){x.classList.toggle('on',x.dataset.t===t)});['dash','orders','prods','custs','revs','sets','promos'].forEach(function(k){$('#p-'+k).classList.toggle('hidden',k!==t)});window.scrollTo({top:0})}
+function showTab(t){tab=t;document.querySelectorAll('.nv').forEach(function(x){x.classList.toggle('on',x.dataset.t===t)});['dash','orders','prods','custs','revs','sets','promos','loyal'].forEach(function(k){$('#p-'+k).classList.toggle('hidden',k!==t)});window.scrollTo({top:0})}
 document.querySelectorAll('.nv').forEach(function(b){b.onclick=function(){showTab(b.dataset.t)}});
 
 /* ===== الرئيسية ===== */

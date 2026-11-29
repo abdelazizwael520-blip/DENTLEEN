@@ -1,0 +1,128 @@
+/* DentLeen loyalty stamp card. One stamp per DELIVERED order of a logged-in account.
+   Needs migrations/20261129_loyalty_stamps.sql; without it every function is a silent no-op. */
+(function () {
+  'use strict';
+  var data = null, picked = {}, loading = null;
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var num = function (n) { return Number(n || 0).toLocaleString('ar-EG'); };
+  function ic(n, s) { return window.DLIcons ? window.DLIcons.i(n, s) : ''; }
+  function load(sb, user, force) {
+    if (!sb || !user) { data = null; return Promise.resolve(null); }
+    if (data && !force) return Promise.resolve(data);
+    if (loading && !force) return loading;
+    loading = sb.rpc('my_loyalty').then(function (r) {
+      loading = null;
+      if (!r || r.error || !r.data || r.data.guest) { data = null; return null; }
+      data = r.data; return data;
+    }, function () { loading = null; data = null; return null; });
+    return loading;
+  }
+  function tooth(state) {
+    var T = window.DLIcons ? window.DLIcons.TOOTH : '', S = window.DLIcons ? window.DLIcons.SPARK : '';
+    if (state === 'off') return '<svg class="tt" viewBox="0 0 64 64"><path class="t-empty" d="' + T + '"/></svg>';
+    return '<svg class="tt" viewBox="0 0 64 64"><path class="t-full" d="' + T + '"/><path class="spark" d="' + S + '"/></svg>';
+  }
+  function stampsHtml(d) {
+    var out = '', size = d.size, i;
+    for (i = 1; i <= size; i++) {
+      var rw = i === d.t1.at ? { c: d.t1.count } : i === d.t2.at ? { c: d.t2.count } : null;
+      var on = d.stamps >= i;
+      var cls = 'stamp' + (on ? (rw ? ' gold' : ' on') : '') + (rw ? ' reward' : '');
+      var inner = tooth(on ? 'on' : 'off');
+      if (rw) inner += '<span class="badge"><svg viewBox="0 0 24 24"><use href="#dli-gift"/></svg></span><span class="cap">' + (rw.c > 1 ? 'هديتين' : 'هدية') + '</span>';
+      out += '<div class="' + cls + '">' + inner + '</div>';
+    }
+    return '<div class="loy-stamps" style="grid-template-columns:repeat(' + (size > 10 ? 6 : 5) + ',1fr)">' + out + '</div>';
+  }
+  function pending(d) {
+    return (d.rewards || []).filter(function (r) { return r.claimed < r.count; });
+  }
+  function giftsFor(d, tier) { return (d.gifts && d.gifts[String(tier)]) || []; }
+  function cardHtml(d, claims) {
+    var left = Math.max(0, d.t1.at - d.stamps);
+    var next = d.stamps < d.t1.at ? { at: d.t1.at, cnt: d.t1.count } : { at: d.t2.at, cnt: d.t2.count };
+    var rule = '<b>' + num(d.t1.at) + ' طوابع = ' + (d.t1.count > 1 ? 'هديتين' : 'هدية') + '</b> · <b>' + num(d.t2.at) + ' طوابع = ' + (d.t2.count > 1 ? 'هديتين' : 'هدية') + '</b>';
+    var win = pending(d).map(function (r) {
+      var n = r.count - r.claimed;
+      return '<div class="loy-win"><span class="ic"><svg viewBox="0 0 24 24"><use href="#dli-gift"/></svg></span><div><b>مبروك! ' + (n > 1 ? 'عندك هديتين' : 'عندك هدية') + ' مجانية</b><span>اختارها من السلة في طلبك الجاي</span></div></div>';
+    }).join('');
+    var hist = '';
+    if (claims && claims.length) {
+      var L = { pending: 'قيد التجهيز', delivered: 'تم التسليم', cancelled: 'ملغية' };
+      hist = '<div class="loy-hist">' + claims.slice(0, 5).map(function (c) { return '<div><span>🎁 ' + esc(c.gift_name) + '</span><span>' + esc(L[c.status] || c.status) + '</span></div>'; }).join('') + '</div>';
+    }
+    var completed = d.completed > 0 ? '<div class="loy-rule">✅ كمّلت ' + num(d.completed) + ' كارت وبدأت كارت جديد</div>' : '';
+    return '<div class="loy-card" id="dl-loy-card"><div class="loy-head"><img src="images/logo-mark.png" alt=""><div><div class="t">بطاقة الولاء</div><div class="s">كل طلب مُسلَّم بيضيف طابع سن</div></div></div>' +
+      win + stampsHtml(d) +
+      '<div class="loy-rule">' + num(d.stamps) + ' من ' + num(d.size) + ' طوابع · ' + (d.stamps < d.size ? 'فاضل ' + num(next.at - d.stamps) + ' للمكافأة الجاية' : '') + '</div>' +
+      '<div class="loy-rule">' + rule + '</div>' + completed + hist + '</div>';
+  }
+  /* account page */
+  function paintAccount(sb, user, slot) {
+    if (!slot || !sb || !user) return;
+    load(sb, user, true).then(function (d) {
+      if (!d || !slot.isConnected) return;
+      slot.innerHTML = cardHtml(d, null);
+      sb.from('loyalty_claims').select('gift_name,status,created_at').order('created_at', { ascending: false }).limit(5).then(function (r) {
+        if (r && r.data && r.data.length && slot.isConnected) slot.innerHTML = cardHtml(d, r.data);
+      }, function () {});
+    });
+  }
+  /* cart gift picker */
+  function key(r) { return r.card + ':' + r.tier; }
+  function giftBoxHtml(d, r) {
+    var gifts = giftsFor(d, r.tier), left = r.count - r.claimed, sel = picked[key(r)] || [];
+    var opts = gifts.map(function (g) {
+      var on = sel.indexOf(g.id) > -1;
+      return '<div class="g-opt' + (on ? ' sel' : '') + '">' + (g.image ? '<img src="' + esc(g.image) + '" alt="" loading="lazy" width="46" height="46">' : '<span class="dlbadge">' + ic('loyalty', 32) + '</span>') + '<span class="n">' + esc(g.name) + '</span><span class="p">0 ج.م</span><button type="button" data-gift="' + esc(g.id) + '" data-k="' + esc(key(r)) + '">' + (on ? 'تم الاختيار' : 'اختار') + '</button></div>';
+    }).join('');
+    return '<div class="gift-box"><h4>🎁 ' + (left > 1 ? 'اختار هديتين' : 'اختار هديتك') + ' (مجانًا)</h4><div class="sub">مكافأة ' + (r.tier === 1 ? num(d.t1.at) : num(d.t2.at)) + ' طوابع · تقدر تختار ' + num(left) + '</div>' + opts + '</div>';
+  }
+  function mountCart(sb, user, slot) {
+    if (!slot || !sb || !user) return;
+    load(sb, user).then(function (d) {
+      if (!d || !slot.isConnected) return;
+      var rs = pending(d).filter(function (r) { return giftsFor(d, r.tier).length; });
+      if (!rs.length) { slot.innerHTML = ''; return; }
+      slot.innerHTML = rs.map(function (r) { return giftBoxHtml(d, r); }).join('');
+      slot.querySelectorAll('[data-gift]').forEach(function (b) {
+        b.onclick = function () {
+          var k = b.dataset.k, id = b.dataset.gift, r = rs.filter(function (x) { return key(x) === k; })[0]; if (!r) return;
+          var arr = picked[k] || [], at = arr.indexOf(id), max = r.count - r.claimed;
+          if (at > -1) arr.splice(at, 1); else if (arr.length < max) arr.push(id); else if (max === 1) arr = [id];
+          picked[k] = arr;
+          mountCart(sb, user, slot);
+        };
+      });
+    });
+  }
+  function selection() {
+    if (!data) return [];
+    var out = [];
+    pending(data).forEach(function (r) {
+      var sel = picked[key(r)] || [], gifts = giftsFor(data, r.tier);
+      if (!sel.length) return;
+      out.push({ card: r.card, tier: r.tier, ids: sel.slice(0, r.count - r.claimed), names: sel.slice(0, r.count - r.claimed).map(function (id) { var g = gifts.filter(function (x) { return x.id === id; })[0]; return g ? g.name : ''; }).filter(Boolean) });
+    });
+    return out;
+  }
+  function notes() {
+    var s = selection();
+    if (!s.length) return '';
+    return '\n🎁 هدية الولاء: ' + s.map(function (x) { return x.names.join(' + ') + ' (كارت ' + x.card + '، مكافأة ' + (x.tier === 1 ? data.t1.at : data.t2.at) + ' طوابع)'; }).join(' | ');
+  }
+  function claimAll(sb, orderRef) {
+    var s = selection();
+    if (!s.length || !sb) return Promise.resolve(null);
+    var res = { ok: 0, fail: 0 };
+    return s.reduce(function (p, x) {
+      return p.then(function () {
+        return sb.rpc('claim_loyalty_gift', { p_card: x.card, p_tier: x.tier, p_gift_ids: x.ids, p_order: String(orderRef || '') }).then(function (r) { if (r && !r.error) res.ok++; else res.fail++; }, function () { res.fail++; });
+      });
+    }, Promise.resolve()).then(function () { picked = {}; data = null; return res; });
+  }
+  window.DLLoyalty = {
+    paintAccount: paintAccount, mountCart: mountCart, notes: notes, claimAll: claimAll,
+    reset: function () { data = null; picked = {}; }
+  };
+})();
