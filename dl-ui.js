@@ -371,7 +371,15 @@
   function wishList() {
     try { var v = JSON.parse(localStorage.getItem(WISH_KEY) || '[]'); return Array.isArray(v) ? v.filter(function (x) { return typeof x === 'string'; }) : []; } catch (e) { return []; }
   }
-  function wishSave(list) { try { localStorage.setItem(WISH_KEY, JSON.stringify(list)); } catch (e) {} paintWish(); }
+  function wishSave(list) {
+    var prev = wishList();
+    try { localStorage.setItem(WISH_KEY, JSON.stringify(list)); } catch (e) {}
+    if (window.DLStore && window.DLStore.recordWish) {
+      list.forEach(function (x) { if (prev.indexOf(x) < 0) window.DLStore.recordWish(x, true); });
+      prev.forEach(function (x) { if (list.indexOf(x) < 0) window.DLStore.recordWish(x, false); });
+    }
+    paintWish();
+  }
   function paintWish() {
     var n = wishList().length;
     $$('.dl-hbtn-n').forEach(function (b) { b.textContent = n ? String(n) : ''; b.classList.toggle('on', n > 0); });

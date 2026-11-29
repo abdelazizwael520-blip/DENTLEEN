@@ -773,6 +773,14 @@
     if (window.supabase && window.supabase.createClient) start();
     else { var s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2'; s.onload = start; document.head.appendChild(s); }
   }
-  window.DLStore = { addToCart: addToCart, showCart: showCart, showAccount: showAccount };
+  window.DLStore = { addToCart: addToCart, showCart: showCart, showAccount: showAccount,
+    recordWish: function (pid, wished) {
+      if (!sb) return;
+      try {
+        var id = localStorage.getItem('dl_alert_cart_id');
+        if (!id) { id = crypto.randomUUID(); localStorage.setItem('dl_alert_cart_id', id); }
+        sb.rpc('record_wishlist', { p_cart: id, p_product: pid, p_wished: !!wished }).then(function () {}, function () {});
+      } catch (e) {}
+    } };
   init();
 })();
