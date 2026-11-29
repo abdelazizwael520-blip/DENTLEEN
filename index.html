@@ -863,14 +863,8 @@ body{background:#071f35}.fixed{box-shadow:none!important}.product-card img{trans
 
     <!-- صفحة تفاصيل المنتج -->
     <div id="product-full-view" class="full-page-view p-4 md:p-10 overflow-y-auto">
-        <button onclick="window.showMainView()" class="fixed top-6 left-6 z-50 glass-panel text-white p-4 rounded-2xl hover:bg-teal-500/20 transition shadow-2xl flex items-center gap-2 border border-teal-500/30">
-            <i class="fas fa-arrow-right text-xl text-teal-300"></i>
-            <span class="text-xs font-bold hidden sm:inline">العودة للمنتجات</span>
-        </button>
-
-        <button type="button" id="dl-pp-acc" class="md:hidden fixed top-6 right-6 z-50 dl-mob-solo"><i class="fas fa-user"></i><span id="dl-pp-acc-t">دخول</span></button>
-
-        <div class="container mx-auto max-w-5xl mt-16 md:mt-12 mb-12">
+        <div class="container mx-auto max-w-5xl mt-2 md:mt-4 mb-12">
+            <a class="dl-crumb" href="javascript:void(0)" onclick="window.showMainView()">→ رجوع للمتجر</a>
             <div class="grid md:grid-cols-2 gap-10 items-start">
 
                 <div class="space-y-6">

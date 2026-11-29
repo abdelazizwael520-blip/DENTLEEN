@@ -603,7 +603,9 @@
     var pid2 = window.__curPid, d2 = pid2 && disc[pid2];
     if (!fp) return;
     var existing = document.getElementById('dl-fp-disc');
-    if (!d2) { if (existing) existing.remove(); if (fp.dataset.orig) { fp.textContent = fp.dataset.orig; delete fp.dataset.orig; } return; }
+    var ip = document.querySelector('#product-full-view .space-y-6 > .glass-panel');
+    var cb = ip ? ip.querySelector('.dl-fp-corbadge') : null;
+    if (!d2) { if (existing) existing.remove(); if (cb) cb.remove(); if (fp.dataset.orig) { fp.textContent = fp.dataset.orig; delete fp.dataset.orig; } return; }
     if (!fp.dataset.orig) fp.dataset.orig = fp.textContent;
     var want = money2(d2.price) + ' ج.م <s class="dl-old">' + money2(d2.old) + ' ج.م</s>';
     if (fp.innerHTML !== want) fp.innerHTML = want;
@@ -615,6 +617,12 @@
         (d2.ends ? ' <span class="dl-fp-timer" data-ends="' + esc(d2.ends) + '"></span>' : '');
       fp.parentNode.insertBefore(existing, fp.nextSibling);
     }
+    if (ip && !cb) {
+      cb = document.createElement('span');
+      cb.className = 'dl-fp-corbadge';
+      ip.appendChild(cb);
+    }
+    if (cb) cb.textContent = '-' + d2.pct + '%';
   }
   function tickOffers() {
     var store = document.getElementById('dl-offers');
