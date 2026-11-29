@@ -79,12 +79,11 @@ html[data-theme="light"] .dl-theme .fa-moon{display:inline-block}
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 ::view-transition-new(root){animation:dlThemeReveal .55s cubic-bezier(.4,0,.2,1)}
 @keyframes dlThemeReveal{from{clip-path:circle(0 at var(--dl-tx,50%) var(--dl-ty,0))}to{clip-path:circle(var(--dl-r,140vmax) at var(--dl-tx,50%) var(--dl-ty,0))}}
-/* fallback: gentle cross-fade of colours */
-html.dl-theme-anim,html.dl-theme-anim body,html.dl-theme-anim .glass-panel,html.dl-theme-anim .glass-header,
-html.dl-theme-anim .product-card,html.dl-theme-anim section,html.dl-theme-anim header,html.dl-theme-anim footer,
-html.dl-theme-anim .dl-panel,html.dl-theme-anim .dl-in,html.dl-theme-anim .dl-btn,html.dl-theme-anim .dl-feats{
-  transition:background-color .45s ease,background .45s ease,color .45s ease,border-color .45s ease,box-shadow .45s ease!important;
+/* fallback: gentle cross-fade of colours (works on every browser, incl. Android Chrome) */
+html.dl-theme-anim,html.dl-theme-anim *,html.dl-theme-anim *::before,html.dl-theme-anim *::after{
+  transition:background-color .5s ease,border-color .5s ease,color .5s ease,box-shadow .5s ease,fill .5s ease,background .5s ease!important;
 }
+html.dl-theme-anim .dl-hero,html.dl-theme-anim body{transition-property:background,color!important}
 
 /* ============ 5. motion ============ */
 html[data-motion="on"]{scroll-behavior:smooth!important}

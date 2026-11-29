@@ -44,7 +44,7 @@
     }
     html.classList.add('dl-theme-anim');
     apply();
-    setTimeout(function () { html.classList.remove('dl-theme-anim'); }, 560);
+    setTimeout(function () { html.classList.remove('dl-theme-anim'); }, 620);
   }
   function iconBtn(cls, html_, label, handler) {
     var b = document.createElement('button');
