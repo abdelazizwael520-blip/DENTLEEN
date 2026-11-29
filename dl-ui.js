@@ -151,9 +151,8 @@
       el.style.setProperty('--rd', Math.min(i || 0, 6) * 0.06 + 's');
     }
     $$('#products > div.flex').forEach(function (e) { mark(e, 0); });
-    $$('#feedback-section .text-center, #faq .text-center').forEach(function (e) { mark(e, 0); });
+    $$('#feedback-section .text-center').forEach(function (e) { mark(e, 0); });
     $$('#feedback-section .grid > *').forEach(function (e, i) { mark(e, i); });
-    $$('.faq-item').forEach(function (e, i) { mark(e, i); });
     $$('#contact-us a').forEach(function (e, i) { mark(e, i); });
     $$('#dl-offers > *').forEach(function (e, i) { mark(e, i); });
     $$('#products-grid > .product-card').forEach(function (e, i) { e.style.setProperty('--rd', (i % 4) * 0.05 + 's'); });

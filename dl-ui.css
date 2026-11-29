@@ -480,34 +480,6 @@ html[data-theme="light"] #dl-cart [data-rm],html[data-theme="light"] #dl-cart-bo
   font-size:11px;font-weight:900;padding:3px 10px;border-radius:999px;box-shadow:0 6px 14px rgba(11,53,86,.3);line-height:1.6}
 .dl-best.static{position:static;display:inline-block;margin-bottom:8px}
 
-/* ============ 19. mascot helper ============ */
-#dl-mascot{position:fixed;bottom:88px;inset-inline-start:10px;z-index:7000;pointer-events:none;display:flex;flex-direction:column;align-items:flex-end;gap:0;
-  transform:translateY(26px);opacity:0;transition:transform .5s cubic-bezier(.2,1.25,.4,1),opacity .4s ease}
-#dl-mascot.show{transform:none;opacity:1}
-#dl-mascot.bye{transform:translateY(20px);opacity:0}
-#dl-mascot .dl-mas-bubble{pointer-events:auto;position:relative;background:linear-gradient(160deg,#0b3556,#10456e);color:#fff;border:1px solid rgba(150,200,240,.25);
-  border-radius:18px;padding:14px 14px 12px;max-width:250px;box-shadow:0 18px 40px rgba(4,20,35,.5);margin-bottom:10px}
-#dl-mascot .dl-mas-bubble:after{content:"";position:absolute;bottom:-7px;inset-inline-end:34px;width:14px;height:14px;background:#0d3d61;transform:rotate(45deg);border-radius:3px}
-html[data-theme="light"] #dl-mascot .dl-mas-bubble{background:linear-gradient(160deg,#ffffff,#eef5fc);color:#0b2f4d;border-color:#d5e4f0}
-html[data-theme="light"] #dl-mascot .dl-mas-bubble:after{background:#f2f8fd}
-#dl-mascot .dl-mas-txt{font-size:14px;font-weight:700;line-height:1.8}
-#dl-mascot .dl-mas-btns{display:flex;flex-direction:column;gap:8px;margin-top:10px}
-#dl-mascot .dl-mas-btns button{border-radius:999px;padding:9px 14px;font-weight:800;font-size:13px;cursor:pointer;transition:transform .15s ease,background .2s}
-#dl-mascot .dl-mas-btns button:active{transform:scale(.96)}
-#dl-mascot .dl-mas-yes{background:linear-gradient(90deg,#2dd4bf,#38bdf8);color:#04202e;border:0}
-#dl-mascot .dl-mas-no{background:transparent;color:inherit;border:1px solid rgba(150,200,240,.4)}
-html[data-theme="light"] #dl-mascot .dl-mas-no{border-color:#c4d8ea;color:#0b3556}
-#dl-mascot .dl-mas-x{position:absolute;top:6px;inset-inline-end:8px;background:none;border:0;color:inherit;opacity:.7;font-size:16px;cursor:pointer;padding:2px 6px}
-@media (hover:hover) and (pointer:fine){#dl-mascot .dl-mas-x:hover{opacity:1}}
-#dl-mascot .dl-mas-char{pointer-events:none;margin-top:-4px;filter:drop-shadow(0 10px 16px rgba(4,20,35,.45))}
-#dl-mascot.show .dl-mas-char{animation:dlMasBob 3s ease-in-out .6s infinite alternate}
-#dl-mascot.show .dl-mas-hand{transform-origin:96px 78px;animation:dlMasWave 1.6s ease-in-out .6s infinite}
-@keyframes dlMasBob{from{transform:translateY(0)}to{transform:translateY(-6px)}}
-@keyframes dlMasWave{0%,100%{transform:rotate(0)}50%{transform:rotate(-22deg)}}
-html[data-theme="light"] #dl-mascot .dl-mas-char{filter:drop-shadow(0 10px 16px rgba(11,53,86,.25))}
-
-.dl-ocard:active{transform:scale(.97)}
-
 /* ============ 20. splash-matched flash loader ============ */
 #dl-load .dl-load-in{display:grid;justify-items:center;gap:20px;animation:dlLoadIn .55s cubic-bezier(.16,1,.3,1) both}
 #dl-load img{width:min(230px,58vw)}
