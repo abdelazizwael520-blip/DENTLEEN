@@ -1333,10 +1333,15 @@ window.dlImageAttrs=function(src){if(!/^images\/[a-z0-9-]+\.jpg$/.test(src))retu
             });
 
             // فتح منتج من رابط مباشر (#product-p5 مثلاً)
+            /* never auto-open the product overlay except for an explicit product link with data ready */
+            const fpv = document.getElementById('product-full-view');
             const hashMatch = window.__dlInitialProduct ? [null, window.__dlInitialProduct] : window.location.hash.match(/^#product-(.+)$/);
-            if (hashMatch) {
-                const target = PRODUCTS_DATA.find(p => p.id === hashMatch[1]);
-                if (target) window.openProductPage(target.id);
+            const srcData = typeof PRODUCTS_DATA !== 'undefined' ? PRODUCTS_DATA : (window.DL_PRODUCTS_FB || []);
+            if (hashMatch && srcData.some(p => p.id === hashMatch[1] || (hashMatch[1] === 'p2' && p.id === 'p1'))) {
+                window.openProductPage(hashMatch[1]);
+            } else if (fpv) {
+                fpv.classList.remove('active');
+                document.body.style.overflow = '';
             }
         });
     </script>
@@ -1405,6 +1410,35 @@ window.dlImageAttrs=function(src){if(!/^images\/[a-z0-9-]+\.jpg$/.test(src))retu
                 tile.appendChild(im); box.appendChild(tile);
             });
         })();
+</script>
+<script>
+/* independent overlay failsafe: close/back always works, zero dependencies */
+(function(){
+  function fpv(){return document.getElementById('product-full-view');}
+  function closeFp(){
+    var v=fpv(); if(!v||!v.classList.contains('active'))return;
+    v.classList.remove('active');
+    document.body.style.overflow='';
+    try{ if(/^#product-/.test(location.hash)) history.replaceState(null,'',location.pathname+location.search); }catch(e){}
+  }
+  document.addEventListener('click',function(e){
+    var v=fpv(); if(!v||!v.classList.contains('active'))return;
+    var t=e.target;
+    if(t&&t.closest&&t.closest('#product-full-view .dl-crumb')){ e.preventDefault(); closeFp(); }
+  },true);
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'||e.keyCode===27) closeFp(); });
+  window.addEventListener('hashchange',function(){ if(!/^#product-/.test(location.hash)) closeFp(); });
+  /* if it ever opens with no data, it closes itself */
+  var tries=0;
+  (function chk(){
+    var v=fpv();
+    if(v&&v.classList.contains('active')){
+      var t=document.getElementById('fp-title');
+      if(t&&!t.textContent.replace(/\s+/g,'')) closeFp();
+    }
+    if(++tries<8) setTimeout(chk,1500);
+  })();
+})();
 </script>
     <script src="dl-products-fallback.js?v=20261129e"></script>
     <script src="supabase-config.js?v=20261129b"></script>
