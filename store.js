@@ -36,6 +36,24 @@
   async function syncAlertCart(){
     if(!sb)return;try{var id=localStorage.getItem('dl_alert_cart_id');if(!id){if(!cart.length)return;id=crypto.randomUUID();localStorage.setItem('dl_alert_cart_id',id);}await sb.rpc('sync_alert_cart',{p_cart:id,p_items:cart.map(function(x){return {id:x.id,qty:x.qty};}),p_governorate:($('#o-gov')||{}).value||localStorage.getItem('dl_cart_gov')||'',p_points:$('#o-pts')?ptsVal():Number(localStorage.getItem('dl_cart_points')||0)});}catch(e){}
   }
+  /* ---------- التقاط تليفون الضيف لتنبيهات السلة المتروكة ---------- */
+  var followTimer=null,lastFollowKey='';
+  function queueGuestFollowup(){if(!sb)return;clearTimeout(followTimer);followTimer=setTimeout(syncGuestFollowup,1200);}
+  async function syncGuestFollowup(){
+    if(!sb)return;try{
+      var phEl=$('#o-phone');if(!phEl)return;
+      var ph=phEl.value.trim();if(!/^[0-9+\s-]{8,20}$/.test(ph))return;
+      if(!cart.length)return;
+      var id=localStorage.getItem('dl_alert_cart_id');if(!id){id=crypto.randomUUID();localStorage.setItem('dl_alert_cart_id',id);}
+      var nm=(($('#o-name')||{}).value||'').trim();
+      var key=id+'|'+ph+'|'+nm;if(key===lastFollowKey)return;lastFollowKey=key;
+      await syncAlertCart();
+      await sb.rpc('set_cart_followup',{p_cart:id,p_consent:true,p_phone:ph,p_name:nm});
+    }catch(e){}
+  }
+  document.addEventListener('input',function(e){var t=e.target;if(t&&(t.id==='o-phone'||t.id==='o-name'))queueGuestFollowup();});
+  document.addEventListener('blur',function(e){var t=e&&e.target;if(t&&t.id==='o-phone')queueGuestFollowup();},true);
+
   function prod(id) { return PRODUCTS_DATA.find(function (p) { return p.id === id; }); }
   function cleanCart() { cart = cart.filter(function (c) { return prod(c.id) && c.qty > 0; }); }
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -241,7 +259,7 @@
     $('#o-back').onclick = function () { if(!window.DLNav||!DLNav.back())showCart(); };
     var lg2 = $('#o-login2'); if (lg2) lg2.onclick = function () { closeOv('dl-cart'); showAccount('up'); };
     var lg = $('#o-login'); if (lg) lg.onclick = function () { closeOv('dl-cart'); showAccount(); };
-      $('#o-coupon').oninput=updSum;$('#o-send').onclick = submitOrder; $('#o-gov').onchange = updSum;
+      $('#o-coupon').oninput=updSum;$('#o-send').onclick = submitOrder; $('#o-gov').onchange = updSum; queueGuestFollowup();
     var pin = $('#o-pts');
     if (pin) {
       pin.oninput = updSum; $('#o-all').onclick = function () { var btn = $('#o-all'), on = btn.dataset.on !== '1'; btn.dataset.on = on ? '1' : '0'; pin.value = on ? maxPts() : 0; btn.classList.toggle('alt', !on); btn.style.background = on ? 'linear-gradient(90deg,#2dd4bf,#38bdf8)' : ''; btn.style.color = on ? '#04202e' : ''; btn.textContent = on ? tr('✓ تم استخدام نقاطك: خصم ', '✓ Points applied: ') + fmt(maxPts() * pval) + tr(' ج.م (اضغط للإلغاء)', ' EGP off (tap to cancel)') : tr('استخدم نقاطي = خصم ', 'Use my points = ') + fmt(maxPts() * pval) + tr(' ج.م', ' EGP off'); updSum(); };
