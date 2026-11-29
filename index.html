@@ -62,7 +62,7 @@
 
     <!-- ======================================================= -->
 
-    <link rel="stylesheet" href="/site-utilities.css">
+    <link rel="stylesheet" href="/site-utilities.css?v=20261129a">
 
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -71,7 +71,7 @@
 
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="preconnect" href="https://connect.facebook.net" crossorigin>
-    <link rel="stylesheet" href="/vendor/fa/fa-subset.css">
+    <link rel="stylesheet" href="/vendor/fa/fa-subset.css?v=20261129a">
 
     <style>
         html { scroll-behavior: smooth; }
@@ -176,7 +176,9 @@
         .full-page-view.active { transform: translateX(0); }
 
         /* الظهور عند التمرير */
-        .reveal-on-scroll { opacity: 1; transform: none; }
+        .reveal-on-scroll { opacity: 0; transform: translateY(35px); transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+        .reveal-on-scroll.is-visible { opacity: 1; transform: translateY(0); }
+        #products-grid.dl-revealed .reveal-on-scroll, #dl-offers.dl-revealed .dl-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
 
 
         /* شاشة التحميل */
@@ -219,7 +221,7 @@
         .product-img-wrap img{width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.16,1,.3,1)}
 @media (hover:hover) and (pointer:fine){.product-card:hover .product-img-wrap img{transform:scale(1.06)}}
         .product-img-wrap img.legacy{object-fit:contain;padding:12%;}
-        .reveal-on-scroll{transform:none;transition:none}
+        .reveal-on-scroll{transform:translateY(24px);transition:opacity .7s ease,transform .7s cubic-bezier(.16,1,.3,1)}
         #fp-image{border-radius:1rem}
         @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
     .btn-pulse{color:#071f35}.glass-header img.logo-mark{filter:drop-shadow(0 2px 8px rgba(0,0,0,.35))}
@@ -254,7 +256,7 @@
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"منتجات DentLeen لمستلزمات طب الأسنان","numberOfItems":15,"itemListElement":[{"@type":"ListItem","position":1,"item":{"@type":"Product","name":"باكدج DentLeen","brand":{"@type":"Brand","name":"DentLeen"},"image":"https://dentleen.vercel.app/images/package.jpg","url":"https://dentleen.vercel.app/products/p15.html"}},{"@type":"ListItem","position":2,"item":{"@type":"Product","name":"SDF 1ml","brand":{"@type":"Brand","name":"DentLeen"},"image":"https://dentleen.vercel.app/images/sdf-1ml.jpg","url":"https://dentleen.vercel.app/products/p1.html"}},{"@type":"ListItem","position":3,"item":{"@type":"Product","name":"SDF 4ml","brand":{"@type":"Brand","name":"DentLeen"},"image":"https://dentleen.vercel.app/images/sdf-4ml.jpg","url":"https://dentleen.vercel.app/products/p2.html"}},{"@type":"ListItem","position":4,"item":{"@type":"Product","name":"Caries Detector Dye - أزرق","brand":{"@type":"Brand","name":"DentLeen"},"image":"https://dentleen.vercel.app/images/cdd-blue.jpg","url":"https://dentleen.vercel.app/products/p3.html"}},{"@type":"ListItem","position":5,"item":{"@type":"Product","name":"Caries Detector Dye - أحمر جيل","brand":{"@type":"Brand","name":"DentLeen"},"image":"https://dentleen.vercel.app/images/cdd-red.jpg","url":"https://dentleen.vercel.app/products/p4.html"}},{"@type":"ListItem","position":6,"item":{"@type":"Product","name":"MTA Putty 0.25 gm","brand":{"@type":"Brand","name":"DentLeen"},"image":"https://dentleen.vercel.app/images/mta-putty.jpg","url":"https://dentleen.vercel.app/products/p5.html"}},{"@type":"ListItem","position":7,"item":{"@type":"Product","name":"Etch 5 gm","brand":{"@type":"Brand","name":"DentLeen"},"image":"https://dentleen.vercel.app/images/etch-37.jpg","url":"https://dentleen.vercel.app/products/p6.html"}},{"@type":"ListItem","position":8,"item":{"@type":"Product","name":"EDTA 5 gm","brand":{"@type":"Brand","name":"DentLeen"},"image":"https://dentleen.vercel.app/images/edta.jpg","url":"https://dentleen.vercel.app/products/p7.html"}},{"@type":"ListItem","position":9,"item":{"@type":"Product","name":"Porcelain Acid Etch 4 gm","brand":{"@type":"Brand","name":"DentLeen"},"image":"https://dentleen.vercel.app/images/porcelain-etch.jpg","url":"https://dentleen.vercel.app/products/p8.html"}},{"@type":"ListItem","position":10,"item":{"@type":"Product","name":"D-Seal 20 gm","brand":{"@type":"Brand","name":"DentLeen"},"image":"https://dentleen.vercel.app/images/dseal-20.jpg","url":"https://dentleen.vercel.app/products/p9.html"}},{"@type":"ListItem","position":11,"item":{"@type":"Product","name":"D-Seal 4 gm","brand":{"@type":"Brand","name":"DentLeen"},"image":"https://dentleen.vercel.app/images/dseal-4.jpg","url":"https://dentleen.vercel.app/products/p10.html"}},{"@type":"ListItem","position":12,"item":{"@type":"Product","name":"D-Seal 12 gm اوتوميكس","brand":{"@type":"Brand","name":"DentLeen"},"image":"https://dentleen.vercel.app/images/dseal-12.jpg","url":"https://dentleen.vercel.app/products/p11.html"}},{"@type":"ListItem","position":13,"item":{"@type":"Product","name":"Hemostatic سائل","brand":{"@type":"Brand","name":"DentLeen"},"image":"https://dentleen.vercel.app/images/bleed-off.jpg","url":"https://dentleen.vercel.app/products/p12.html"}},{"@type":"ListItem","position":14,"item":{"@type":"Product","name":"Hemostatic Gel","brand":{"@type":"Brand","name":"DentLeen"},"image":"https://dentleen.vercel.app/images/hemostatic-gel.jpg","url":"https://dentleen.vercel.app/products/p13.html"}},{"@type":"ListItem","position":15,"item":{"@type":"Product","name":"Spotaway","brand":{"@type":"Brand","name":"DentLeen"},"image":"https://dentleen.vercel.app/images/spotaway.jpg","url":"https://dentleen.vercel.app/products/p14.html"}}]}</script>
 <noscript><style>.reveal-on-scroll{opacity:1!important;transform:none!important}</style></noscript>
-<style>@media(max-width:767px){html{scroll-behavior:auto}.glass-header,.glass-panel,.modal-overlay,[class*="backdrop-blur"]{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.animate-float-slow,.animate-float-fast,.shimmer-text,.dl-tile{animation:none!important}.reveal-on-scroll{opacity:1;transform:none;transition:none}.product-card{transition:transform .15s ease!important;transition-delay:0s!important}}</style>
+<style>@media(max-width:767px){html{scroll-behavior:auto}.glass-header,.glass-panel,.modal-overlay,[class*="backdrop-blur"]{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.animate-float-slow,.animate-float-fast,.shimmer-text,.dl-tile{animation:none!important}.product-card{transition:transform .15s ease!important;transition-delay:0s!important}}</style>
 <style>@media(max-width:767px),(hover:none),(prefers-reduced-motion:reduce){
 .product-card{will-change:auto!important;contain:layout paint;content-visibility:auto;contain-intrinsic-size:auto 360px;box-shadow:none!important;transition:none!important;transform:none!important}
 .product-card::after{display:none}.product-card img{transition:none!important}.glass-panel{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
@@ -274,8 +276,8 @@ body{background:#071f35}.fixed{box-shadow:none!important}.product-card img{trans
 #fp-video-container{min-height:160px}#fp-reviews-container{min-height:100px}
 }</style><meta name="google-site-verification" content="J8m_vku71yDyEYEHYHsQ-5wkvKYbZQKBE7TpDI-TPM4" />
 <script>/* theme before first paint */try{var dt=localStorage.getItem("dl_theme");if(dt!=="light"&&dt!=="dark")dt="dark";document.documentElement.setAttribute("data-theme",dt);}catch(e){document.documentElement.setAttribute("data-theme","dark");}</script>
-<link rel="stylesheet" href="/dl-ui.css">
-    <link rel="stylesheet" href="/dl-loader.css">
+<link rel="stylesheet" href="/dl-ui.css?v=20261129a">
+    <link rel="stylesheet" href="/dl-loader.css?v=20261129a">
 </head>
 <body class="text-slate-100">
 <div id="dl-splash" aria-hidden="true"><div class="dl-sp-in"><img class="dl-sp-logo dl-sp-dark" src="images/logo-white.png" alt=""><img class="dl-sp-logo dl-sp-light" src="logo.jpg" alt=""><i class="dl-sp-bar"></i></div></div>
@@ -392,7 +394,7 @@ body{background:#071f35}.fixed{box-shadow:none!important}.product-card img{trans
             </div>
 
             <div id="products-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-8">
-                <div class="product-card rounded-xl md:rounded-3xl overflow-hidden cursor-pointer group relative flex flex-col justify-between" onclick="window.openProductPage('p15')">
+                <div class="product-card rounded-xl md:rounded-3xl overflow-hidden cursor-pointer group reveal-on-scroll relative flex flex-col justify-between" onclick="window.openProductPage('p15')">
                     <div class="product-img-wrap relative">
                         <span class="absolute top-2 right-2 z-20 bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 text-[9px] md:text-[10px] font-black px-2 py-0.5 md:py-1 rounded-full shadow-lg">جديد</span>
 
@@ -417,7 +419,7 @@ body{background:#071f35}.fixed{box-shadow:none!important}.product-card img{trans
                         </div>
                     </div>
                 </div>
-                <div class="product-card rounded-xl md:rounded-3xl overflow-hidden cursor-pointer group relative flex flex-col justify-between" onclick="window.openProductPage('p1')">
+                <div class="product-card rounded-xl md:rounded-3xl overflow-hidden cursor-pointer group reveal-on-scroll relative flex flex-col justify-between" onclick="window.openProductPage('p1')">
                     <div class="product-img-wrap relative">
 
 
@@ -442,7 +444,7 @@ body{background:#071f35}.fixed{box-shadow:none!important}.product-card img{trans
                         </div>
                     </div>
                 </div>
-                <div class="product-card rounded-xl md:rounded-3xl overflow-hidden cursor-pointer group relative flex flex-col justify-between" onclick="window.openProductPage('p3')">
+                <div class="product-card rounded-xl md:rounded-3xl overflow-hidden cursor-pointer group reveal-on-scroll relative flex flex-col justify-between" onclick="window.openProductPage('p3')">
                     <div class="product-img-wrap relative">
 
 
@@ -467,7 +469,7 @@ body{background:#071f35}.fixed{box-shadow:none!important}.product-card img{trans
                         </div>
                     </div>
                 </div>
-                <div class="product-card rounded-xl md:rounded-3xl overflow-hidden cursor-pointer group relative flex flex-col justify-between" onclick="window.openProductPage('p4')">
+                <div class="product-card rounded-xl md:rounded-3xl overflow-hidden cursor-pointer group reveal-on-scroll relative flex flex-col justify-between" onclick="window.openProductPage('p4')">
                     <div class="product-img-wrap relative">
 
 
@@ -492,7 +494,7 @@ body{background:#071f35}.fixed{box-shadow:none!important}.product-card img{trans
                         </div>
                     </div>
                 </div>
-                <div class="product-card rounded-xl md:rounded-3xl overflow-hidden cursor-pointer group relative flex flex-col justify-between" onclick="window.openProductPage('p5')">
+                <div class="product-card rounded-xl md:rounded-3xl overflow-hidden cursor-pointer group reveal-on-scroll relative flex flex-col justify-between" onclick="window.openProductPage('p5')">
                     <div class="product-img-wrap relative">
                         <span class="absolute top-2 right-2 z-20 bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 text-[9px] md:text-[10px] font-black px-2 py-0.5 md:py-1 rounded-full shadow-lg">جديد</span>
 
@@ -517,7 +519,7 @@ body{background:#071f35}.fixed{box-shadow:none!important}.product-card img{trans
                         </div>
                     </div>
                 </div>
-                <div class="product-card rounded-xl md:rounded-3xl overflow-hidden cursor-pointer group relative flex flex-col justify-between" onclick="window.openProductPage('p6')">
+                <div class="product-card rounded-xl md:rounded-3xl overflow-hidden cursor-pointer group reveal-on-scroll relative flex flex-col justify-between" onclick="window.openProductPage('p6')">
                     <div class="product-img-wrap relative">
 
 
@@ -542,7 +544,7 @@ body{background:#071f35}.fixed{box-shadow:none!important}.product-card img{trans
                         </div>
                     </div>
                 </div>
-                <div class="product-card rounded-xl md:rounded-3xl overflow-hidden cursor-pointer group relative flex flex-col justify-between" onclick="window.openProductPage('p7')">
+                <div class="product-card rounded-xl md:rounded-3xl overflow-hidden cursor-pointer group reveal-on-scroll relative flex flex-col justify-between" onclick="window.openProductPage('p7')">
                     <div class="product-img-wrap relative">
 
 
@@ -567,7 +569,7 @@ body{background:#071f35}.fixed{box-shadow:none!important}.product-card img{trans
                         </div>
                     </div>
                 </div>
-                <div class="product-card rounded-xl md:rounded-3xl overflow-hidden cursor-pointer group relative flex flex-col justify-between" onclick="window.openProductPage('p8')">
+                <div class="product-card rounded-xl md:rounded-3xl overflow-hidden cursor-pointer group reveal-on-scroll relative flex flex-col justify-between" onclick="window.openProductPage('p8')">
                     <div class="product-img-wrap relative">
 
 
@@ -592,7 +594,7 @@ body{background:#071f35}.fixed{box-shadow:none!important}.product-card img{trans
                         </div>
                     </div>
                 </div>
-                <div class="product-card rounded-xl md:rounded-3xl overflow-hidden cursor-pointer group relative flex flex-col justify-between" onclick="window.openProductPage('p9')">
+                <div class="product-card rounded-xl md:rounded-3xl overflow-hidden cursor-pointer group reveal-on-scroll relative flex flex-col justify-between" onclick="window.openProductPage('p9')">
                     <div class="product-img-wrap relative">
 
 
@@ -617,7 +619,7 @@ body{background:#071f35}.fixed{box-shadow:none!important}.product-card img{trans
                         </div>
                     </div>
                 </div>
-                <div class="product-card rounded-xl md:rounded-3xl overflow-hidden cursor-pointer group relative flex flex-col justify-between" onclick="window.openProductPage('p10')">
+                <div class="product-card rounded-xl md:rounded-3xl overflow-hidden cursor-pointer group reveal-on-scroll relative flex flex-col justify-between" onclick="window.openProductPage('p10')">
                     <div class="product-img-wrap relative">
 
 
@@ -642,7 +644,7 @@ body{background:#071f35}.fixed{box-shadow:none!important}.product-card img{trans
                         </div>
                     </div>
                 </div>
-                <div class="product-card rounded-xl md:rounded-3xl overflow-hidden cursor-pointer group relative flex flex-col justify-between" onclick="window.openProductPage('p11')">
+                <div class="product-card rounded-xl md:rounded-3xl overflow-hidden cursor-pointer group reveal-on-scroll relative flex flex-col justify-between" onclick="window.openProductPage('p11')">
                     <div class="product-img-wrap relative">
 
 
@@ -667,7 +669,7 @@ body{background:#071f35}.fixed{box-shadow:none!important}.product-card img{trans
                         </div>
                     </div>
                 </div>
-                <div class="product-card rounded-xl md:rounded-3xl overflow-hidden cursor-pointer group relative flex flex-col justify-between" onclick="window.openProductPage('p12')">
+                <div class="product-card rounded-xl md:rounded-3xl overflow-hidden cursor-pointer group reveal-on-scroll relative flex flex-col justify-between" onclick="window.openProductPage('p12')">
                     <div class="product-img-wrap relative">
 
 
@@ -692,7 +694,7 @@ body{background:#071f35}.fixed{box-shadow:none!important}.product-card img{trans
                         </div>
                     </div>
                 </div>
-                <div class="product-card rounded-xl md:rounded-3xl overflow-hidden cursor-pointer group relative flex flex-col justify-between" onclick="window.openProductPage('p13')">
+                <div class="product-card rounded-xl md:rounded-3xl overflow-hidden cursor-pointer group reveal-on-scroll relative flex flex-col justify-between" onclick="window.openProductPage('p13')">
                     <div class="product-img-wrap relative">
 
 
@@ -717,7 +719,7 @@ body{background:#071f35}.fixed{box-shadow:none!important}.product-card img{trans
                         </div>
                     </div>
                 </div>
-                <div class="product-card rounded-xl md:rounded-3xl overflow-hidden cursor-pointer group relative flex flex-col justify-between" onclick="window.openProductPage('p14')">
+                <div class="product-card rounded-xl md:rounded-3xl overflow-hidden cursor-pointer group reveal-on-scroll relative flex flex-col justify-between" onclick="window.openProductPage('p14')">
                     <div class="product-img-wrap relative">
 
 
@@ -1264,7 +1266,7 @@ body{background:#071f35}.fixed{box-shadow:none!important}.product-card img{trans
                 ? '<span class="absolute top-2 left-2 z-20 bg-slate-950/70 text-sky-300 text-[9px] md:text-[10px] font-bold px-2 py-0.5 md:py-1 rounded-full border border-sky-500/40 flex items-center gap-1"><i class="fas fa-play text-[7px]"></i> فيديو</span>'
                 : '';
             return `
-                <div class="product-card rounded-xl md:rounded-3xl overflow-hidden cursor-pointer group relative flex flex-col justify-between" onclick="window.openProductPage('${p.id}')">
+                <div class="product-card rounded-xl md:rounded-3xl overflow-hidden cursor-pointer group reveal-on-scroll relative flex flex-col justify-between" onclick="window.openProductPage('${p.id}')">
                     <div class="product-img-wrap relative">
                         ${newBadge}
                         ${soldOut}
@@ -1402,11 +1404,11 @@ window.dlImageAttrs=function(src){if(!/^images\/[a-z0-9-]+\.jpg$/.test(src))retu
             });
         })();
 </script>
-    <script src="supabase-config.js"></script>
-    <script src="navigation.js"></script>
-    <script src="store.js"></script>
-<script src="motion.js" defer></script>
-<script src="dl-ui.js" defer></script>
-<script src="dl-i18n.js" defer></script>
+    <script src="supabase-config.js?v=20261129a"></script>
+    <script src="navigation.js?v=20261129a"></script>
+    <script src="store.js?v=20261129a"></script>
+<script src="motion.js?v=20261129a" defer></script>
+<script src="dl-ui.js?v=20261129a" defer></script>
+<script src="dl-i18n.js?v=20261129a" defer></script>
 </body>
 </html>

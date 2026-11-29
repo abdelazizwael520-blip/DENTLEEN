@@ -244,7 +244,7 @@
       $('#o-coupon').oninput=updSum;$('#o-send').onclick = submitOrder; $('#o-gov').onchange = updSum;
     var pin = $('#o-pts');
     if (pin) {
-      pin.oninput = updSum; $('#o-all').onclick = function () { var btn = $('#o-all'), on = btn.dataset.on !== '1'; btn.dataset.on = on ? '1' : '0'; pin.value = on ? maxPts() : 0; btn.classList.toggle('alt', !on); btn.style.background = on ? 'linear-gradient(90deg,#2dd4bf,#38bdf8)' : ''; btn.style.color = on ? '#04202e' : ''; btn.textContent = on ? '✓ تم استخدام نقاطك: خصم ' + fmt(maxPts() * pval) + ' ج.م (اضغط للإلغاء)' : 'استخدم نقاطي = خصم ' + fmt(maxPts() * pval) + ' ج.م'; updSum(); };
+      pin.oninput = updSum; $('#o-all').onclick = function () { var btn = $('#o-all'), on = btn.dataset.on !== '1'; btn.dataset.on = on ? '1' : '0'; pin.value = on ? maxPts() : 0; btn.classList.toggle('alt', !on); btn.style.background = on ? 'linear-gradient(90deg,#2dd4bf,#38bdf8)' : ''; btn.style.color = on ? '#04202e' : ''; btn.textContent = on ? tr('✓ تم استخدام نقاطك: خصم ', '✓ Points applied: ') + fmt(maxPts() * pval) + tr(' ج.م (اضغط للإلغاء)', ' EGP off (tap to cancel)') : tr('استخدم نقاطي = خصم ', 'Use my points = ') + fmt(maxPts() * pval) + tr(' ج.م', ' EGP off'); updSum(); };
     }
       updSum();
       if(sb)loadSettings().then(updSum);
@@ -253,14 +253,15 @@
     if(sb)loadSettings().then(updSum);
     if (user && sb && !balLoaded) fetchBalance().then(function () { if ($('#o-name')) showCheckoutKeep(); });
   }
+  function tr(ar, en) { return (window.DLLang && window.DLLang.lang && window.DLLang.lang() === 'en') ? en : ar; }
   function maxPts() { return Math.max(0, Math.min(balance, Math.floor(cartTotal() / pval))); }
   function pointsBox() {
-    var rate = per100 + ' نقطة لكل 100 ج.م';
+    var rate = tr(per100 + ' نقطة لكل 100 ج.م', per100 + ' points per 100 EGP');
     if (!sb) return '';
-    if (!user) return '<div style="border:1px dashed rgba(251,191,36,.6);border-radius:14px;padding:10px;margin:4px 0 10px;color:#fde68a;font-weight:800;font-size:13px;line-height:1.7">🎁 سجّل بالإيميل وأكّد إيميلك وتابع طلباتك واجمع نقاط: هدية التسجيل الحالية ' + fmt(welcomePts) + ' نقطة هدية (= ' + fmt(welcomePts * pval) + ' ج.م خصم)، وكمان ' + rate + ' بعد تسليم الطلب. تقدر تكمل كزائر عادي. <a href="javascript:void(0)" id="o-login2" style="color:#5eead4;text-decoration:underline">سجّل دلوقتي</a></div>';
+    if (!user) return '<div style="border:1px dashed rgba(251,191,36,.6);border-radius:14px;padding:10px;margin:4px 0 10px;color:#fde68a;font-weight:800;font-size:13px;line-height:1.7">🎁 ' + tr('سجّل بالإيميل وأكّد إيميلك وتابع طلباتك واجمع نقاط: هدية التسجيل الحالية ', 'Sign up with your email, verify it, track your orders and collect points: current signup gift is ') + fmt(welcomePts) + tr(' نقطة هدية (= ', ' gift points (= ') + fmt(welcomePts * pval) + tr(' ج.م خصم)، وكمان ', ' EGP off), plus ') + rate + tr(' بعد تسليم الطلب. تقدر تكمل كزائر عادي. ', ' after delivery. You can continue as a guest. ') + '<a href="javascript:void(0)" id="o-login2" style="color:#5eead4;text-decoration:underline">' + tr('سجّل دلوقتي', 'Sign up now') + '</a></div>';
     var mx = maxPts();
-    return '<div style="border:1px solid rgba(94,234,212,.45);border-radius:16px;padding:12px;margin:4px 0 10px;background:rgba(94,234,212,.07)"><div style="font-weight:900;color:#5eead4;font-size:15px">⭐ رصيد نقاطك: ' + fmt(balance) + ' نقطة <span class="dl-lbl">(كل نقطة = ' + fmt(pval) + ' ج.م)</span></div>' +
-      (balance > 0 && mx > 0 ? '<button type="button" id="o-all" class="dl-btn alt" data-on="0" style="margin-top:8px">استخدم نقاطي = خصم ' + fmt(mx * pval) + ' ج.م</button><input id="o-pts" type="number" min="0" max="' + mx + '" value="0" style="display:none">' : '<div class="dl-lbl" style="margin-top:4px">' + (balance > 0 ? 'ضيف منتجات أكتر علشان تستخدم نقاطك.' : 'اطلب واكسب ' + rate + '.') + '</div>') + '</div>';
+    return '<div style="border:1px solid rgba(94,234,212,.45);border-radius:16px;padding:12px;margin:4px 0 10px;background:rgba(94,234,212,.07)"><div style="font-weight:900;color:#5eead4;font-size:15px">⭐ ' + tr('رصيد نقاطك: ', 'Your points balance: ') + fmt(balance) + tr(' نقطة ', ' points ') + '<span class="dl-lbl">' + tr('(كل نقطة = ', '(each point = ') + fmt(pval) + tr(' ج.م)', ' EGP)') + '</span></div>' +
+      (balance > 0 && mx > 0 ? '<button type="button" id="o-all" class="dl-btn alt" data-on="0" style="margin-top:8px">' + tr('استخدم نقاطي = خصم ', 'Use my points = ') + fmt(mx * pval) + tr(' ج.م', ' EGP off') + '</button><input id="o-pts" type="number" min="0" max="' + mx + '" value="0" style="display:none">' : '<div class="dl-lbl" style="margin-top:4px">' + (balance > 0 ? tr('ضيف منتجات أكتر علشان تستخدم نقاطك.', 'Add more products to use your points.') : tr('اطلب واكسب ', 'Order and earn ') + rate + '.') + '</div>') + '</div>';
   }
   function ptsVal() { var el = $('#o-pts'); var n = el ? Math.floor(Number(el.value) || 0) : 0; return Math.max(0, Math.min(n, maxPts())); }
   var GOVS = ['القاهرة', 'الجيزة', 'الإسكندرية', 'الدقهلية', 'البحر الأحمر', 'البحيرة', 'الفيوم', 'الغربية', 'الإسماعيلية', 'المنوفية', 'المنيا', 'القليوبية', 'الوادي الجديد', 'السويس', 'أسوان', 'الأقصر', 'أسيوط', 'بني سويف', 'بورسعيد', 'دمياط', 'الشرقية', 'جنوب سيناء', 'كفر الشيخ', 'مطروح', 'قنا', 'شمال سيناء', 'سوهاج'];

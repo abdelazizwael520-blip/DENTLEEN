@@ -145,7 +145,6 @@
   function prepReveals() {
     if (prepared) return;
     prepared = true;
-    return; /* no scroll pop-in anywhere: everything renders visible (user request) */
     function mark(el, i) {
       if (!el || el.classList.contains('dl-reveal')) return;
       el.classList.add('dl-reveal');
@@ -156,6 +155,8 @@
     $$('#feedback-section .grid > *').forEach(function (e, i) { mark(e, i); });
     $$('.faq-item').forEach(function (e, i) { mark(e, i); });
     $$('#contact-us a').forEach(function (e, i) { mark(e, i); });
+    $$('#dl-offers > *').forEach(function (e, i) { mark(e, i); });
+    $$('#products-grid > .product-card').forEach(function (e, i) { e.style.setProperty('--rd', (i % 4) * 0.05 + 's'); });
   }
   function showAll() { $$('.reveal-on-scroll, .dl-reveal').forEach(function (e) { e.classList.add('is-visible'); }); }
   function reveals() {
@@ -167,7 +168,12 @@
       var vh = window.innerHeight || 800;
       $$(SEL).forEach(function (e) {
         var r = e.getBoundingClientRect();
-        if (r.bottom > -vh * 0.25 && r.top < vh * 0.96) e.classList.add('is-visible');
+        if (r.bottom > -vh * 0.25 && r.top < vh * 0.96) {
+          e.classList.add('is-visible');
+          /* one-time only: once a container has revealed, mark it so re-renders never re-animate */
+          var g = e.closest('#products-grid') || e.closest('#dl-offers');
+          if (g) g.classList.add('dl-revealed');
+        }
       });
     }
     function queue() { if (ticking) return; ticking = true; requestAnimationFrame(check); }
