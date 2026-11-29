@@ -168,7 +168,6 @@ html[data-theme="light"] .dl-tile{background:#ffffff;box-shadow:0 0 0 10px rgba(
 html[data-theme="light"] .dl-feats{background:#ffffff;border-color:#e1ebf4;color:#274b68}
 html[data-theme="light"] .dl-feats i{color:#0d9488}
 html[data-theme="light"] .dl-wh{background:#fffbeb;border-color:#f6d68a;color:#8a5a05}
-html[data-theme="light"] .dl-topbar{background:#0b3556;color:#e8f3fc}
 
 /* text utilities */
 html[data-theme="light"] .text-white{color:#0b2f4d!important}
@@ -381,3 +380,86 @@ html[data-theme="light"] .dl-ocard{background:#fff;border-color:#dbe7f2;box-shad
 html[data-theme="light"] .dl-ocard-img{background:#f2f7fc}
 html[data-theme="light"] .dl-tbox{background:#eef8f6;border-color:#b9e4de}
 html[data-theme="light"] .dl-ocard-buy{background:#0b3556;color:#fff;box-shadow:0 10px 22px rgba(11,53,86,.2)}
+
+/* ============ 13. product discounts (badge + struck old price) ============ */
+.dl-pdisc-badge{position:absolute;top:8px;inset-inline-end:8px;z-index:25;background:#e11d48;color:#fff;font-weight:900;font-size:12px;
+  padding:3px 9px;border-radius:999px;box-shadow:0 6px 14px rgba(225,29,72,.4);line-height:1.5}
+.dl-pdisc-badge.inline{position:static;display:inline-block;font-size:13px;padding:2px 10px;vertical-align:middle}
+.dl-old{color:#fb7185;text-decoration:line-through;text-decoration-color:#e11d48;text-decoration-thickness:2px;font-weight:700;font-size:.8em;margin-inline-end:4px}
+html[data-theme="light"] .dl-old{color:#be123c}
+.dl-fp-disc{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-14px 0 16px}
+.dl-fp-timer{font-size:12px;font-weight:800;color:var(--dl-muted)}
+.dl-card-price{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+
+/* ============ 14. light-mode contrast repairs ============ */
+html[data-theme="light"] .logo-mark{filter:brightness(0) saturate(100%) invert(15%) sepia(38%) saturate(1900%) hue-rotate(175deg) brightness(94%) contrast(96%)}
+html[data-theme="light"] ::-webkit-scrollbar{width:9px;height:9px}
+html[data-theme="light"] ::-webkit-scrollbar-track{background:#eaf1f8}
+html[data-theme="light"] ::-webkit-scrollbar-thumb{background:#b7cbdd;border:2px solid #eaf1f8;border-radius:6px}
+html[data-theme="light"] ::-webkit-scrollbar-thumb:hover{background:#8fb0cb}
+/* chips that sit on top of product photos keep light text in both themes */
+html[data-theme="light"] .product-img-wrap .text-sky-300,
+html[data-theme="light"] .product-img-wrap .text-teal-300,
+html[data-theme="light"] .dl-card-media .text-sky-300{color:#e6f6ff!important}
+html[data-theme="light"] .bg-slate-950\/70{color:#e8f4ff}
+/* muted inline colours used by store.js */
+html[data-theme="light"] #dl-prod-stars span,html[data-theme="light"] #dl-prod-stars .dl-lbl{color:#5d7a94!important}
+html[data-theme="light"] .dl-norev,html[data-theme="light"] [data-norev]{color:#5d7a94!important}
+/* mobile product column */
+.dl-pmob{display:flex;flex-direction:column;gap:14px;background:var(--dl-surface);border:1px solid var(--dl-line);border-radius:24px;padding:18px}
+html[data-theme="light"] .dl-pmob{background:#ffffff;border-color:#dbe7f2;box-shadow:0 6px 20px rgba(11,53,86,.06)}
+.dl-pmob #fp-desc{margin:0;border-top:1px solid var(--dl-line);border-bottom:0;padding-top:14px}
+.dl-pmob #fp-title{margin:0}
+.dl-pmob #fp-price{margin:0}
+
+/* inline dark-theme colours from store.js, remapped for the white theme */
+html[data-theme="light"] .product-card [style*="9cc3e6"],html[data-theme="light"] [style*="9cc3e6"]{color:#5d7a94!important}
+html[data-theme="light"] [style*="cfe6fa"]{color:#3d5c78!important}
+html[data-theme="light"] [style*="5eead4"]{color:#0f766e!important}
+html[data-theme="light"] [style*="fda4af"]{color:#be123c!important}
+html[data-theme="light"] [style*="fbbf24"]{color:#a16207!important}
+html[data-theme="light"] [style*="fde68a"]{color:#92400e!important}
+html[data-theme="light"] [style*="d9fff7"],html[data-theme="light"] [style*="d8f5ef"]{color:#0b5f57!important}
+html[data-theme="light"] [style*="e8f3fc"]{color:#12395c!important}
+html[data-theme="light"] [style*="7dd3fc"]{color:#0369a1!important}
+html[data-theme="light"] [style*="4d6d8a"],html[data-theme="light"] [style*="3b5b78"]{color:#33526d!important}
+/* the floating bag must not sit on the buy box / description on the product page */
+@media(max-width:767px){body:has(#product-full-view.active) #dl-fab{display:none!important}}
+.dl-pmob > span{align-self:flex-start}
+
+/* ============ 15. seo catalog collapsed, footer spacing, light gradients ============ */
+.dl-seo-cat{font-size:12px;color:var(--dl-muted)}
+.dl-seo-cat>summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px;opacity:.75;font-weight:700}
+.dl-seo-cat>summary:hover{opacity:1}
+.dl-seo-cat>summary::-webkit-details-marker{display:none}
+.dl-seo-cat:not([open])>div{display:none}
+/* footer room so the fixed floats never cover the links or the copyright line */
+@media(max-width:767px){footer .container{padding-bottom:120px!important}}
+footer a{display:inline-block;padding:4px 0}
+/* light mode gets the same layered gradient depth as dark */
+html[data-theme="light"] body{
+  background:
+    radial-gradient(900px 520px at 88% -6%, rgba(13,148,136,.10), transparent 60%),
+    radial-gradient(820px 560px at 0% 30%, rgba(14,116,180,.10), transparent 62%),
+    linear-gradient(165deg,#f8fbff 0%,#eef5fc 48%,#e2ecf7 100%);
+}
+html[data-theme="light"] .glass-panel{
+  background:linear-gradient(160deg,#ffffff 0%,#f5f9fd 100%)!important;
+  box-shadow:0 6px 22px rgba(11,53,86,.07),0 1px 0 rgba(255,255,255,.9) inset;
+}
+html[data-theme="light"] .product-card{
+  background:linear-gradient(165deg,#ffffff 0%,#f6fafd 100%)!important;
+}
+html[data-theme="light"] header.glass-header{
+  background:linear-gradient(120deg,rgba(255,255,255,.97),rgba(240,247,253,.96))!important;
+}
+html[data-theme="light"] .dl-hero{
+  background:
+    radial-gradient(700px 420px at 12% 18%, rgba(13,148,136,.12), transparent 60%),
+    radial-gradient(640px 420px at 92% 70%, rgba(14,116,180,.12), transparent 60%),
+    linear-gradient(150deg,#f2f8fd 0%,#e6f0f9 55%,#dae8f4 100%);
+}
+html[data-theme="light"] .dl-pmob{background:linear-gradient(160deg,#ffffff,#f5f9fd)}
+html[data-theme="light"] .faq-item{box-shadow:0 4px 14px rgba(11,53,86,.05)}
+html[data-theme="light"] #dl-offers-x .dl-ocard{background:linear-gradient(160deg,#ffffff 0%,#f4f9fd 100%)}
+html[data-theme="light"] .dl-buy{background:linear-gradient(160deg,#ffffff,#f6fafd)}

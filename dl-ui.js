@@ -109,6 +109,25 @@
     window.addEventListener('load', function () { setTimeout(hide, 200); }, { once: true });
   }
 
+  /* ================= fast logo loader on opens ================= */
+  function dlFlash(action) {
+    if (reduce.matches) { if (action) action(); return; }
+    var el = document.getElementById('dl-load');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'dl-load'; el.setAttribute('aria-hidden', 'true');
+      el.innerHTML = '<img class="dl-load-d" src="images/logo-white.png" alt=""><img class="dl-load-l" src="logo.jpg" alt=""><i></i>';
+      document.body.appendChild(el);
+    }
+    el.classList.remove('out');
+    if (action) { try { action(); } catch (e) {} }
+    setTimeout(function () {
+      el.classList.add('out');
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 360);
+    }, 210);
+  }
+  window.dlFlash = dlFlash;
+
   /* ================= reveal motion ================= */
   var prepared = false;
   function prepReveals() {
@@ -130,34 +149,32 @@
   function showAll() { $$('.reveal-on-scroll, .dl-reveal').forEach(function (e) { e.classList.add('is-visible'); }); }
   function reveals() {
     prepReveals();
-    if (!('IntersectionObserver' in window)) { showAll(); return; }
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) { if (!en.isIntersecting) return; en.target.classList.add('is-visible'); io.unobserve(en.target); });
-    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
-    function observe() { $$('.reveal-on-scroll:not(.is-visible), .dl-reveal:not(.is-visible)').forEach(function (e) { io.observe(e); }); }
-    observe();
-    var grid = document.getElementById('products-grid');
-    if (grid && window.MutationObserver) {
-      new MutationObserver(function () {
-        prepReveals();
-        $$('#products-grid > .product-card').forEach(function (e, i) {
-          e.style.setProperty('--rd', (i % 4) * 0.05 + 's');
-          if (!e.classList.contains('is-visible')) io.observe(e);
-        });
-      }).observe(grid, { childList: true });
-    }
-    if (window.MutationObserver) {
-      new MutationObserver(function () {
-        if (!document.getElementById('dl-offers')) return;
-        prepReveals(); observe();
-      }).observe(document.body, { childList: true, subtree: false });
-    }
-    setTimeout(function () {
-      $$('.reveal-on-scroll, .dl-reveal').forEach(function (e) {
+    var SEL = '.reveal-on-scroll:not(.is-visible), .dl-reveal:not(.is-visible)';
+    var ticking = false;
+    function check() {
+      ticking = false;
+      var vh = window.innerHeight || 800;
+      $$(SEL).forEach(function (e) {
         var r = e.getBoundingClientRect();
-        if (r.top < window.innerHeight && r.bottom > 0) e.classList.add('is-visible');
+        if (r.bottom > -vh * 0.25 && r.top < vh * 0.96) e.classList.add('is-visible');
       });
-    }, 1400);
+    }
+    function queue() { if (ticking) return; ticking = true; requestAnimationFrame(check); }
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue, { passive: true });
+    window.addEventListener('load', function () { queue(); setTimeout(queue, 250); setTimeout(queue, 900); });
+    if (window.MutationObserver) {
+      var mo = new MutationObserver(function () {
+        prepReveals();
+        $$('#products-grid > .product-card').forEach(function (e, i) { e.style.setProperty('--rd', (i % 4) * 0.05 + 's'); });
+        try { applyProductDiscounts(); } catch (err) {}
+        queue();
+      });
+      mo.observe(document.body, { childList: true, subtree: true });
+    }
+    /* safety net: nothing may stay hidden because an observer missed it */
+    [120, 400, 1000, 2200].forEach(function (t) { setTimeout(check, t); });
+    check();
   }
 
   /* ================= stat counters ================= */
@@ -352,30 +369,53 @@
     var open = window.openProductPage;
     if (open && !window.__dlBuyHooked) {
       window.__dlBuyHooked = true;
-      window.openProductPage = function (id) { qty = 1; paintQty(); var r = open.apply(this, arguments); setTimeout(paintWish, 60); return r; };
+      window.openProductPage = function (id) {
+        qty = 1; paintQty();
+        var self = this, args = arguments, r;
+        dlFlash(function () {
+          r = open.apply(self, args);
+          setTimeout(function () {
+            paintWish();
+            try { applyProductDiscounts(); } catch (e) {}
+            try { productOrder(); } catch (e) {}
+          }, 90);
+        });
+        return r;
+      };
     }
   }
 
   /* ================= product page order on mobile ================= */
   function productOrder() {
+    var stars = document.getElementById('dl-prod-stars');
+    if (stars && /لا تقييمات/.test(stars.textContent || '')) stars.style.display = 'none';
+    else if (stars) stars.style.display = '';
     if (!mobile()) return;
     var view = document.getElementById('product-full-view');
     if (!view) return;
     var grid = view.querySelector('.container > .grid');
     if (!grid || grid.children.length < 2) return;
     var media = grid.children[0], panel = grid.children[1];
-    if (media && media.className.indexOf('space-y-6') >= 0) { media.style.order = '1'; panel.style.order = '2'; }
-    var video = document.getElementById('fp-video-container');
-    var holder = view.querySelector('.container');
-    if (video && holder && video.parentNode !== holder) holder.appendChild(video);
-    var reviews = document.getElementById('fp-reviews-container');
-    var custRev = document.getElementById('dl-prod-rev');
-    var buy = document.getElementById('dl-buy');
-    var anchor = buy || document.getElementById('fp-price');
-    if (reviews && anchor && anchor.parentNode) anchor.parentNode.insertBefore(reviews, anchor.nextSibling);
-    if (custRev && anchor && anchor.parentNode) anchor.parentNode.insertBefore(custRev, (reviews || anchor).nextSibling);
-    var desc = document.getElementById('fp-desc');
-    if (panel && desc) panel.appendChild(desc);
+    if (!media || !panel || media.className.indexOf('space-y-6') < 0) return;
+    media.style.order = '1'; panel.style.order = '2';
+    var box = media.querySelector('.dl-pmob');
+    if (!box) {
+      box = document.createElement('div');
+      box.className = 'dl-pmob';
+      var imgPanel = media.querySelector('.glass-panel');
+      if (imgPanel && imgPanel.nextSibling) media.insertBefore(box, imgPanel.nextSibling);
+      else media.appendChild(box);
+    }
+    var badges = panel.querySelectorAll(':scope > span');
+    Array.prototype.slice.call(badges).forEach(function (n) { box.appendChild(n); });
+    [document.getElementById('fp-badge'), document.getElementById('fp-title'), document.getElementById('fp-price'),
+     stars, document.getElementById('fp-desc'), document.getElementById('dl-buy')].forEach(function (n) {
+      if (n) box.appendChild(n);
+    });
+    [document.getElementById('fp-reviews-container'), document.getElementById('dl-prod-rev'),
+     document.getElementById('fp-video-container')].forEach(function (n) {
+      if (n) media.appendChild(n);
+    });
   }
 
   /* ================= offers rail (same cards as the reference site) ================= */
@@ -399,12 +439,15 @@
     var data = (typeof PRODUCTS_DATA !== 'undefined' && PRODUCTS_DATA) ? PRODUCTS_DATA : (window.PRODUCTS_DATA || []);
     function prod(id) { for (var i = 0; i < data.length; i++) if (data[i].id === id) return data[i]; return null; }
     var cards = [];
+    var now = Date.now();
     bundles.forEach(function (o) {
-      var items = o.items || [], imgs = [], old = 0, names = [], ends = null;
+      if (o.ends_at && new Date(o.ends_at).getTime() <= now) return;
+      if (o.starts_at && new Date(o.starts_at).getTime() > now) return;
+      var items = o.items || [], imgs = [], old = 0, names = [], ends = o.ends_at || null;
       items.forEach(function (it) {
         var p = prod(it.id); if (!p) return;
         imgs.push(p.img); old += Number(p.price) * Number(it.qty || 1); names.push(p.name + ' × ' + (it.qty || 1));
-        discs.forEach(function (d) { if (d.product_id === p.id && d.ends_at && (!ends || new Date(d.ends_at) < new Date(ends))) ends = d.ends_at; });
+        if (!ends) discs.forEach(function (d) { if (d.product_id === p.id && d.ends_at && (!ends || new Date(d.ends_at) < new Date(ends))) ends = d.ends_at; });
       });
       var price = Number(o.price) || 0;
       var pct = old > price ? Math.round((1 - price / old) * 100) : 0;
@@ -413,14 +456,19 @@
         img: imgs[0] || 'logo.jpg', old: old, price: price, pct: pct, ends: ends
       });
     });
+    window.__dlDisc = {};
     discs.forEach(function (d) {
       var p = prod(d.product_id); if (!p) return;
+      if (d.ends_at && new Date(d.ends_at).getTime() <= now) return;
+      if (d.starts_at && new Date(d.starts_at).getTime() > now) return;
       var old = Number(p.price) || 0;
       var off = d.kind === 'percent' ? old * Number(d.value) / 100 : Number(d.value);
       var price = Math.max(0, old - off);
+      var pct = Math.round((1 - price / old) * 100);
+      window.__dlDisc[p.id] = { old: old, price: price, pct: pct, ends: d.ends_at || null };
       cards.push({
         kind: 'product', id: p.id, title: p.name, sub: 'خصم على ' + p.name,
-        img: p.img, old: old, price: price, pct: Math.round((1 - price / old) * 100), ends: d.ends_at || null
+        img: p.img, old: old, price: price, pct: pct, ends: d.ends_at || null
       });
     });
     if (!cards.length) return;
@@ -457,7 +505,47 @@
     var all = sec.querySelector('.dl-offers-all');
     if (all) all.addEventListener('click', function () { rail.scrollBy({ left: rail.clientWidth * 0.9, behavior: 'smooth' }); });
     tickOffers();
+    applyProductDiscounts();
     if (!window.__dlTick) { window.__dlTick = setInterval(tickOffers, 1000); }
+  }
+  function money2(n) { return Number(n || 0).toLocaleString('ar-EG'); }
+  function applyProductDiscounts() {
+    var disc = window.__dlDisc;
+    if (!disc) return;
+    $$('#products-grid > .product-card').forEach(function (card) {
+      var m = (card.getAttribute('onclick') || '').match(/openProductPage\('([^']+)'/);
+      var pid = m && m[1], d = pid && disc[pid];
+      if (!d) return;
+      var wrap = card.querySelector('.product-img-wrap');
+      if (wrap && !wrap.querySelector('.dl-pdisc-badge')) {
+        var badge = document.createElement('span');
+        badge.className = 'dl-pdisc-badge';
+        badge.textContent = '-' + d.pct + '%';
+        wrap.appendChild(badge);
+      }
+      var holder = card.querySelector('.dl-card-price') || card.querySelector('.text-teal-300.font-black');
+      if (holder && !holder.dataset.done) {
+        holder.dataset.done = '1';
+        holder.classList.add('dl-card-price');
+        holder.innerHTML = '<s class="dl-old">' + money2(d.old) + '</s> ' + money2(d.price) +
+          ' <span class="text-[8px] md:text-xs font-normal text-slate-400">ج.م</span>';
+      }
+    });
+    var fp = document.getElementById('fp-price');
+    var pid2 = window.__curPid, d2 = pid2 && disc[pid2];
+    if (!fp) return;
+    var existing = document.getElementById('dl-fp-disc');
+    if (!d2) { if (existing) existing.remove(); if (fp.dataset.orig) { fp.textContent = fp.dataset.orig; delete fp.dataset.orig; } return; }
+    if (!fp.dataset.orig) fp.dataset.orig = fp.textContent;
+    fp.innerHTML = money2(d2.price) + ' ج.م <s class="dl-old">' + money2(d2.old) + ' ج.م</s>';
+    if (!existing) {
+      existing = document.createElement('div');
+      existing.id = 'dl-fp-disc';
+      existing.className = 'dl-fp-disc';
+      existing.innerHTML = '<span class="dl-pdisc-badge inline">-' + d2.pct + '%</span>' +
+        (d2.ends ? ' <span class="dl-fp-timer" data-ends="' + esc(d2.ends) + '"></span>' : '');
+      fp.parentNode.insertBefore(existing, fp.nextSibling);
+    }
   }
   function tickOffers() {
     var store = document.getElementById('dl-offers');
@@ -474,6 +562,11 @@
       for (var i = 0; i < cells.length && i < 4; i++) cells[i].textContent = String(vals[i]).padStart(2, '0');
       if (left <= 0) box.style.display = 'none';
     });
+    var fpT = document.querySelector('.dl-fp-timer[data-ends]');
+    if (fpT) {
+      var end2 = new Date(fpT.getAttribute('data-ends')).getTime(), left2 = Math.max(0, end2 - now), s2 = Math.floor(left2 / 1000);
+      fpT.textContent = left2 <= 0 ? '' : 'ينتهي خلال ' + Math.floor(s2 / 86400) + ' يوم ' + Math.floor(s2 % 86400 / 3600) + ' ساعة ' + Math.floor(s2 % 3600 / 60) + ' دقيقة';
+    }
   }
 
   /* ================= boot ================= */

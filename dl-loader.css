@@ -1,0 +1,16 @@
+/* Fast logo loader shown while a page opens. Presentation only. */
+#dl-load{position:fixed;inset:0;z-index:9500;display:grid;place-items:center;
+  background:linear-gradient(160deg,#07203a 0%,#0a2b48 55%,#12496f 100%);
+  transition:opacity .3s ease,visibility .3s;animation:dlLoadSafe 3.2s forwards}
+#dl-load.out{opacity:0;visibility:hidden}
+#dl-load img{width:min(150px,44vw);height:auto;display:block;animation:dlLoadPulse 1.1s ease-in-out infinite}
+#dl-load .dl-load-l{display:none;border-radius:24px;box-shadow:0 16px 34px rgba(11,53,86,.18)}
+#dl-load i{display:block;margin:16px auto 0;width:min(120px,36vw);height:3px;border-radius:99px;
+  background:linear-gradient(90deg,transparent,#2dd4bf,transparent);background-size:200% 100%;animation:dlLoadShine 1.1s linear infinite}
+html[data-theme="light"] #dl-load{background:linear-gradient(160deg,#fbfdff 0%,#eef5fc 55%,#dfeaf6 100%)}
+html[data-theme="light"] #dl-load .dl-load-d{display:none}
+html[data-theme="light"] #dl-load .dl-load-l{display:block}
+html[data-theme="light"] #dl-load i{background:linear-gradient(90deg,transparent,#0d9488,transparent);background-size:200% 100%}
+@keyframes dlLoadPulse{0%,100%{transform:scale(1);opacity:.94}50%{transform:scale(1.04);opacity:1}}
+@keyframes dlLoadShine{to{background-position:-200% 0}}
+@keyframes dlLoadSafe{to{opacity:0;visibility:hidden}}
