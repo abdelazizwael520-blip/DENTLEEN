@@ -168,7 +168,7 @@
       var vh = window.innerHeight || 800;
       $$(SEL).forEach(function (e) {
         var r = e.getBoundingClientRect();
-        if (r.bottom > -vh * 0.25 && r.top < vh * 0.96) {
+        if (r.bottom > 0 && r.top < vh * 0.96) {
           e.classList.add('is-visible');
           /* one-time only: once revealed to the user, re-renders appear instantly */
           if (e.closest('#products-grid')) gridSeen = true;
@@ -207,15 +207,25 @@
     window.addEventListener('scroll', queue, { passive: true });
     window.addEventListener('resize', queue, { passive: true });
     window.addEventListener('load', function () { queue(); setTimeout(queue, 250); setTimeout(queue, 900); });
+    /* nodes present at boot are "known": only freshly rendered nodes may be
+       revealed instantly when the grid/offers were already seen */
+    $$('#products-grid > .product-card').forEach(function (e) { e.__dlKn = 1; });
+    $$('#dl-offers > *').forEach(function (e) { e.__dlKnO = 1; });
     if (window.MutationObserver) {
       var mo = new MutationObserver(function () {
         prepReveals();
         var cs = $$('#products-grid > .product-card');
         cs.forEach(function (e, i) {
           e.style.setProperty('--rd', (i % 4) * 0.05 + 's');
+          if (e.__dlKn) return;
+          e.__dlKn = 1;
           if (gridSeen) e.classList.add('is-visible');
         });
-        $$('#dl-offers > *').forEach(function (e) { if (offersSeen) e.classList.add('is-visible'); });
+        $$('#dl-offers > *').forEach(function (e) {
+          if (e.__dlKnO) return;
+          e.__dlKnO = 1;
+          if (offersSeen) e.classList.add('is-visible');
+        });
         hidePkgCard();
         paintBest();
         try { applyProductDiscounts(); } catch (err) {}
