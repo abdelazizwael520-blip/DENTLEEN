@@ -17,15 +17,16 @@ function back(){if(!applying&&current&&screens.get(current).key!=='catalog'){sav
 function lock(){var open=document.querySelector('.dl-ov.open,.modal-overlay.open,#product-full-view.active');document.body.style.overflow=open?'hidden':'';}
 window.DLNav={enter:enter,save:checkpoint,back:back,isApplying:function(){return applying;},lock:lock};
 var rawOpen=window.openProductPage,rawMain=window.showMainView,rawImage=window.openImageModal,rawImageClose=window.closeImageModal,rawAlert=window.showCustomAlert,rawAlertClose=window.closeCustomAlert;
+function dlFillCheap(id){var realId=id==='p2'?'p1':id;var list=typeof PRODUCTS_DATA!=='undefined'?PRODUCTS_DATA:(window.DL_PRODUCTS_FB||[]);var p=list.find(function(x){return x.id===realId});if(!p)return false;$('fp-title').textContent=p.name;$('fp-price').textContent=Number(p.price).toLocaleString('ar-EG')+' ج.م';$('fp-desc').textContent=p.desc;var im=$('fp-image');im.removeAttribute('srcset');var fs=$('fp-imgsrc');if(fs)fs.removeAttribute('srcset');im.src=(window.__dlDecoded&&window.__dlDecoded[realId])||p.img;im.alt=p.name;return true;}
+
 window.openProductPage=function(id){try{if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();}catch(e){}
-if(!matchMedia('(max-width:767px),(hover:none)').matches){enter('product:'+id,function(){rawOpen(id)},{layer:'product',hash:'#product-'+id});rawOpen(id);lock();return;}
+if(!matchMedia('(max-width:767px),(hover:none)').matches){enter('product:'+id,function(){if(typeof rawOpen==='function')rawOpen(id);},{layer:'product',hash:'#product-'+id});if(!dlFillCheap(id)&&typeof rawOpen!=='function'){if(typeof rawAlert==='function')rawAlert('تعذر تحميل بيانات المنتج','حدث خطأ في التحميل. حدّث الصفحة وحاول مرة أخرى.');return;}$('product-full-view').classList.add('active');if(typeof rawOpen==='function')rawOpen(id);lock();return;}
 var view=$('product-full-view'),token=window.__dlOpenToken=(window.__dlOpenToken||0)+1;
 enter('product:'+id,function(){rawOpen(id)},{layer:'product',hash:'#product-'+id});
 // Populate only the cheap first-paint fields; video/reviews are not on the tap path.
-var p=typeof PRODUCTS_DATA!=='undefined'&&PRODUCTS_DATA.find(function(p){return p.id===id});
-if(p){$('fp-title').textContent=p.name;$('fp-price').textContent=Number(p.price).toLocaleString('ar-EG')+' ج.م';$('fp-desc').textContent=p.desc;var im=$('fp-image');im.removeAttribute('srcset');im.src=window.__dlDecoded&&window.__dlDecoded[id]||p.img;im.alt=p.name;}
+if(!dlFillCheap(id)&&typeof rawOpen!=='function'){if(typeof rawAlert==='function')rawAlert('تعذر تحميل بيانات المنتج','حدث خطأ في التحميل. حدّث الصفحة وحاول مرة أخرى.');return;}
 view.classList.add('active');view.scrollTop=0;lock();
-requestAnimationFrame(function(){requestAnimationFrame(function(){if(token===window.__dlOpenToken&&view.classList.contains('active'))rawOpen(id);});});
+requestAnimationFrame(function(){requestAnimationFrame(function(){if(token===window.__dlOpenToken&&view.classList.contains('active')&&typeof rawOpen==='function')rawOpen(id);});});
 };
 window.showMainView=function(){if(!back()){rawMain();lock();}};
 window.openImageModal=function(src){enter('image:'+src,function(){rawImage(src)},{layer:'modal'});rawImage(src);lock();};
