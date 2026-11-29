@@ -9,8 +9,8 @@ alter table public.loyalty_gifts add constraint loyalty_gifts_grp_check check (g
 -- Gift lists requested by the store owner (exact catalog names). Added only if missing.
 insert into public.loyalty_gifts(tier, grp, name, sort)
 select v.tier, v.grp, v.name, v.sort from (values
-  (1,'A','MTA Putty 0.25 gm',0),(1,'A','Etch 5 gm',1),(1,'A','EDTA 5 gm',2),(1,'A','Porcelain Acid Etch 4 gm',3),(1,'A','D-Seal 4 gm',4),
-  (2,'A','MTA Putty 0.25 gm',0),(2,'A','Etch 5 gm',1),(2,'A','EDTA 5 gm',2),(2,'A','Porcelain Acid Etch 4 gm',3),(2,'A','D-Seal 4 gm',4),
+  (1,'A','MTA 0.25 gm',0),(1,'A','Etch 5 gm',1),(1,'A','EDTA 5 gm',2),(1,'A','Porcelain Acid Etch 4 gm',3),(1,'A','D-Seal 4 gm',4),
+  (2,'A','MTA 0.25 gm',0),(2,'A','Etch 5 gm',1),(2,'A','EDTA 5 gm',2),(2,'A','Porcelain Acid Etch 4 gm',3),(2,'A','D-Seal 4 gm',4),
   (2,'B','Caries Detector Dye - أحمر جيل',0),(2,'B','Caries Detector Dye - أزرق',1),(2,'B','Hemostatic Gel',2),(2,'B','Hemostatic سائل',3),(2,'B','MTA Putty 0.25 gm',4)
 ) as v(tier,grp,name,sort)
 where not exists (select 1 from public.loyalty_gifts x where x.tier=v.tier and x.grp=v.grp and x.name=v.name);
