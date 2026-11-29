@@ -401,7 +401,7 @@
       var pid = window.__curPid;
       if (!pid || !window.DLStore) return;
       window.DLStore.addToCart(pid, qty);
-      setTimeout(function () { if (window.DLStore.showCart) window.DLStore.showCart('checkout'); }, 60);
+      setTimeout(function () { if (window.DLStore.showCart) window.DLStore.showCart(); }, 60);
     });
     document.getElementById('dl-wish').addEventListener('click', function () {
       var pid = window.__curPid;
@@ -555,10 +555,10 @@
         if (c.kind === 'bundle') {
           var src = document.querySelector('#dl-offers [data-bundle="' + c.id + '"]');
           if (src) src.click();
-          setTimeout(function () { if (window.DLStore && window.DLStore.showCart) window.DLStore.showCart('checkout'); }, 80);
+          else if (window.DLStore && window.DLStore.showCart) window.DLStore.showCart();
         } else if (window.DLStore && window.DLStore.addToCart) {
           window.DLStore.addToCart(c.id, 1);
-          setTimeout(function () { if (window.DLStore.showCart) window.DLStore.showCart('checkout'); }, 60);
+          setTimeout(function () { if (window.DLStore.showCart) window.DLStore.showCart(); }, 60);
         } else openCard();
       }
       el.querySelector('.dl-ocard-buy').addEventListener('click', function (e) { e.stopPropagation(); buyCard(); });
