@@ -137,6 +137,11 @@
     'تقييمك': 'Your rating',
     'رأيك': 'Your review',
     /* contact section */
+    /* contact page */
+    'عندك سؤال عن منتج أو محتاج مساعدة في طلبك؟ ابعتلنا على واتساب. لو بتسأل عن طلب، اكتب رقمه علشان نقدر نساعدك.': 'Got a question about a product or need help with an order? Message us on WhatsApp. If you are asking about an order, include its number so we can help you.',
+    'تواصل على واتساب': 'Chat on WhatsApp',
+    'ما تبعتش كلمة السر أو كود التحقق. التوصيل خلال ٥ أيام. مواعيد الرد بتختلف حسب توفر فريق المتجر.': 'Never send your password or verification code. Delivery within 5 days. Reply times vary with store team availability.',
+    '← رجوع للمنتجات': 'Back to products',
     'تواصل معنا للطلب والاستفسار': 'Contact us for orders & questions'
   };
   var MAP = {};
