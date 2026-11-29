@@ -282,8 +282,12 @@ body{background:#071f35}.fixed{box-shadow:none!important}.product-card img{trans
 #product-full-view>.container>.grid{gap:18px}#product-full-view>.container>.grid>.space-y-6{order:2}#product-full-view>.container>.grid>.glass-panel{order:1}#product-full-view .glass-panel{padding:18px}
 #fp-video-container{min-height:160px}#fp-reviews-container{min-height:100px}
 }</style><meta name="google-site-verification" content="J8m_vku71yDyEYEHYHsQ-5wkvKYbZQKBE7TpDI-TPM4" />
+<script>/* theme before first paint */try{var dt=localStorage.getItem("dl_theme");if(dt!=="light"&&dt!=="dark")dt="dark";document.documentElement.setAttribute("data-theme",dt);}catch(e){document.documentElement.setAttribute("data-theme","dark");}</script>
+<link rel="stylesheet" href="/dl-ui.css">
 </head>
 <body class="text-slate-100">
+<div id="dl-splash" aria-hidden="true"><div class="dl-sp-in"><img class="dl-sp-logo dl-sp-dark" src="images/logo-white.png" alt=""><img class="dl-sp-logo dl-sp-light" src="logo.jpg" alt=""><i class="dl-sp-bar"></i></div></div>
+<script>try{var sp=sessionStorage.getItem("dl_splash");if(sp==="1"||matchMedia("(prefers-reduced-motion: reduce)").matches||location.hash.indexOf("#product-")===0){var e=document.getElementById("dl-splash");e&&e.remove();}else{sessionStorage.setItem("dl_splash","1");}}catch(e){}</script>
     <noscript><img height="1" width="1" style="display:none"
         src="https://www.facebook.com/tr?id=1503495197879304&ev=PageView&noscript=1"/>
     </noscript>
@@ -1492,5 +1496,6 @@ window.dlImageAttrs=function(src){if(!/^images\/[a-z0-9-]+\.jpg$/.test(src))retu
     <script src="navigation.js"></script>
     <script src="store.js"></script>
 <script src="motion.js" defer></script>
+<script src="dl-ui.js" defer></script>
 </body>
 </html>

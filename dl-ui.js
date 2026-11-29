@@ -1,0 +1,497 @@
+/* DentLeen interface polish: theme, splash, motion, contact button, buy box, wishlist.
+   Presentation only. Orders, auth, points, alerts and tracking stay in store.js. */
+(function () {
+  'use strict';
+  var html = document.documentElement;
+  var reduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  var THEME_KEY = 'dl_theme';
+  var WISH_KEY = 'dl_wish';
+  var FACEBOOK = 'https://www.facebook.com/profile.php?id=61563008606045';
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function mobile() { return window.matchMedia('(max-width: 767px)').matches; }
+
+  html.dataset.motion = reduce.matches ? 'off' : 'on';
+  if (reduce.addEventListener) reduce.addEventListener('change', function (e) { html.dataset.motion = e.matches ? 'off' : 'on'; });
+
+  /* ================= theme ================= */
+  function theme() { return html.dataset.theme === 'light' ? 'light' : 'dark'; }
+  function paintThemeBtns() {
+    $$('.dl-theme').forEach(function (b) {
+      var toLight = theme() === 'dark';
+      b.setAttribute('aria-label', toLight ? 'الوضع الفاتح' : 'الوضع الداكن');
+      b.setAttribute('title', toLight ? 'الوضع الفاتح' : 'الوضع الداكن');
+      b.setAttribute('aria-pressed', String(theme() === 'light'));
+    });
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme() === 'light' ? '#f7fbff' : '#0a2842');
+  }
+  function setTheme(next, origin) {
+    var r = origin ? origin.getBoundingClientRect() : null;
+    var apply = function () {
+      html.dataset.theme = next;
+      try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+      paintThemeBtns();
+    };
+    if (r && document.startViewTransition && !reduce.matches) {
+      var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      var far = Math.hypot(Math.max(cx, window.innerWidth - cx), Math.max(cy, window.innerHeight - cy));
+      html.style.setProperty('--dl-tx', cx + 'px');
+      html.style.setProperty('--dl-ty', cy + 'px');
+      html.style.setProperty('--dl-r', far + 'px');
+      try { document.startViewTransition(apply); return; } catch (e) {}
+    }
+    html.classList.add('dl-theme-anim');
+    apply();
+    setTimeout(function () { html.classList.remove('dl-theme-anim'); }, 560);
+  }
+  function iconBtn(cls, html_, label, handler) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'dl-hbtn ' + cls;
+    b.innerHTML = html_;
+    b.setAttribute('aria-label', label);
+    b.setAttribute('title', label);
+    if (handler) b.addEventListener('click', function (e) { handler(e, b); });
+    return b;
+  }
+  function mountHeaderBtns() {
+    var mob = $('.dl-mob');
+    var nav = $('header nav');
+    /* wishlist */
+    function heart() {
+      var b = iconBtn('dl-hbtn-wish', '<i class="fas fa-heart" aria-hidden="true"></i><span class="dl-hbtn-n" id="dl-wish-n"></span>', 'المفضلة', function () { openWish(); });
+      return b;
+    }
+    if (mob && !$('.dl-mob .dl-hbtn-wish')) mob.insertBefore(heart(), mob.firstChild);
+    if (nav && !$('nav .dl-hbtn-wish')) nav.appendChild(heart());
+    /* theme */
+    function tbtn(extra) {
+      var b = iconBtn('dl-theme ' + extra, '<i class="fas fa-sun" aria-hidden="true"></i><i class="fas fa-moon" aria-hidden="true"></i>', 'الوضع الفاتح', function () { setTheme(theme() === 'light' ? 'dark' : 'light', b); });
+      return b;
+    }
+    if (mob && !$('.dl-mob .dl-theme-mob')) mob.insertBefore(tbtn('dl-theme-mob'), mob.firstChild);
+    if (nav && !$('nav .dl-theme-desk')) nav.appendChild(tbtn('dl-theme-desk'));
+    paintThemeBtns();
+    paintWish();
+  }
+
+  /* ================= progress bar ================= */
+  function progress() {
+    var bar = document.createElement('div');
+    bar.id = 'dl-progress';
+    bar.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(bar);
+    var queued = false;
+    function paint() {
+      queued = false;
+      var h = document.documentElement, max = h.scrollHeight - h.clientHeight;
+      var p = max > 0 ? Math.min(1, h.scrollTop / max) : 0;
+      bar.style.transform = 'scaleX(' + p + ')';
+      bar.classList.toggle('on', p > 0.01 && p < 0.999);
+    }
+    window.addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(paint); } }, { passive: true });
+    paint();
+  }
+
+  /* ================= splash ================= */
+  function splash() {
+    var sp = document.getElementById('dl-splash');
+    if (!sp) return;
+    var done = false;
+    var hide = function () {
+      if (done) return; done = true;
+      sp.classList.add('out');
+      setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 800);
+    };
+    setTimeout(hide, reduce.matches ? 200 : 1150);
+    window.addEventListener('load', function () { setTimeout(hide, 200); }, { once: true });
+  }
+
+  /* ================= reveal motion ================= */
+  var prepared = false;
+  function prepReveals() {
+    if (prepared) return;
+    prepared = true;
+    function mark(el, i) {
+      if (!el || el.classList.contains('dl-reveal')) return;
+      el.classList.add('dl-reveal');
+      el.style.setProperty('--rd', Math.min(i || 0, 6) * 0.06 + 's');
+    }
+    $$('#products > div.flex').forEach(function (e) { mark(e, 0); });
+    $$('#feedback-section .text-center, #faq .text-center').forEach(function (e) { mark(e, 0); });
+    $$('#feedback-section .grid > *').forEach(function (e, i) { mark(e, i); });
+    $$('.faq-item').forEach(function (e, i) { mark(e, i); });
+    $$('#contact-us a').forEach(function (e, i) { mark(e, i); });
+    $$('#dl-offers > *').forEach(function (e, i) { mark(e, i); });
+    $$('#products-grid > .product-card').forEach(function (e, i) { e.style.setProperty('--rd', (i % 4) * 0.05 + 's'); });
+  }
+  function showAll() { $$('.reveal-on-scroll, .dl-reveal').forEach(function (e) { e.classList.add('is-visible'); }); }
+  function reveals() {
+    prepReveals();
+    if (!('IntersectionObserver' in window)) { showAll(); return; }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (!en.isIntersecting) return; en.target.classList.add('is-visible'); io.unobserve(en.target); });
+    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+    function observe() { $$('.reveal-on-scroll:not(.is-visible), .dl-reveal:not(.is-visible)').forEach(function (e) { io.observe(e); }); }
+    observe();
+    var grid = document.getElementById('products-grid');
+    if (grid && window.MutationObserver) {
+      new MutationObserver(function () {
+        prepReveals();
+        $$('#products-grid > .product-card').forEach(function (e, i) {
+          e.style.setProperty('--rd', (i % 4) * 0.05 + 's');
+          if (!e.classList.contains('is-visible')) io.observe(e);
+        });
+      }).observe(grid, { childList: true });
+    }
+    if (window.MutationObserver) {
+      new MutationObserver(function () {
+        if (!document.getElementById('dl-offers')) return;
+        prepReveals(); observe();
+      }).observe(document.body, { childList: true, subtree: false });
+    }
+    setTimeout(function () {
+      $$('.reveal-on-scroll, .dl-reveal').forEach(function (e) {
+        var r = e.getBoundingClientRect();
+        if (r.top < window.innerHeight && r.bottom > 0) e.classList.add('is-visible');
+      });
+    }, 1400);
+  }
+
+  /* ================= stat counters ================= */
+  function counters() {
+    var nodes = $$('.dl-stats b');
+    if (!nodes.length || !('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        io.unobserve(en.target);
+        var el = en.target, txt = el.textContent || '';
+        var digits = txt.replace(/[^0-9\u0660-\u0669]/g, '');
+        if (!digits) return;
+        var to = parseInt(digits.replace(/[\u0660-\u0669]/g, function (d) { return String('\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(d)); }), 10);
+        if (!to || to > 100000) return;
+        var prefix = txt.indexOf('+') === 0 ? '+' : '';
+        var suffix = txt.slice(txt.lastIndexOf(digits) + digits.length);
+        var arabic = /[\u0660-\u0669]/.test(txt);
+        var t0 = performance.now();
+        (function step(now) {
+          var k = Math.min(1, (now - t0) / 900);
+          var v = Math.round(to * (1 - Math.pow(1 - k, 3)));
+          el.textContent = prefix + (arabic ? v.toLocaleString('ar-EG') : String(v)) + suffix;
+          if (k < 1) requestAnimationFrame(step);
+        })(t0);
+      });
+    }, { threshold: 0.4 });
+    nodes.forEach(function (n) { io.observe(n); });
+  }
+
+  /* ================= contact button (bottom-left, expands) ================= */
+  function contact() {
+    if (document.getElementById('dl-contact')) return;
+    var wrap = document.createElement('div');
+    wrap.id = 'dl-contact';
+    var items = document.createElement('div');
+    items.className = 'dl-contact-items';
+    items.id = 'dl-contact-items';
+
+    var acc = document.createElement('button');
+    acc.type = 'button';
+    acc.id = 'dl-float-acc';
+    acc.className = 'dl-ci dl-ci-acc';
+    acc.setAttribute('aria-label', 'تسجيل الدخول أو حساب جديد');
+    acc.innerHTML = '<i class="fas fa-user" aria-hidden="true"></i><span>دخول</span>';
+    acc.addEventListener('click', function () {
+      closeContact();
+      if (window.DLStore && window.DLStore.showAccount) window.DLStore.showAccount();
+    });
+
+    var fb = document.createElement('a');
+    fb.className = 'dl-ci dl-ci-fb';
+    fb.href = FACEBOOK; fb.target = '_blank'; fb.rel = 'noopener';
+    fb.setAttribute('aria-label', 'صفحة DentLeen على فيسبوك');
+    fb.innerHTML = '<i class="fab fa-facebook-f" aria-hidden="true"></i>';
+
+    var wa = document.querySelector('a[aria-label="تواصل عبر واتساب"]');
+    items.appendChild(acc);
+    items.appendChild(fb);
+    if (wa) {
+      wa.classList.remove('fixed', 'bottom-6', 'left-6', 'z-40', 'w-14', 'h-14', 'rounded-2xl', 'hover:scale-110');
+      wa.classList.add('dl-ci', 'dl-ci-wa');
+      items.appendChild(wa);
+    }
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'dl-contact-btn';
+    btn.className = 'dl-contact-btn';
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-label', 'اتصل بنا');
+    btn.innerHTML = '<i class="fas fa-comment-dots" aria-hidden="true"></i><i class="fas fa-xmark" aria-hidden="true"></i><span>اتصل بنا</span>';
+
+    wrap.appendChild(items);
+    wrap.appendChild(btn);
+    document.body.appendChild(wrap);
+
+    btn.addEventListener('click', function () {
+      var open = wrap.classList.toggle('open');
+      btn.setAttribute('aria-expanded', String(open));
+      if (open) { var f = items.querySelector('.dl-ci'); if (f) f.focus({ preventScroll: true }); }
+    });
+    document.addEventListener('click', function (e) {
+      if (!wrap.contains(e.target)) closeContact();
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeContact(); });
+    function closeContact() { wrap.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
+
+    /* login entry only while logged out */
+    var label = document.getElementById('dl-mob-acc-t');
+    function syncAcc() {
+      var loggedOut = !label || label.textContent.trim() === 'دخول';
+      acc.classList.toggle('hide', !loggedOut);
+      acc.setAttribute('aria-hidden', loggedOut ? 'false' : 'true');
+    }
+    syncAcc();
+    if (label && window.MutationObserver) new MutationObserver(syncAcc).observe(label, { childList: true, characterData: true, subtree: true });
+    setTimeout(syncAcc, 1500); setTimeout(syncAcc, 4000);
+  }
+
+  /* ================= wishlist ================= */
+  function wishList() {
+    try { var v = JSON.parse(localStorage.getItem(WISH_KEY) || '[]'); return Array.isArray(v) ? v.filter(function (x) { return typeof x === 'string'; }) : []; } catch (e) { return []; }
+  }
+  function wishSave(list) { try { localStorage.setItem(WISH_KEY, JSON.stringify(list)); } catch (e) {} paintWish(); }
+  function paintWish() {
+    var n = wishList().length;
+    $$('.dl-hbtn-n').forEach(function (b) { b.textContent = n ? String(n) : ''; b.classList.toggle('on', n > 0); });
+    var btn = document.getElementById('dl-wish');
+    if (btn) {
+      var pid = window.__curPid;
+      var on = pid && wishList().indexOf(pid) >= 0;
+      btn.classList.toggle('on', !!on);
+      btn.innerHTML = (on ? '<i class="fas fa-heart"></i> في المفضلة' : '<i class="far fa-heart"></i> أضف للمفضلة');
+      btn.setAttribute('aria-pressed', String(!!on));
+    }
+  }
+  function openWish() {
+    var ov = document.getElementById('dl-wish-ov');
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 'dl-wish-ov';
+      ov.className = 'dl-ov';
+      ov.innerHTML = '<div class="dl-panel" role="dialog" aria-modal="true" aria-label="المفضلة"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="font-size:20px;font-weight:900">المفضلة</h3><button class="dl-q" data-wclose style="width:34px;height:34px">×</button></div><div id="dl-wish-body"></div></div>';
+      document.body.appendChild(ov);
+      ov.addEventListener('click', function (e) { if (e.target === ov || e.target.closest('[data-wclose]')) ov.classList.remove('open'); });
+    }
+    var list = wishList();
+    var body = $('#dl-wish-body', ov);
+    var data = (typeof PRODUCTS_DATA !== 'undefined' && PRODUCTS_DATA) ? PRODUCTS_DATA : [];
+    var rows = list.map(function (id) {
+      var p = data.filter(function (x) { return x.id === id; })[0];
+      if (!p) return '';
+      return '<div class="dl-row"><img src="' + esc(p.img) + '" alt="" style="width:46px;height:46px;object-fit:contain;border-radius:10px;background:#fff">' +
+        '<div style="flex:1"><div style="font-weight:800;font-size:13px">' + esc(p.name) + '</div><div class="dl-lbl">' + Number(p.price).toLocaleString('ar-EG') + ' ج.م</div></div>' +
+        '<button class="dl-q" data-wadd="' + esc(p.id) + '" aria-label="أضف للسلة"><i class="fas fa-cart-plus"></i></button>' +
+        '<button class="dl-q" data-wrm="' + esc(p.id) + '" aria-label="إزالة" style="background:#5b1f2a">×</button></div>';
+    }).join('');
+    body.innerHTML = rows || '<p class="dl-lbl" style="padding:18px 0;text-align:center">مفيش منتجات في المفضلة لسه.</p>';
+    body.querySelectorAll('[data-wadd]').forEach(function (b) {
+      b.onclick = function () { if (window.DLStore) window.DLStore.addToCart(b.dataset.wadd, 1); };
+    });
+    body.querySelectorAll('[data-wrm]').forEach(function (b) {
+      b.onclick = function () { wishSave(wishList().filter(function (x) { return x !== b.dataset.wrm; })); openWish(); };
+    });
+    ov.classList.add('open');
+  }
+
+  /* ================= buy box on the product page ================= */
+  function buyBox() {
+    var price = document.getElementById('fp-price');
+    if (!price || document.getElementById('dl-buy')) return;
+    var box = document.createElement('div');
+    box.id = 'dl-buy';
+    box.className = 'dl-buy';
+    box.innerHTML =
+      '<div class="dl-buy-lbl">الكمية</div>' +
+      '<div class="dl-qty"><button type="button" data-q="-1" aria-label="أقل">−</button><span id="dl-qv" aria-live="polite">1</span><button type="button" data-q="1" aria-label="أكثر">+</button></div>' +
+      '<div class="dl-buy-row">' +
+      '<button type="button" class="dl-buy-add" id="dl-addcart"><i class="fas fa-cart-plus" aria-hidden="true"></i> أضف للسلة</button>' +
+      '<button type="button" class="dl-buy-now" id="dl-buynow">اشتري الآن</button>' +
+      '</div>' +
+      '<button type="button" class="dl-wish" id="dl-wish" aria-pressed="false"><i class="far fa-heart" aria-hidden="true"></i> أضف للمفضلة</button>';
+    price.parentNode.insertBefore(box, price.nextSibling);
+
+    var qty = 1;
+    function paintQty() { var v = document.getElementById('dl-qv'); if (v) v.textContent = String(qty); }
+    box.querySelectorAll('[data-q]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        qty = Math.max(1, Math.min(100, qty + Number(b.dataset.q)));
+        paintQty();
+      });
+    });
+    document.getElementById('dl-addcart').addEventListener('click', function (e) {
+      var pid = window.__curPid;
+      if (pid && window.DLStore) window.DLStore.addToCart(pid, qty, e.currentTarget);
+    });
+    document.getElementById('dl-buynow').addEventListener('click', function () {
+      var pid = window.__curPid;
+      if (!pid || !window.DLStore) return;
+      window.DLStore.addToCart(pid, qty);
+      setTimeout(function () { if (window.DLStore.showCart) window.DLStore.showCart('checkout'); }, 60);
+    });
+    document.getElementById('dl-wish').addEventListener('click', function () {
+      var pid = window.__curPid;
+      if (!pid) return;
+      var list = wishList(), i = list.indexOf(pid);
+      if (i >= 0) list.splice(i, 1); else list.push(pid);
+      wishSave(list);
+    });
+    /* reset the selector each time a product opens */
+    var open = window.openProductPage;
+    if (open && !window.__dlBuyHooked) {
+      window.__dlBuyHooked = true;
+      window.openProductPage = function (id) { qty = 1; paintQty(); var r = open.apply(this, arguments); setTimeout(paintWish, 60); return r; };
+    }
+  }
+
+  /* ================= product page order on mobile ================= */
+  function productOrder() {
+    if (!mobile()) return;
+    var view = document.getElementById('product-full-view');
+    if (!view) return;
+    var grid = view.querySelector('.container > .grid');
+    if (!grid || grid.children.length < 2) return;
+    var media = grid.children[0], panel = grid.children[1];
+    if (media && media.className.indexOf('space-y-6') >= 0) { media.style.order = '1'; panel.style.order = '2'; }
+    var video = document.getElementById('fp-video-container');
+    var holder = view.querySelector('.container');
+    if (video && holder && video.parentNode !== holder) holder.appendChild(video);
+    var reviews = document.getElementById('fp-reviews-container');
+    var custRev = document.getElementById('dl-prod-rev');
+    var buy = document.getElementById('dl-buy');
+    var anchor = buy || document.getElementById('fp-price');
+    if (reviews && anchor && anchor.parentNode) anchor.parentNode.insertBefore(reviews, anchor.nextSibling);
+    if (custRev && anchor && anchor.parentNode) anchor.parentNode.insertBefore(custRev, (reviews || anchor).nextSibling);
+    var desc = document.getElementById('fp-desc');
+    if (panel && desc) panel.appendChild(desc);
+  }
+
+  /* ================= offers rail (same cards as the reference site) ================= */
+  function money(n) { return Number(n || 0).toLocaleString('ar-EG'); }
+  function offersRail() {
+    if (document.getElementById('dl-offers-x')) return;
+    var url = window.SUPABASE_URL, key = window.SUPABASE_ANON_KEY;
+    if (!url || !key || !window.fetch) return;
+    fetch(url + '/rest/v1/rpc/dl_offers', {
+      method: 'POST',
+      headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+      body: '{}'
+    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (!d || !d.bundles && !d.discounts) return;
+      var bundles = d.bundles || [], discs = d.discounts || [];
+      if (!bundles.length && !discs.length) return;
+      buildOffers(bundles, discs);
+    }).catch(function () {});
+  }
+  function buildOffers(bundles, discs) {
+    var data = (typeof PRODUCTS_DATA !== 'undefined' && PRODUCTS_DATA) ? PRODUCTS_DATA : (window.PRODUCTS_DATA || []);
+    function prod(id) { for (var i = 0; i < data.length; i++) if (data[i].id === id) return data[i]; return null; }
+    var cards = [];
+    bundles.forEach(function (o) {
+      var items = o.items || [], imgs = [], old = 0, names = [], ends = null;
+      items.forEach(function (it) {
+        var p = prod(it.id); if (!p) return;
+        imgs.push(p.img); old += Number(p.price) * Number(it.qty || 1); names.push(p.name + ' × ' + (it.qty || 1));
+        discs.forEach(function (d) { if (d.product_id === p.id && d.ends_at && (!ends || new Date(d.ends_at) < new Date(ends))) ends = d.ends_at; });
+      });
+      var price = Number(o.price) || 0;
+      var pct = old > price ? Math.round((1 - price / old) * 100) : 0;
+      cards.push({
+        kind: 'bundle', id: o.id, title: o.title || 'عرض DentLeen', sub: o.description || names.join('، '),
+        img: imgs[0] || 'logo.jpg', old: old, price: price, pct: pct, ends: ends
+      });
+    });
+    discs.forEach(function (d) {
+      var p = prod(d.product_id); if (!p) return;
+      var old = Number(p.price) || 0;
+      var off = d.kind === 'percent' ? old * Number(d.value) / 100 : Number(d.value);
+      var price = Math.max(0, old - off);
+      cards.push({
+        kind: 'product', id: p.id, title: p.name, sub: 'خصم على ' + p.name,
+        img: p.img, old: old, price: price, pct: Math.round((1 - price / old) * 100), ends: d.ends_at || null
+      });
+    });
+    if (!cards.length) return;
+
+    var sec = document.createElement('section');
+    sec.id = 'dl-offers-x';
+    sec.className = 'dl-offers-sec';
+    sec.innerHTML = '<div class="dl-offers-head"><h2>عروض</h2><a class="dl-offers-all" href="javascript:void(0)">كل العروض ←</a></div><div class="dl-orail"></div>';
+    var rail = sec.querySelector('.dl-orail');
+    cards.forEach(function (c) {
+      var el = document.createElement('article');
+      el.className = 'dl-ocard';
+      el.innerHTML =
+        '<div class="dl-ocard-img"><img src="' + esc(c.img) + '" alt="" loading="lazy" decoding="async">' +
+        (c.pct > 0 ? '<span class="dl-ocard-badge">-' + c.pct + '%</span>' : '') + '</div>' +
+        '<div class="dl-ocard-body"><h3>' + esc(c.title) + '</h3><p class="dl-ocard-sub">' + esc(c.sub) + '</p>' +
+        '<div class="dl-ocard-prices"><b>' + money(c.price) + ' ج.م</b>' + (c.old > c.price ? '<s>' + money(c.old) + ' ج.م</s>' : '') + '</div>' +
+        (c.ends ? '<div class="dl-ocard-timer" data-ends="' + esc(c.ends) + '"><span>ينتهي خلال</span><span class="dl-tbox"><b>0</b><i>يوم</i></span><span class="dl-tbox"><b>0</b><i>ساعة</i></span><span class="dl-tbox"><b>0</b><i>دقيقة</i></span><span class="dl-tbox"><b>0</b><i>ثانية</i></span></div>' : '') +
+        '<button type="button" class="dl-ocard-buy">اشتري الآن</button></div>';
+      el.querySelector('.dl-ocard-buy').addEventListener('click', function () {
+        if (c.kind === 'bundle') {
+          var src = document.querySelector('#dl-offers [data-bundle="' + c.id + '"]');
+          if (src) src.click();
+          else if (window.DLStore && window.DLStore.showCart) window.DLStore.showCart();
+        } else if (window.openProductPage) window.openProductPage(c.id);
+      });
+      rail.appendChild(el);
+    });
+    var anchorEl = document.getElementById('dl-offers') || document.getElementById('products-grid');
+    if (anchorEl && anchorEl.parentNode) anchorEl.parentNode.insertBefore(sec, anchorEl);
+    else document.body.appendChild(sec);
+    var old = document.getElementById('dl-offers');
+    if (old) old.style.display = 'none';
+    var all = sec.querySelector('.dl-offers-all');
+    if (all) all.addEventListener('click', function () { rail.scrollBy({ left: rail.clientWidth * 0.9, behavior: 'smooth' }); });
+    tickOffers();
+    if (!window.__dlTick) { window.__dlTick = setInterval(tickOffers, 1000); }
+  }
+  function tickOffers() {
+    var store = document.getElementById('dl-offers');
+    if (store && document.getElementById('dl-offers-x')) store.style.display = 'none';
+    var boxes = $$('#dl-offers-x [data-ends]');
+    if (!boxes.length) return;
+    var now = Date.now();
+    boxes.forEach(function (box) {
+      var end = new Date(box.getAttribute('data-ends')).getTime();
+      var left = Math.max(0, end - now);
+      var s = Math.floor(left / 1000), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+      var vals = [d, h, m, s % 60];
+      var cells = box.querySelectorAll('.dl-tbox b');
+      for (var i = 0; i < cells.length && i < 4; i++) cells[i].textContent = String(vals[i]).padStart(2, '0');
+      if (left <= 0) box.style.display = 'none';
+    });
+  }
+
+  /* ================= boot ================= */
+  function boot() {
+    try { mountHeaderBtns(); } catch (e) {}
+    try { progress(); } catch (e) {}
+    try { splash(); } catch (e) {}
+    try { prepReveals(); } catch (e) {}
+    try { reveals(); } catch (e) { showAll(); }
+    try { counters(); } catch (e) {}
+    try { contact(); } catch (e) {}
+    try { buyBox(); } catch (e) {}
+    try { productOrder(); } catch (e) {}
+    try { offersRail(); } catch (e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+  /* store.js builds the cart button and account state after this file loads */
+  setTimeout(function () { try { contact(); } catch (e) {} try { buyBox(); } catch (e) {} try { paintWish(); } catch (e) {} try { offersRail(); } catch (e) {} }, 1200);
+  window.addEventListener('resize', function () { try { productOrder(); } catch (e) {} }, { passive: true });
+})();
