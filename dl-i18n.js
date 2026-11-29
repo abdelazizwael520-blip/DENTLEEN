@@ -166,6 +166,7 @@
     if (mob && !mob.querySelector('.dl-lang')) mob.insertBefore(chip(), mob.firstChild);
     if (nav && !nav.querySelector('.dl-lang')) nav.appendChild(chip());
     paintBtn();
+    if (window.dlReorderHeader) window.dlReorderHeader();
   }
   var mo = null, queued = false;
   function watch() {

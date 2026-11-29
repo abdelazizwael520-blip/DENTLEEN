@@ -59,13 +59,6 @@
   function mountHeaderBtns() {
     var mob = $('.dl-mob');
     var nav = $('header nav');
-    /* wishlist */
-    function heart() {
-      var b = iconBtn('dl-hbtn-wish', '<i class="fas fa-heart" aria-hidden="true"></i><span class="dl-hbtn-n" id="dl-wish-n"></span>', 'المفضلة', function () { openWish(); });
-      return b;
-    }
-    if (mob && !$('.dl-mob .dl-hbtn-wish')) mob.insertBefore(heart(), mob.firstChild);
-    if (nav && !$('nav .dl-hbtn-wish')) nav.appendChild(heart());
     /* theme */
     function tbtn(extra) {
       var b = iconBtn('dl-theme ' + extra, '<i class="fas fa-sun" aria-hidden="true"></i><i class="fas fa-moon" aria-hidden="true"></i>', 'الوضع الفاتح', function () { setTheme(theme() === 'light' ? 'dark' : 'light', b); });
@@ -76,6 +69,15 @@
     paintThemeBtns();
     paintWish();
   }
+
+  function reorderHeader() {
+    var mob = $('.dl-mob');
+    if (!mob) return;
+    /* capbulk order, logo side -> far: theme, language, account, cart, burger */
+    var order = ['.dl-theme-mob', '.dl-lang', '#dl-mob-acc', '#dl-mob-cart', '#dl-burger'];
+    order.forEach(function (sel) { var el = mob.querySelector(sel); if (el) mob.appendChild(el); });
+  }
+  window.dlReorderHeader = reorderHeader;
 
   /* ================= progress bar ================= */
   function progress() {
@@ -850,6 +852,8 @@
     try { cardSteppers(); } catch (e) {}
     try { videoFS(); } catch (e) {}
     setTimeout(function () { try { videoFS(); } catch (e) {} }, 1500);
+    setTimeout(reorderHeader, 60);
+    setTimeout(reorderHeader, 1300);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();

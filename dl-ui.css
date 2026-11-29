@@ -643,3 +643,16 @@ html[dir=ltr] .dl-h1,html[dir=ltr] .dl-lead{text-align:inherit}
 .dl-size-chips .lbl{font-size:10px;font-weight:800;color:#94a3b8}
 .dl-size-chips button{padding:3px 10px;border-radius:999px;border:1px solid rgba(94,234,212,.5);background:rgba(94,234,212,.08);color:#5eead4;font-size:10px;font-weight:900;cursor:pointer;transition:.2s}
 .dl-size-chips button:hover{background:rgba(94,234,212,.2)}
+
+/* ============ 31. header breathing room ============ */
+header .logo-mark{margin-inline-end:10px}
+@media(max-width:767px){
+  header .container{gap:8px}
+  .dl-mob{gap:6px}
+  .dl-mob button{height:38px;padding:0 11px;font-size:12px}
+  .dl-mob #dl-mob-cart{width:40px;padding:0}
+}
+
+/* ============ 32. capbulk-style header row ============ */
+.dl-mob #dl-mob-acc{width:40px;padding:0;justify-content:center}
+.dl-mob #dl-mob-acc span{display:none}
