@@ -555,7 +555,7 @@
       var pct = old > price ? Math.round((1 - price / old) * 100) : 0;
       cards.push({
         kind: 'bundle', id: o.id, title: o.title || 'عرض DentLeen', sub: o.description || names.join('، '),
-        img: imgs[0] || 'logo.jpg', old: old, price: price, pct: pct, ends: ends
+        img: o.image_url || imgs[0] || 'logo.jpg', old: old, price: price, pct: pct, ends: ends
       });
     });
     window.__dlDisc = {};
