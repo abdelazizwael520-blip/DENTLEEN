@@ -170,14 +170,14 @@
         var r = e.getBoundingClientRect();
         if (r.bottom > -vh * 0.25 && r.top < vh * 0.96) {
           e.classList.add('is-visible');
-          /* one-time only: once a container has revealed, mark it so re-renders never re-animate */
-          var g = e.closest('#products-grid') || e.closest('#dl-offers');
-          if (g) g.classList.add('dl-revealed');
+          /* one-time only: once revealed to the user, re-renders appear instantly */
+          if (e.closest('#products-grid')) gridSeen = true;
+          if (e.closest('#dl-offers')) offersSeen = true;
         }
       });
     }
     function queue() { if (ticking) return; ticking = true; requestAnimationFrame(check); }
-    var gridSeen = false;
+    var gridSeen = false, offersSeen = false;
     function paintBest() {
       $$('#products-grid > .product-card').forEach(function (c) {
         var m = (c.getAttribute('onclick') || '').match(/openProductPage\('([^']+)'/);
@@ -215,7 +215,7 @@
           e.style.setProperty('--rd', (i % 4) * 0.05 + 's');
           if (gridSeen) e.classList.add('is-visible');
         });
-        if (cs.length) gridSeen = true;
+        $$('#dl-offers > *').forEach(function (e) { if (offersSeen) e.classList.add('is-visible'); });
         hidePkgCard();
         paintBest();
         try { applyProductDiscounts(); } catch (err) {}
