@@ -507,3 +507,81 @@ html[data-theme="light"] #dl-mascot .dl-mas-no{border-color:#c4d8ea;color:#0b355
 html[data-theme="light"] #dl-mascot .dl-mas-char{filter:drop-shadow(0 10px 16px rgba(11,53,86,.25))}
 
 .dl-ocard:active{transform:scale(.97)}
+
+/* ============ 20. splash-matched flash loader ============ */
+#dl-load .dl-load-in{display:grid;justify-items:center;gap:20px;animation:dlLoadIn .55s cubic-bezier(.16,1,.3,1) both}
+#dl-load img{width:min(230px,58vw)}
+#dl-load i{width:min(150px,40vw);background:linear-gradient(90deg,transparent,#5eead4,transparent);background-size:200% 100%}
+html[data-theme="light"] #dl-load img{width:min(150px,42vw)}
+html[data-theme="light"] #dl-load i{background:linear-gradient(90deg,transparent,#0d9488,transparent);background-size:200% 100%}
+@keyframes dlLoadIn{from{opacity:0;transform:scale(.82) translateY(16px)}to{opacity:1;transform:none}}
+
+/* ============ 21. card qty stepper ============ */
+.dl-cq{display:inline-flex;align-items:center;gap:2px;margin-top:6px;margin-inline-end:6px;background:rgba(255,255,255,.06);border:1px solid rgba(150,200,240,.3);border-radius:10px;padding:2px}
+.dl-cq button{width:26px;height:24px;border:0;border-radius:8px;background:transparent;color:#9fd8f0;font-weight:900;font-size:14px;cursor:pointer;display:grid;place-items:center}
+.dl-cq button:active{transform:scale(.9)}
+.dl-cq b{min-width:20px;text-align:center;font-size:12px;color:#eaf4fd}
+.dl-add{display:inline-flex!important;width:auto!important;padding:6px 14px!important;vertical-align:middle}
+html[data-theme="light"] .dl-cq{background:#eef5fc;border-color:#cfdfee}
+html[data-theme="light"] .dl-cq button{color:#0b3556}
+html[data-theme="light"] .dl-cq b{color:#0b3556}
+
+/* ============ 22. video fullscreen button + lightbox ============ */
+.dl-vfs{position:absolute;top:10px;inset-inline-start:10px;z-index:30;width:38px;height:38px;border-radius:12px;border:1px solid rgba(150,200,240,.4);
+  background:rgba(4,25,44,.72);color:#cdeafe;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(6px);transition:transform .15s ease}
+.dl-vfs:active{transform:scale(.92)}
+.dl-vlb{position:fixed;inset:0;z-index:9800;background:rgba(2,12,22,.94);display:grid;place-items:center;padding:14px}
+.dl-vlb video{width:100%;max-width:560px;max-height:82vh;border-radius:16px;background:#000}
+.dl-vlb-x{position:absolute;top:16px;inset-inline-end:16px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(150,200,240,.4);background:rgba(4,25,44,.8);color:#fff;font-size:22px;cursor:pointer}
+
+/* ============ 23. animated top-left menu ============ */
+#dl-burger{width:40px;height:40px;padding:0;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(150,200,240,.35);
+  display:inline-flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;cursor:pointer}
+#dl-burger i{display:block;width:20px;height:2px;background:#eaf4fd;border-radius:2px;transition:transform .3s cubic-bezier(.16,1,.3,1),opacity .25s}
+#dl-burger.open i:nth-child(1){transform:translateY(7px) rotate(45deg)}
+#dl-burger.open i:nth-child(2){opacity:0}
+#dl-burger.open i:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+html[data-theme="light"] #dl-burger{background:#fff;border-color:#cfdfee}
+html[data-theme="light"] #dl-burger i{background:#0b3556}
+#dl-menu{position:fixed;top:64px;inset-inline:10px;z-index:6000;background:linear-gradient(165deg,#08263f,#0b3556);
+  border:1px solid rgba(150,200,240,.22);border-radius:20px;padding:10px 14px;box-shadow:0 24px 60px rgba(2,12,22,.5);
+  transform:translateY(-16px) scale(.97);opacity:0;visibility:hidden;transform-origin:top center;
+  transition:transform .32s cubic-bezier(.16,1,.3,1),opacity .24s ease,visibility 0s .32s}
+#dl-menu.open{transform:none;opacity:1;visibility:visible;transition:transform .32s cubic-bezier(.16,1,.3,1),opacity .24s ease}
+#dl-menu a{display:flex;align-items:center;gap:10px;padding:13px 8px;color:#dff0fc;font-weight:800;font-size:15px;text-decoration:none;
+  border-bottom:1px solid rgba(150,200,240,.12);opacity:0;transform:translateY(-8px);transition:opacity .3s ease,transform .3s cubic-bezier(.16,1,.3,1),color .2s}
+#dl-menu a:last-child{border-bottom:0}
+#dl-menu a i{color:#5eead4;font-size:13px;width:18px;text-align:center}
+#dl-menu a:active{color:#5eead4}
+#dl-menu.open a{opacity:1;transform:none}
+#dl-menu.open a:nth-child(1){transition-delay:.05s}
+#dl-menu.open a:nth-child(2){transition-delay:.1s}
+#dl-menu.open a:nth-child(3){transition-delay:.15s}
+#dl-menu.open a:nth-child(4){transition-delay:.2s}
+#dl-menu.open a:nth-child(5){transition-delay:.25s}
+html[data-theme="light"] #dl-menu{background:linear-gradient(165deg,#ffffff,#eef5fc);border-color:#d5e4f0;box-shadow:0 24px 60px rgba(11,53,86,.18)}
+html[data-theme="light"] #dl-menu a{color:#0b2f4d;border-bottom-color:#dde9f4}
+html[data-theme="light"] #dl-menu a i{color:#0d9488}
+@media(min-width:768px){#dl-burger,#dl-menu{display:none}}
+
+/* ============ 24. marquee strip ============ */
+#dl-marquee{overflow:hidden;background:linear-gradient(90deg,#0b3556,#10456e,#0b3556);border-block:1px solid rgba(150,200,240,.18);
+  padding:12px 0;position:relative;z-index:2}
+#dl-marquee .dl-mq-track{display:inline-flex;align-items:center;gap:26px;white-space:nowrap;direction:ltr;
+  animation:dlMq 26s linear infinite;will-change:transform}
+#dl-marquee span{direction:rtl;color:#eaf4fd;font-weight:800;font-size:15px}
+#dl-marquee i{color:#5eead4;font-style:normal;font-size:12px}
+html[data-theme="light"] #dl-marquee{background:linear-gradient(90deg,#e8f2fb,#dbe9f7,#e8f2fb);border-block-color:#cfdfee}
+html[data-theme="light"] #dl-marquee span{color:#0b3556}
+html[data-theme="light"] #dl-marquee i{color:#0d9488}
+@keyframes dlMq{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){#dl-marquee .dl-mq-track{animation:none}}
+
+/* ============ 25. hero headline entrance + shine ============ */
+.dl-h1{animation:dlHeroIn .8s cubic-bezier(.16,1,.3,1) both}
+.dl-h1 span{background:linear-gradient(90deg,#5eead4,#38bdf8,#93c5fd,#5eead4);background-size:220% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;animation:dlShine 5s linear infinite}
+html[data-theme="light"] .dl-h1 span{background:linear-gradient(90deg,#0d9488,#0284c7,#0b3556,#0d9488);background-size:220% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes dlHeroIn{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.dl-h1{animation:none}.dl-h1 span{animation:none}}

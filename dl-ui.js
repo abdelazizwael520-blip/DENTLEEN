@@ -116,7 +116,7 @@
     if (!el) {
       el = document.createElement('div');
       el.id = 'dl-load'; el.setAttribute('aria-hidden', 'true');
-      el.innerHTML = '<img class="dl-load-d" src="images/logo-white.png" alt=""><img class="dl-load-l" src="logo.jpg" alt=""><i></i>';
+      el.innerHTML = '<div class="dl-load-in"><img class="dl-load-d" src="images/logo-white.png" alt=""><img class="dl-load-l" src="logo.jpg" alt=""><i></i></div>';
       document.body.appendChild(el);
     }
     /* capbulk timing: wipe fades in .2s, content renders under it, hold .22s, wipe out .3s */
@@ -222,54 +222,7 @@
     check();
   }
 
-  /* ================= mascot helper (rule-based, free) ================= */
-  function mascot() {
-    if (!document.getElementById('products-grid')) return;
-    try { if (localStorage.getItem('dl_mascot') === 'off') return; } catch (e) {}
-    if (reduce.matches) return;
-    var wrap = document.createElement('div');
-    wrap.id = 'dl-mascot';
-    wrap.setAttribute('role', 'dialog');
-    wrap.setAttribute('aria-label', 'مساعد المتجر');
-    wrap.innerHTML =
-      '<div class="dl-mas-bubble">' +
-      '<button type="button" class="dl-mas-x" aria-label="إغلاق">×</button>' +
-      '<div class="dl-mas-txt" id="dl-mas-txt">أهلًا 👋 أنا مساعد DentLeen. تحب أساعدك تلاقي منتجك أو تطلب؟</div>' +
-      '<div class="dl-mas-btns" id="dl-mas-btns">' +
-      '<button type="button" class="dl-mas-yes" id="dl-mas-yes">ساعدني</button>' +
-      '<button type="button" class="dl-mas-no" id="dl-mas-no">لا شكرًا، هتصفح بنفسي</button>' +
-      '</div></div>' +
-      '<div class="dl-mas-char" aria-hidden="true"><svg viewBox="0 0 120 140" width="86" height="100">' +
-      '<path d="M60 14c-20 0-34 14-34 36 0 14 6 22 9 34 2 9 3 20 9 20 7 0 6-12 8-20 1-5 3-8 8-8s7 3 8 8c2 8 1 20 8 20 6 0 7-11 9-20 3-12 9-20 9-34 0-22-14-36-34-36z" fill="#ffffff" stroke="#0b3556" stroke-width="4"/>' +
-      '<circle cx="48" cy="52" r="5" fill="#0b3556"/><circle cx="72" cy="52" r="5" fill="#0b3556"/>' +
-      '<path d="M46 66c5 6 23 6 28 0" fill="none" stroke="#0b3556" stroke-width="4" stroke-linecap="round"/>' +
-      '<path class="dl-mas-hand" d="M96 78c10-6 16-14 16-24 0-3-2-5-4-5s-4 2-4 5c0 6-4 11-10 14z" fill="#ffffff" stroke="#0b3556" stroke-width="3"/>' +
-      '</svg></div>';
-    document.body.appendChild(wrap);
-    function off() { try { localStorage.setItem('dl_mascot', 'off'); } catch (e) {} wrap.classList.add('bye'); setTimeout(function () { wrap.remove(); }, 450); }
-    wrap.querySelector('.dl-mas-x').addEventListener('click', off);
-    document.getElementById('dl-mas-no').addEventListener('click', off);
-    document.getElementById('dl-mas-yes').addEventListener('click', function () {
-      document.getElementById('dl-mas-txt').innerHTML = 'تمام! اختار اللي يناسبك:';
-      document.getElementById('dl-mas-btns').innerHTML =
-        '<button type="button" class="dl-mas-yes" data-g="products">تصفح المنتجات</button>' +
-        '<button type="button" class="dl-mas-yes" data-g="offers">العروض والبكجات</button>' +
-        '<button type="button" class="dl-mas-yes" data-g="wa">اطلب على واتساب</button>';
-      wrap.querySelectorAll('[data-g]').forEach(function (b) {
-        b.addEventListener('click', function () {
-          if (b.dataset.g === 'wa') { window.open('https://wa.me/201550300081', '_blank', 'noopener'); }
-          else {
-            var t = document.getElementById(b.dataset.g === 'offers' ? 'dl-offers-x' : 'products') || document.getElementById('products');
-            if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }
-          off();
-        });
-      });
-    });
-    setTimeout(function () { wrap.classList.add('show'); }, 1400);
-  }
-
-  /* ================= stat counters ================= */
+/* ================= stat counters ================= */
   function counters() {
     var nodes = $$('.dl-stats b');
     if (!nodes.length || !('IntersectionObserver' in window)) return;
@@ -674,23 +627,146 @@
     }
   }
 
+
+  /* ================= card qty steppers ================= */
+  function cardSteppers() {
+    $$('#products-grid .dl-add, #dl-offers-x .dl-add').forEach(function (btn) {
+      if (btn.parentElement.querySelector('.dl-cq')) return;
+      var q = document.createElement('span');
+      q.className = 'dl-cq';
+      q.innerHTML = '<button type="button" data-d="-1" aria-label="أقل">−</button><b>1</b><button type="button" data-d="1" aria-label="أكثر">+</button>';
+      q.querySelectorAll('button').forEach(function (b) {
+        b.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var n = q.querySelector('b');
+          n.textContent = Math.max(1, Math.min(20, (parseInt(n.textContent) || 1) + Number(b.dataset.d)));
+        });
+      });
+      q.addEventListener('click', function (e) { e.stopPropagation(); });
+      btn.parentElement.insertBefore(q, btn);
+    });
+    if (window.DLStore && window.DLStore.addToCart && !window.__dlQtyWrapped) {
+      window.__dlQtyWrapped = true;
+      var rawAdd = window.DLStore.addToCart;
+      window.DLStore.addToCart = function (id, q, btn) {
+        var n = 1, w = btn && btn.parentElement ? btn.parentElement.querySelector('.dl-cq b') : null;
+        if (w) { n = parseInt(w.textContent) || 1; w.textContent = '1'; }
+        rawAdd(id, n, btn);
+      };
+    }
+  }
+
+
+  /* ================= product video fullscreen ================= */
+  function videoFS() {
+    var c = document.getElementById('fp-video-container');
+    var v = document.getElementById('fp-video');
+    if (!c || !v || c.querySelector('.dl-vfs')) return;
+    c.style.position = 'relative';
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'dl-vfs'; b.setAttribute('aria-label', 'ملء الشاشة');
+    b.innerHTML = '<i class="fas fa-expand"></i>';
+    b.addEventListener('click', function (e) {
+      e.stopPropagation();
+      try {
+        if (v.requestFullscreen) v.requestFullscreen();
+        else if (v.webkitRequestFullscreen) v.webkitRequestFullscreen();
+        else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+        else {
+          var ov = document.createElement('div');
+          ov.className = 'dl-vlb';
+          ov.innerHTML = '<button type="button" class="dl-vlb-x" aria-label="إغلاق">×</button>';
+          var clone = v.cloneNode(true); clone.controls = true; clone.autoplay = true;
+          ov.appendChild(clone);
+          ov.addEventListener('click', function (ev) { if (ev.target === ov || ev.target.className === 'dl-vlb-x') ov.remove(); });
+          document.body.appendChild(ov);
+          clone.play && clone.play().catch(function () {});
+        }
+      } catch (err) { try { v.webkitEnterFullscreen && v.webkitEnterFullscreen(); } catch (e2) {} }
+    });
+    c.appendChild(b);
+  }
+
+
+  /* ================= animated top-left menu ================= */
+  function menu() {
+    if (document.getElementById('dl-burger')) return;
+    var host = document.querySelector('.dl-mob');
+    if (!host) return;
+    var b = document.createElement('button');
+    b.type = 'button'; b.id = 'dl-burger'; b.setAttribute('aria-label', 'القائمة');
+    b.innerHTML = '<i></i><i></i><i></i>';
+    host.insertBefore(b, host.firstChild);
+    var panel = document.createElement('nav');
+    panel.id = 'dl-menu'; panel.setAttribute('aria-label', 'القائمة الرئيسية');
+    panel.innerHTML =
+      '<a href="javascript:void(0)" data-act="home"><i class="fas fa-house"></i> الرئيسية</a>' +
+      '<a href="javascript:void(0)" data-act="products"><i class="fas fa-cubes"></i> المنتجات</a>' +
+      '<a href="javascript:void(0)" data-act="offers"><i class="fas fa-tags"></i> العروض</a>' +
+      '<a href="javascript:void(0)" data-act="reviews"><i class="fas fa-comment-dots"></i> آراء الأطباء</a>' +
+      '<a href="contact.html"><i class="fas fa-headset"></i> تواصل معنا</a>';
+    document.body.appendChild(panel);
+    var open = false;
+    function set(v) {
+      open = v;
+      b.classList.toggle('open', v); panel.classList.toggle('open', v);
+    }
+    b.addEventListener('click', function (e) { e.stopPropagation(); set(!open); });
+    document.addEventListener('click', function (e) { if (open && !panel.contains(e.target)) set(false); });
+    panel.querySelectorAll('a').forEach(function (a) {
+      a.addEventListener('click', function () {
+        set(false);
+        var act = a.dataset.act;
+        if (act === 'home') { if (window.showMainView) window.showMainView(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        else if (act === 'products' || act === 'reviews') {
+          if (window.showMainView) window.showMainView();
+          var t = document.getElementById(act === 'products' ? 'products' : 'feedback-section');
+          if (t) setTimeout(function () { t.scrollIntoView({ behavior: 'smooth' }); }, 60);
+        } else if (act === 'offers') {
+          if (window.showMainView) window.showMainView();
+          var t2 = document.getElementById('dl-offers-x') || document.getElementById('products');
+          if (t2) setTimeout(function () { t2.scrollIntoView({ behavior: 'smooth' }); }, 60);
+        }
+      });
+    });
+    window.addEventListener('resize', function () { if (window.innerWidth >= 768 && open) set(false); }, { passive: true });
+  }
+
+
+  /* ================= marquee strip ================= */
+  function marquee() {
+    if (document.getElementById('dl-marquee')) return;
+    var hero = document.querySelector('.dl-hero');
+    if (!hero || !hero.parentNode) return;
+    var words = ['حشو عصب', 'حشو تجميلي', 'كواشف تسوس', 'وقف نزيف', 'تبييض الأسنان', 'مستلزمات عيادات', 'توصيل لكل المحافظات'];
+    var half = words.map(function (w) { return '<span>' + w + '</span><i>✦</i>'; }).join('');
+    var band = document.createElement('div');
+    band.id = 'dl-marquee'; band.setAttribute('aria-hidden', 'true');
+    band.innerHTML = '<div class="dl-mq-track">' + half + half + '</div>';
+    hero.parentNode.insertBefore(band, hero.nextSibling);
+  }
+
   /* ================= boot ================= */
   function boot() {
     try { mountHeaderBtns(); } catch (e) {}
+    try { menu(); } catch (e) {}
+    try { marquee(); } catch (e) {}
     try { progress(); } catch (e) {}
     try { splash(); } catch (e) {}
     try { prepReveals(); } catch (e) {}
     try { reveals(); } catch (e) { showAll(); }
-    try { counters();
-    mascot(); } catch (e) {}
+    try { counters(); } catch (e) {}
     try { contact(); } catch (e) {}
     try { buyBox(); } catch (e) {}
     try { productOrder(); } catch (e) {}
     try { offersRail(); } catch (e) {}
+    try { cardSteppers(); } catch (e) {}
+    try { videoFS(); } catch (e) {}
+    setTimeout(function () { try { videoFS(); } catch (e) {} }, 1500);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
   /* store.js builds the cart button and account state after this file loads */
-  setTimeout(function () { try { contact(); } catch (e) {} try { buyBox(); } catch (e) {} try { paintWish(); } catch (e) {} try { offersRail(); } catch (e) {} }, 1200);
+  setTimeout(function () { try { contact(); } catch (e) {} try { buyBox(); } catch (e) {} try { paintWish(); } catch (e) {} try { offersRail(); } catch (e) {} try { cardSteppers(); } catch (e) {} }, 1200);
   window.addEventListener('resize', function () { try { productOrder(); } catch (e) {} }, { passive: true });
 })();
