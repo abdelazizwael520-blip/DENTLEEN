@@ -544,6 +544,9 @@
     offersRail.busy = false;
     if (document.getElementById('dl-offers-x')) return;
     var data = (typeof PRODUCTS_DATA !== 'undefined' && PRODUCTS_DATA) ? PRODUCTS_DATA : (window.PRODUCTS_DATA || []);
+    var missing = false;
+    bundles.forEach(function (o) { (o.items || []).forEach(function (it) { if (!data.some(function (x) { return x.id === it.id; })) missing = true; }); });
+    if (missing && (buildOffers.tries = (buildOffers.tries || 0) + 1) <= 12) { offersRail.busy = true; setTimeout(function () { offersRail.busy = false; buildOffers(bundles, discs); }, 700); return; }
     var pkgCard = null;
     var pkg = data.filter(function (x) { return x.id === 'p15'; })[0];
     if (pkg) pkgCard = { kind: 'package', id: 'p15', title: pkg.name, sub: pkg.desc, img: pkg.img, old: null, price: pkg.price, pct: 0, ends: null };
