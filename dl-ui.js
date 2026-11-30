@@ -593,7 +593,7 @@
       var el = document.createElement('article');
       el.className = 'dl-ocard';
       el.innerHTML =
-        '<div class="dl-ocard-img"><img src="' + esc(c.img) + '" alt="" loading="lazy" decoding="async">' +
+        '<div class="dl-ocard-img' + (c.kind === 'bundle' && /offer-/.test(c.img) ? ' dl-contain' : '') + '"><img src="' + esc(c.img) + '" alt="" loading="lazy" decoding="async">' +
         (c.pct > 0 ? '<span class="dl-ocard-badge">-' + c.pct + '%</span>' : '') + '</div>' +
         '<div class="dl-ocard-body"><h3>' + esc(c.title) + '</h3><p class="dl-ocard-sub">' + esc(c.sub) + '</p>' +
         '<div class="dl-ocard-prices"><b>' + money(c.price) + ' ج.م</b>' + (c.old > c.price ? '<s>' + money(c.old) + ' ج.م</s>' : '') + '</div>' +
