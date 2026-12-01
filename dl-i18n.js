@@ -93,6 +93,7 @@
     'كاشف التسوس جل أزرق — يميّز الأنسجة المصابة بدقة متناهية للحفاظ على حيوية السن.': 'Blue caries detector gel — precisely identifies infected tissue to preserve tooth vitality.',
     'كاشف التسوس جيل أحمر — سهل الاستخدام والتطبيق ويُزال بالغسيل المائي السريع.': 'Red caries detector gel — easy to apply and rinses off quickly with water.',
     'MTA Putty (Mineral Trioxide Aggregate) بقوام الباتي الجاهز — لعلاج قنوات الجذور، التغطية المباشرة للب (Pulp Capping) وإصلاح الانثقاب. سهولة في التطبيق دون خلط.': 'MTA Putty (Mineral Trioxide Aggregate) in ready putty form — for root canal treatment, direct pulp capping and perforation repair. Easy application, no mixing.',
+    'MTA بودرة وسائل من DentLeen، عبوة 0.25 جم.': 'MTA powder and liquid from DentLeen, 0.25 g pack.',
     'حمض الفوسفوريك 37% — لحفر وتجهيز سطح المينا والعاج قبل وضع الراتنج والكومبوزيت.': '37% phosphoric acid — etches and prepares enamel and dentin surfaces before resin and composite.',
     'EDTA Gel 5g — لتوسيع وتليين جدران قنوات الجذور والتخلص من طبقة Smear Layer.': 'EDTA Gel 5g — widens and softens root canal walls and removes the smear layer.',
     'حمض الهيدروفلوريك المخصص لحفر وتجهيز تركيبة الخزف والسيراميك قبل اللصق.': 'Hydrofluoric acid gel for etching and preparing porcelain and ceramic restorations before bonding.',
