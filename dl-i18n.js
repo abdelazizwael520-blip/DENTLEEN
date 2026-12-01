@@ -200,6 +200,8 @@
     'الطريقة: كمية صغيرة بالميكروبرش على المنطقة المشتبه فيها، تتساب 30–50 ثانية، تتشطف بالماء، والعاج المصاب بيبان مصبوغ.': 'How to use: a small amount on the suspected area with a microbrush, leave for 30-50 seconds, rinse with water; infected dentine shows up stained.',
     'Caries Detector Dye باللون الأحمر في صورة جيل، من DentLeen، بيتستخدم لتحديد مناطق التسوس قبل إزالتها.': 'Caries Detector Dye in red gel form from DentLeen, used to identify areas of decay before removal.',
     'MTA Putty (Mineral Trioxide Aggregate) من DentLeen، بقوام الباتي الجاهز. العبوة 0.25 جم.': 'MTA Putty (mineral trioxide aggregate) from DentLeen, in a ready putty consistency. 0.25 g.',
+    'MTA بودرة (Mineral Trioxide Aggregate) من DentLeen، عبوة 0.25 جم.': 'MTA powder (mineral trioxide aggregate) from DentLeen, 0.25 g.',
+    'ومن الخصائص المذكورة في النشرة: توافق حيوي مع الأنسجة، إغلاق بيقلل التسريب، ظهور واضح في الأشعة، وتأثير مضاد للبكتيريا.': 'Properties listed on the sheet: biocompatibility with tissues, a seal that limits microleakage, clear visibility on X-rays, and an antibacterial effect.',
     'دي الاستخدامات المعروفة لمادة MTA بشكل عام.': 'These are the established uses of MTA as a material.',
     'تغطية اللب (Pulp Capping)': 'Pulp capping',
     'Apexification': 'Apexification',
