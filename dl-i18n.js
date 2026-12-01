@@ -214,6 +214,7 @@
     'بيلطّف العاج فبيسهّل اشتغال الأدوات.': 'Softens dentine for easier instrumentation.',
     'بيحسّن التصاق السيلر ومواد الحشو.': 'Improves adhesion of sealers and obturation materials.',
     'جل تخشين البورسلين من DentLeen بحامض هيدروفلوريك 9.6%، لتخشين أسطح السيراميك قبل اللصق.': 'DentLeen porcelain etching gel with 9.6% hydrofluoric acid, for etching ceramic surfaces before bonding.',
+    'العبوة 5 جم: سرنجتين × 2.5 جم.': 'The 5 g pack: two 2.5 g syringes.',
     'بيستخدم في الفينير، التيجان، الجسور، والإنلي والأونلي.': 'Used for veneers, crowns, bridges, inlays and onlays.',
     'قوام الجل بيساعد على تطبيق متحكم فيه.': 'Gel consistency for controlled placement.',
     'نتيجة تخشين موحدة على السطح.': 'Uniform etch across the surface.',
